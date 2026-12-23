@@ -1722,8 +1722,8 @@ select.sel-raw,.sel-raw{position:absolute!important;width:1px!important;height:1
 .sec{display:flex;align-items:center;gap:var(--s3);padding-bottom:2px}
 /* 区块标题和内容之间原先是 0——.page 的 gap 只作用在 .page 的直接子节点上，
    section 内部不受它管。 */
-.page>section{display:flex;flex-direction:column;gap:var(--s3)}
-.page>section.card{gap:0}
+:is(.page,.page>.page-scroll)>section{display:flex;flex-direction:column;gap:var(--s3)}
+:is(.page,.page>.page-scroll)>section.card{gap:0}
 .sec-h{display:flex;align-items:center;gap:var(--s3)}
 .sec h2{font-size:0.8125rem;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
 .ta-r{text-align:right}
@@ -2474,7 +2474,7 @@ body[data-route="me"] .acct-b{background:var(--surface-3)}
 #app{height:100dvh}
 #side{height:100dvh}
 #view{min-width:0}
-.page,.page>section,.cols>*{min-width:0}
+.page,.page>section,.page-scroll>*,.cols>*{min-width:0}
 .page{width:100%;margin-inline:auto}
 .tbl-wrap{max-width:100%;min-width:0}
 .dw .tbl-wrap{overflow-x:auto}
@@ -6413,7 +6413,7 @@ html[data-mvp-skin] #view:has(.rw-home){background:#f7f8fa!important}
 .td-hero figure{width:min(36%,275px);margin:0}.td-photo img{display:block;width:100%;height:114px;object-fit:cover;border-radius:4px}
 .td-photo figcaption{font-size:10px;text-align:right;margin-top:3px}.td-photo figcaption a{color:#58677a}
 .td-catalog-fig{background:#edf2f7;padding:10px 16px;border-left:3px solid #718bab;color:#394c65}.td-catalog-fig b,.td-catalog-fig span{display:block}.td-catalog-fig span{font-size:12px;padding:2px 0 2px 12px;border-left:1px solid #b5c3d2}
-.td-sheet>section{margin:26px 0}.td-sheet h2{font-size:17px;margin:0 0 12px}.td-sheet section p{line-height:1.8}
+:is(.td-sheet,.td-sheet>.page-scroll)>section{margin:26px 0}.td-sheet h2{font-size:17px;margin:0 0 12px}.td-sheet section p{line-height:1.8}
 .td-examples>header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.td-examples>header small{font-size:12px;color:#606c7c}
 .td-scene-switch{display:flex;flex-wrap:wrap;gap:5px;padding:5px;background:#edf0f4;border-radius:8px}
 .td-scene-switch button{cursor:pointer;padding:7px 11px;border:1px solid transparent;background:transparent;color:#4d596b;border-radius:5px;font:inherit;font-size:13px}
@@ -23094,7 +23094,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);
 /* 页头在内容滚上去之后才显出分隔线——没滚动时一条线是多余的 */
 function bindScroll(){
   view.addEventListener('scroll',()=>{
-    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true});
+    view.classList.toggle('scrolled',view.scrollTop>4)},{passive:true,capture:true});
 }
 /* 必须在**挂进文档之前**调用。
    以前它在 view.innerHTML= 之后跑：第一次布局没有 .pg-hd，
@@ -23217,6 +23217,7 @@ function render(){
   const _frag=document.createElement('div');
   _frag.innerHTML=(V[ROUTE_HOME(S.route)]||V.chat)();
   dressHead(_frag);
+  window.framePage?.(_frag);         // 标题和筛选固定，只有内容区滚动
   const _oldDw=view.querySelector('.dw');
   const _dwScroll=!_moved&&_oldDw?_oldDw.querySelector('.dw-b').scrollTop:0;
   view.replaceChildren.apply(view,[].slice.call(_frag.childNodes));
@@ -26320,7 +26321,7 @@ function labPersistMutation(b,previous){
 }
 function labSave(draft){
  if(!can('edit')){toast('当前身份没有编辑权限');return false;}
- const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');target?.focus();});return false;}
+ const f=labForm();LABUI.errors=labValidate(f,draft);if(Object.keys(LABUI.errors).length){render();requestAnimationFrame(()=>{const target=view.querySelector('[aria-invalid="true"]')||view.querySelector('.rs-error-summary');(window.revealField||(el=>el?.focus()))(target);});return false;}
  const old=f.editing&&BATCHES.find(b=>b.id===f.editing),oldSnapshot=old?labCopy(old):null,id=old?.id||nextBatchId(),p=DB.projects.find(p=>p.id===f.pid),at=nowStamp();
  const ids=[...new Set(f.samples.split(/[\s,，;；]+/).map(x=>x.trim()).filter(Boolean))];
  const b={id,pid:f.pid,round:p?.rounds?.slice(-1)[0]?.i||1,name:f.name.trim(),desc:f.desc.trim(),n:ids.length,vendor:'本机实验方案',status:draft?'draft':'waiting_for_confirmation',results:'none',localLab:true,log:[['draft',at]],ctx:{assay:f.assays.map(a=>a==='affinity'?(labDevice(f.steps.find(s=>s.id===a)?.deviceId)?.id==='biacore'?'SPR':'BLI'):a==='stability'?'nanoDSF':'活性')},workflow:{schema:1,source:'manual',phase:draft?'draft':'ready',template:f.template,mode:f.mode,assays:f.assays.slice(),sampleIds:ids,sampleSource:f.sourceRef.trim(),aliquot:f.aliquot.trim(),steps:f.steps.map(s=>Object.assign(labCopy(s),{contract:labCopy(labStage(s.stage)),deviceSnapshot:labDevice(s.deviceId)?labCopy(labDevice(s.deviceId)):null})),conclusion:null,events:[{at,text:draft?'保存方案草稿':'创建实验方案；未下发设备',by:'我 · 人工记录'}]}};
@@ -26859,7 +26860,7 @@ function rsResourceErrors(f,draft=false){const errors={};if(!/^[A-Za-z0-9_-]{2,3
  return errors;
 }
 async function rsSaveResource(draft=false){
- if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>view.querySelector('[aria-invalid="true"]')?.focus());return null;}
+ if(!can('edit'))throw new Error('当前身份没有创建权限');const f=RS.form;if(!f)throw new Error('表单不存在');f.errors=rsResourceErrors(f,draft);if(Object.keys(f.errors).length){if(f.kind==='tool')f.wizardStep=Object.keys(f.errors).some(k=>['slug','name','description','github','tags'].includes(k))?1:2;render();requestAnimationFrame(()=>(window.revealField||(el=>el?.focus()))(view.querySelector('[aria-invalid="true"]')));return null;}
  const next=rsClone(RS.data),old=next.resources.find(r=>r.id===f.editId);if(old?.state==='pending')throw new Error('请先撤回审核，再修改资源');
  const id=old?.id||rsId('resource'),history=old?.history||[];if(old&&!['draft','rejected'].includes(old.state)){const snapshot=Object.assign({},old);delete snapshot.history;history.push(snapshot);}
  const r={id,kind:f.kind,owner:'me',isExample:!!f.isExample,slug:f.slug,name:f.name.trim(),description:f.description.trim(),github:f.github.trim(),subjects:f.kind==='tool'?['生命科学']:f.subjects.slice(),tags:f.tags.slice(),cover:f.cover,version:f.version,visibility:f.visibility,toolMode:f.kind==='tool'?(f.toolMode||'skill'):undefined,language:f.language,code:f.code,endpoint:f.endpoint,method:f.method,auth:f.auth,credentialRef:f.credentialRef,requestExample:f.requestExample,responseExample:f.responseExample,sourceKind:f.kind==='tool'?(f.toolMode||'upload'):f.sourceKind,sourceUrl:f.sourceUrl.trim(),cap:f.cap||'',format:f.format,license:f.license,licenseUrl:f.licenseUrl.trim(),manifest:rsClone(f.manifest),preview:rsClone(f.preview),state:draft?'draft':f.visibility==='public'?'pending':'private',history,at:nowStamp(),events:(old?.events||[]).concat([{at:nowStamp(),text:draft?'保存草稿':f.visibility==='public'?'提交本机审核演示':'创建私有资源'}])};
@@ -27621,7 +27622,7 @@ labV2Act=function(action){if(action==='labnew')LABUI.selected='setup';return ite
  function fieldFor(key){return key.startsWith('resource_')?'[data-lv-resource="'+CSS.escape(key.slice(9))+'"]':key.startsWith('sop_')?'[data-lv-sop="'+CSS.escape(key.slice(4))+'"]':key.startsWith('device_')?'[data-lv-device-select="'+CSS.escape(key.slice(7))+'"]':'[data-lv-field="'+CSS.escape(key)+'"]';}
  function errorLinks(){
   if(S.route==='labnew'&&Object.keys(LABUI.errors||{}).length){const box=view.querySelector('.composer-global-error');if(!box)return;box.tabIndex=-1;box.innerHTML='<strong>请补全实验信息</strong><ul class="review-error-links">'+Object.entries(LABUI.errors).map(([k,v])=>'<li><button class="review-error-link" type="button" data-composer-error="'+esc(k)+'">'+esc(v)+'</button></li>').join('')+'</ul>';box.querySelectorAll('[data-composer-error]').forEach(e=>e.onclick=()=>{const key=e.dataset.composerError,node=key.replace(/^(resource|device|sop)_/,'');LABUI.selected=labForm().steps.some(s=>s.id===node)?node:'setup';render();const target=view.querySelector(fieldFor(key));(target?.classList.contains('sel-raw')?target.previousElementSibling:target)?.focus();});}
-  if(['toolnew','databasenew'].includes(S.route)){const box=view.querySelector('.rs-error-summary');if(box){box.tabIndex=-1;const errors=RS.form?.errors||{};box.innerHTML='<strong>请检查以下信息</strong><ul class="review-error-links">'+Object.entries(errors).map(([key,message])=>'<li><button class="review-error-link" type="button" data-resource-error="'+esc(key)+'">'+esc(message)+'</button></li>').join('')+'</ul>';box.querySelectorAll('[data-resource-error]').forEach(e=>e.onclick=()=>{const key=e.dataset.resourceError,target=key==='upload'?view.querySelector('[data-rs-drop]'):key==='subjects'?view.querySelector('[data-rs-subject]'):view.querySelector('#rs-form-'+CSS.escape(key));target?.focus();});}}
+  if(['toolnew','databasenew'].includes(S.route)){const box=view.querySelector('.rs-error-summary');if(box){box.tabIndex=-1;const errors=RS.form?.errors||{};box.innerHTML='<strong>请检查以下信息</strong><ul class="review-error-links">'+Object.entries(errors).map(([key,message])=>'<li><button class="review-error-link" type="button" data-resource-error="'+esc(key)+'">'+esc(message)+'</button></li>').join('')+'</ul>';box.querySelectorAll('[data-resource-error]').forEach(e=>e.onclick=()=>{const key=e.dataset.resourceError,target=key==='upload'?view.querySelector('[data-rs-drop]'):key==='subjects'?view.querySelector('[data-rs-subject]'):view.querySelector('#rs-form-'+CSS.escape(key));(window.revealField||(el=>el?.focus()))(target);});}}
  }
  const reopenMenu=remenu;remenu=function(){const element=_menuRe&&document.querySelector(_menuRe.sel);if(element?.matches('.ctl-dd[data-review-select]')){element.click();return;}reopenMenu();};
  const bind=rsBind;
@@ -27641,7 +27642,7 @@ labV2Act=function(action){if(action==='labnew')LABUI.selected='setup';return ite
  const save=labSave;
  labSave=function(draft){const ok=save(draft);if(!ok&&S.route==='labnew')requestAnimationFrame(()=>view.querySelector('.composer-global-error')?.focus());return ok;};
  const saveResource=rsSaveResource;
- rsSaveResource=async function(draft){const value=await saveResource(draft);if(!value&&RS.form?.errors&&Object.keys(RS.form.errors).length)requestAnimationFrame(()=>view.querySelector('.rs-error-summary')?.focus());return value;};
+ rsSaveResource=async function(draft){const value=await saveResource(draft);if(!value&&RS.form?.errors&&Object.keys(RS.form.errors).length)requestAnimationFrame(()=>(window.revealField||(el=>el?.focus()))(view.querySelector('.rs-error-summary')));return value;};
  const refresh=iterationRefreshComposer;
  iterationRefreshComposer=function(){const f=labForm(),errors=labValidate(f,false);Object.keys(LABUI.errors||{}).forEach(k=>{if(!errors[k]){delete LABUI.errors[k];const target=view.querySelector(fieldFor(k));target?.removeAttribute('aria-invalid');target?.removeAttribute('aria-describedby');if(target?.matches('select'))syncSelectFeedback(target);view.querySelector('#lverr-'+CSS.escape(k))?.remove();}});refresh();if(!Object.keys(LABUI.errors).length)view.querySelector('.composer-global-error')?.remove();else errorLinks();};
  document.addEventListener('focusin',e=>{const drawer=document.querySelector('.asset-drawer');if(!drawer||drawer.contains(e.target)||document.querySelector('dialog[open]'))return;const r=e.target.getBoundingClientRect(),d=drawer.getBoundingClientRect();if(r.width&&r.right>d.left&&r.left<d.right&&r.top<d.bottom&&r.bottom>d.top)iterationCloseDrawer(false);});
@@ -29485,7 +29486,7 @@ const toolIDEBind=rsBind;rsBind=function(root){toolIDEBind(root);const ide=root.
 function toolWizardLabel(f){return f.toolMode==='api'?'配置 API':f.toolMode==='skill'?'上传 Skill':'编写代码';}
 function toolWizardNav(f){const step=f.wizardStep===2?2:1;return '<nav class="tool-wizard-nav" aria-label="工具创建步骤">'+[[1,'基本信息','填写名称与用途，选择创建方式'],[2,toolWizardLabel(f),'编辑并完善工具内容']].map(([n,name,desc])=>'<button type="button" data-tool-wizard-step="'+n+'" class="'+(step===n?'current':step>n?'complete':'')+'" '+(step===n?'aria-current="step"':'')+'><span class="tool-step-number">'+(step>n?'✓':n)+'</span><span><strong>'+name+'</strong><small>'+desc+'</small></span></button>').join('')+'</nav>';}
 const toolWizardBind=rsBind;rsBind=function(root){toolWizardBind(root);if(S.route!=='toolnew')return;
- root.querySelectorAll('[data-tool-wizard-step]').forEach(button=>button.onclick=()=>{const f=RS.form,target=Number(button.dataset.toolWizardStep);if(target===2){const errors=rsResourceErrors(f,true);delete errors.upload;f.errors=errors;if(Object.keys(errors).length){f.wizardStep=1;f.scrollTop=0;render();requestAnimationFrame(()=>root.querySelector('[aria-invalid="true"]')?.focus());return;}}
+ root.querySelectorAll('[data-tool-wizard-step]').forEach(button=>button.onclick=()=>{const f=RS.form,target=Number(button.dataset.toolWizardStep);if(target===2){const errors=rsResourceErrors(f,true);delete errors.upload;f.errors=errors;if(Object.keys(errors).length){f.wizardStep=1;f.scrollTop=0;render();requestAnimationFrame(()=>(window.revealField||(el=>el?.focus()))(root.querySelector('[aria-invalid="true"]')));return;}}
  f.wizardStep=target;f.scrollTop=0;f.errors={};f.ideFullscreen=false;render();requestAnimationFrame(()=>{const heading=root.querySelector('[data-tool-step-panel="'+target+'"] h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}});
  });
 };
@@ -29732,7 +29733,7 @@ function alNavigatePlanStep(index){
  const keepY=view.scrollTop;render();
   /* 切环节不挪视线：步骤条还在屏内就保持原滚动位置；被滚出去了才把它带回来，并在上方留 16px */
   const progress=view.querySelector('.al-plan-progress');view.scrollTop=keepY;
-  if(progress){const top=progress.getBoundingClientRect().top-view.getBoundingClientRect().top;if(top<0||top>view.clientHeight-120)view.scrollTop+=top-16;}
+  if(progress){const top=progress.getBoundingClientRect().top-(view.querySelector('.page-scroll')||view).getBoundingClientRect().top;if(top<0||top>view.clientHeight-120)view.scrollTop+=top-16;}
  progress?.querySelector('[aria-current=step]')?.focus({preventScroll:true});
 }
 function alComposerContent(f,readonly=false,legacyExecution=''){
@@ -36559,7 +36560,7 @@ actions.detailExample=(id,button)=>{
   for(const item of document.querySelectorAll('.td-scene-switch button'))item.setAttribute('aria-pressed',String(item.dataset.id===id));
   if(!button.closest('.td-scene-switch')){
     document.querySelector('.td-scene-switch button[aria-pressed="true"]').focus({preventScroll:true});
-    document.querySelector('.td-examples').scrollIntoView({block:'start'});
+    revealSection(document.querySelector('.td-examples'));
   }
 };
 V.tooldetail=()=>{
@@ -38551,7 +38552,7 @@ actions.deskAttention=()=>{
   const section=document.getElementById('desk-exceptions');
   if(!section)return;
   section.querySelector('h2').focus({preventScroll:true});
-  section.scrollIntoView({block:'start',behavior:'instant'});
+  revealSection(section);
 };
 function deskSection(key,icon,label,items,extra=''){
   const size=key==='plans'?4:5;
@@ -38668,6 +38669,105 @@ document.addEventListener('click',e=>{
 
 });
 // Keep the selection independent of the live conversation and of unrelated UI.
+// 页面骨架：标题、返回、页签和筛选固定，只有内容区滚动。
+// 滚动位置只在三种情况下改变：用户自己滚、换页或换页签回到顶部、点了明确的定位入口。
+{
+const view=document.getElementById('view');
+// [放标题的容器, 固定在上面的部分, 固定在下面的部分]
+const frames=[
+ ['.page.chat:not(.is-land)','.rw-chat-title','.chat-ask'],
+ ['.research-desk','.rw-head'],
+ ['.td-sheet','.detail-header'],
+ ['.ms-main','.ms-header,.ms-toolbar'],
+ ['.page.rw-page','.rw-head,.rw-tabs,.rw-filters,.tool-bar,.my-files-title,.file-controls,.detail-header,.settings-menu'],
+ ['.page:not(.rs):has(>.pg-hd):not(:has(.experiment-composer,[data-rs-form-scroll]))','.pg-hd,.lv-toolbar,.lv-filters','.al-footer,.pe-foot'],
+];
+window.framePage=root=>{
+ for(const [where,top,bottom] of frames){
+  const box=root.querySelector(where);if(!box)continue;
+  const kids=[...box.children],from=kids.findIndex(el=>!el.matches(top));
+  if(from<1)return;
+  const foot=bottom?kids.findIndex((el,i)=>i>from&&el.matches(bottom)):-1;
+  const body=document.createElement('div');
+  body.className='page-scroll';
+  kids[from].before(body);
+  body.append(...kids.slice(from,foot<0?undefined:foot));
+  for(let el=box;el&&el!==root;el=el.parentElement)el.classList.add('is-framed');
+  return;
+ }
+};
+// 现有代码都读写 view.scrollTop，这里转给真正在滚的内容区。
+const own=Object.fromEntries(['scrollTop','scrollHeight','clientHeight'].map(name=>[name,Object.getOwnPropertyDescriptor(Element.prototype,name)]));
+const scroller=()=>{const body=view.querySelector('.page-scroll');return body&&getComputedStyle(body).overflowY!=='visible'?body:view;};
+let wanted=0,read=0; // 代码最后一次要求的滚动位置；读出来又原样写回的不算
+for(const name of Object.keys(own))Object.defineProperty(view,name,{configurable:true,
+ get(){const value=own[name].get.call(scroller());if(name==='scrollTop')read=value;return value;},
+ set(value){if(name==='scrollTop'&&value!==read)wanted=value;own[name].set?.call(scroller(),value);}});
+// 定位入口统一走这里：只滚内容区，平滑移动。
+window.revealSection=el=>el?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+
+// 报错后带到要改的那一栏：已经看得见就不滚，看不见才平滑移过去。
+window.revealField=el=>{if(!el)return;el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});};
+
+const control='button,a,summary,select,input,textarea,label,[role=tab],[role=switch],[data-act],[data-rw]';
+const find=(el,text)=>{
+ if(el.isConnected)return el;
+ const data=Object.entries(el.dataset);
+ return [...view.querySelectorAll(el.localName)].find(x=>x.name===el.name&&data.every(([k,v])=>x.dataset[k]===v)&&(data.length||x.textContent===text));
+};
+// 挂在 window 上，抢在其他点击处理之前记下位置。
+window.addEventListener('click',event=>{
+ const el=event.target.closest?.(control);if(!el||!view.contains(el))return;
+ const form='.rs-form-scroll',inForm=!!el.closest(form),pick=()=>inForm&&view.querySelector(form)||scroller();
+ const box=pick(),page=S._skey,inside=box.contains(el),text=el.textContent;
+ wanted=own.scrollTop.get.call(box);
+ if(inForm)box.dispatchEvent(new Event('scroll')); // 刚滚完就点时，表单还没记下新位置，先补记
+ const tab=!inside&&el.closest('.rw-tabs,.detail-switch,.db-tabs')&&!el.matches('.active,.on,[aria-pressed=true],[aria-selected=true]');
+ requestAnimationFrame(()=>{
+  const now=pick();if(S._skey!==page||now===view)return;
+  if(tab){now.scrollTop=0;return;}
+  if(!inside||S.route==='chat'||now.scrollTop>=wanted)return;
+  if(inForm&&!el.isConnected)return; // 表单自己记着滚动位置
+  // 重画时内容可能短了一截，位置被往回拉：先放回去，还差的在底部补空白，让刚点的控件留在原处。
+  now.scrollTop=wanted;
+  const lost=Math.ceil(wanted-now.scrollTop),same=lost>0&&find(el,text);
+  if(same&&now.contains(same)){now.style.setProperty('--hold',lost+'px');now.scrollTop=wanted;}
+ });
+},true);
+// 开合侧栏、结果面板或改窗口宽度会让文字重新换行：让刚点的控件（没有就取最上面看到的一段）留在原来的高度。
+let anchor=null,offset=0,text='',clicked=0,width=view.offsetWidth;
+const pin=el=>{anchor=el;text=el.textContent;offset=el.getBoundingClientRect().top;};
+window.addEventListener('click',event=>{
+ const el=event.target.closest?.(control);
+ if(el&&scroller()!==view&&scroller().contains(el)){pin(el);clicked=performance.now();}
+},true);
+let marking=0;
+const mark=()=>{
+ marking=0;
+ const wait=clicked+700-performance.now();
+ if(wait>0){marking=setTimeout(mark,wait);return;}
+ const box=scroller();if(box===view)return;
+ const r=box.getBoundingClientRect();
+ const el=document.elementsFromPoint(r.left+r.width/2,r.top+40).find(x=>box.contains(x)&&x!==box&&x.offsetHeight<r.height);
+ if(el)pin(el);else anchor=null;
+};
+view.addEventListener('scroll',event=>{
+ if(event.target.matches?.('.page-scroll')&&!marking)marking=setTimeout(mark,120);
+},{capture:true,passive:true});
+new ResizeObserver(()=>{
+ if(view.offsetWidth===width)return;
+ width=view.offsetWidth;clicked=performance.now();
+ const box=scroller(),el=anchor&&box!==view&&own.scrollTop.get.call(box)>0&&find(anchor,text);
+ if(el&&box.contains(el))box.scrollTop+=el.getBoundingClientRect().top-offset;
+}).observe(view);
+// 往回滚时，把补的空白收掉。
+view.addEventListener('scroll',event=>{
+ const box=event.target,hold=parseFloat(box.style?.getPropertyValue('--hold'));if(!hold)return;
+ const spare=box.scrollHeight-box.clientHeight-box.scrollTop;
+ if(spare>1)box.style.setProperty('--hold',Math.max(0,hold-spare)+'px');
+},{capture:true,passive:true});
+}
+
 // 点阵：每个点都钉在规整的网格上，只改大小和深浅。
 // 先用很低的分辨率算出一个有光影的立体形（相连的细胞、正在分裂的细胞、双螺旋），再让每个点取自己位置上的明暗。
 // 形态之间是同一个体积连续变过去的，从一端走到另一端。
@@ -38951,7 +39051,7 @@ function cellField(first='page'){
      main.focus({preventScroll:true});
    }
    function authorize(){
-     main.innerHTML='<h1 class="login-auth">上海人工智能实验室<wbr>统一身份认证</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
+     main.innerHTML='<h1 class="login-auth">统一身份认证（演示）</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
      main.querySelector('.primary').focus();
      dialog.querySelector('.primary').onclick=()=>{
        LS.set(authKey,true);dialog.close();dialog.remove();go('chat');
@@ -40128,6 +40228,7 @@ actions.swapQuestions=()=>{
  alternateQuestions=!alternateQuestions;
  const current=document.querySelector('.quick-research');
  if(!current)return;
+ if(current.nextElementSibling?.matches('.photo-credit'))current.nextElementSibling.remove();
  current.outerHTML=quickResearch();
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
  appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
@@ -40342,7 +40443,7 @@ view.addEventListener('click',event=>{
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;
 view.addEventListener('wheel',event=>{if(event.deltaY<0&&!event.target.closest('.cot-b'))followEnd=false;},{passive:true});
-view.addEventListener('scroll',()=>{if(view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;});
+view.addEventListener('scroll',event=>{if(!event.target.matches('.cot-b')&&view.scrollHeight-view.scrollTop-view.clientHeight<80)followEnd=true;},true);
 const jumpEnd=scrollEnd;
 scrollEnd=function(){
  if(!followEnd)return;
@@ -40353,15 +40454,19 @@ scrollEnd=function(){
 const pushMessage=push;
 push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
 const existingRender=render;
-let lastRoute='';
+let lastRoute='',lastChat='';
 render=function(){
  const was=lastRoute;lastRoute=S.route;
+ const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
+ // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
+ const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
  const steps=new Map([...document.querySelectorAll('.cot-b[data-steps]')].map(box=>[box.dataset.steps,box.scrollTop]));
  const r=existingRender.apply(this,arguments);
  const host=document.getElementById('view');
  for(const box of host.querySelectorAll('.cot-b[data-steps]'))box.scrollTop=steps.get(box.dataset.steps)||0;
  markSteps();
- if(was!==S.route&&S.route!=='chat')host.scrollTop=0;
+ if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
+ else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
