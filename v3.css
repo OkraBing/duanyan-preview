@@ -1434,4 +1434,8 @@ html body #side#side [data-fold-groups]{display:flex !important;align-items:cent
 #view#view#view .td-chat .rw-table table{min-width:480px !important;}
 }
 
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle){display:inline-grid !important;place-items:center !important;width:36px !important;min-width:36px !important;height:36px !important;min-height:36px !important;padding:0 !important;margin:0 !important;gap:0 !important;border-radius:var(--v3-radius-inner) !important;color:var(--v3-text-secondary) !important;}
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle) svg{width:18px !important;height:18px !important;}
+#view#view#view .ask-bar :is(.research-upload,.ctl-ic[data-act=askfile],.rw-picker-toggle):is(:hover,[aria-expanded=true]){background:var(--v3-bg-hover,#14294a0f) !important;color:var(--v3-text-primary) !important;}
+
 }

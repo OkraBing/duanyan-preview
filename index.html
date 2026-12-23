@@ -34209,7 +34209,7 @@ function scenePicker(){
   }).join('');
   const rows=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>
     '<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+toolIcon(t.key)+'<span>'+toolNameMarkup(t)+'</span></button>').join('');
-  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="工具设置">'+toolIcon('settings')+'</button>'+
+  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="选择工具">'+toolIcon('settings')+'</button>'+
     '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+rows+'</span></span>'+
     (chips?'<span class="rw-chosen-tools">'+chips+'</span>':'');
 }
@@ -40208,7 +40208,7 @@ composer=function(){
  if(!bar||!strip)return markup;
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
-  tools.insertAdjacentHTML('beforeend','<span>工具</span>');
+  tools.title='选择工具';
   tools.setAttribute('aria-label','选择工具');
  }
  const attach=q('[data-act=askfile]'),location=q('[data-desk=project]');
@@ -40218,7 +40218,7 @@ composer=function(){
   location.insertAdjacentHTML('beforeend',svg('M6 9L12 15M12 15L18 9',12));
  }
  if(attach){
-  attach.innerHTML=clipIcon+'<span>添加文件</span>';
+  attach.innerHTML=clipIcon;
   attach.title=attach.ariaLabel='添加文件';
   attach.setAttribute('aria-haspopup','menu');
   bar.insertBefore(strip,attach);
@@ -42430,4 +42430,4 @@ bindScroll();
 if(!VW.struct)loadStruct(builtinPdb(),'1BRS 链 A · barnase','内置 Cα 轨迹','pdb');
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=747cacebf0"><link rel="stylesheet" href="v3.css?v=6f95b09ccf"></body></html>
+<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=747cacebf0"><link rel="stylesheet" href="v3.css?v=84665c0288"></body></html>
