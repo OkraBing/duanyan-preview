@@ -450,7 +450,7 @@ dialog:not(#desktop-login) :is(h1,h2){font:var(--v3-type-section) !important;let
 
 :is(#view,dialog) :is(.skill-switch,.task-switch){position:relative !important;}
 :is(#view,dialog) :is(.skill-switch,.task-switch)::before{content:"" !important;position:absolute !important;inset:-6px !important;background:transparent !important;border:0 !important;}
-:is(#threadDock,#view) .scanpy-figure footer :is(a,button),#view .trace-open{min-height:24px !important;}
+:is(#threadDock,#view) .scanpy-figure footer :is(a,button){min-height:24px !important;}
 
 html body #view#view .row-action-menu .is-danger{color:var(--v3-status-danger) !important;}
 html body #view#view .row-action-menu .is-danger:hover{background:var(--v3-status-danger-bg) !important;}
@@ -718,6 +718,8 @@ html[data-mvp-skin] body #app #side#side[data-collapsed="1"] .brand{height:auto 
 html body #app #side#side #chatGroups#chatGroups .group-name{position:static !important;padding-right:0 !important;color:var(--v3-text-primary) !important;font-weight:500 !important;}
 #side#side #chatGroups .project-fold{flex:0 0 12px !important;width:12px !important;height:12px !important;margin-left:-4px !important;color:var(--v3-text-tertiary) !important;transition:transform .18s ease-out !important;}
 #side#side #chatGroups [aria-expanded=true]>.project-fold{transform:rotate(90deg) !important;}
+
+@media(hover:hover){html body #app #side#side #chatGroups#chatGroups .desk-current .group-row:not(:hover,:focus-within) [data-group-chat]{opacity:0 !important;}}
 #side#side #chatGroups .project-count{position:absolute !important;right:15px !important;top:0 !important;bottom:0 !important;display:flex !important;align-items:center !important;color:var(--v3-text-tertiary) !important;font:400 12px/16px var(--sans) !important;font-variant-numeric:tabular-nums !important;}
 #side#side #chatGroups .group-row:is(:hover,:focus-within) .project-count{visibility:hidden !important;}
 @media(hover:none){#side#side #chatGroups .project-count{display:none !important;}}
@@ -929,17 +931,30 @@ html input[type=checkbox][aria-checked=mixed]:not(:checked)::after{content:"" !i
 #view#view .cot-s .cot-io{display:flex !important;flex-direction:column !important;gap:0 !important;flex:0 1 auto !important;min-width:88px !important;max-width:100% !important;padding:6px 12px !important;border-radius:var(--v3-radius-control) !important;background:var(--v3-bg-subtle) !important;}
 #view#view .cot-io>span{font:400 12px/18px var(--sans) !important;color:var(--v3-text-tertiary) !important;}
 #view#view .cot-io>span:last-child{font:500 13px/20px var(--sans) !important;color:var(--v3-text-primary) !important;}
-#view#view .cot-s:has(.trace-open){cursor:pointer !important;}
-#view#view .cot-s:has(.trace-open):hover>.cot-n{color:var(--v3-text-link) !important;}
-#view#view .cot-n .trace-open{margin:0 !important;width:20px !important;height:20px !important;border-radius:6px !important;color:var(--v3-text-tertiary) !important;}
-#view#view .cot-s:has(.trace-open[aria-expanded=true])>svg{background:var(--v3-action-primary) !important;color:var(--v3-ink-0) !important;}
+
+#view#view .cot-n .step-file{display:inline-flex !important;align-items:center !important;gap:6px !important;min-width:0 !important;max-width:min(260px,100%) !important;height:28px !important;margin:0 0 0 auto !important;padding:0 10px !important;border:0 !important;border-radius:var(--v3-radius-control) !important;background:var(--v3-bg-subtle) !important;color:var(--v3-text-secondary) !important;font:400 13px/20px var(--sans) !important;cursor:pointer !important;transition:background-color .16s ease-out,color .16s ease-out !important;}
+#view#view .step-file svg{flex:none !important;}
+#view#view .step-file span{overflow:hidden !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+#view#view .cot-n .step-file:hover{background:var(--v3-glass-selected) !important;color:var(--v3-text-selected) !important;}
+#view#view .cot-n .step-file:focus-visible{outline:2px solid var(--v3-border-focus) !important;outline-offset:1px !important;}
+#threadDock#threadDock .dock-inventory-row.is-target{background:var(--v3-glass-selected) !important;border-radius:var(--v3-radius-control) !important;}
+
+#view#view .turn-ai .rw-run-card{padding:20px !important;border:0 !important;border-radius:var(--v3-radius-panel) !important;background:var(--v3-glass) !important;box-shadow:var(--v3-shadow-glass) !important;}
+#view#view .batch-plan{display:grid !important;gap:16px !important;}
+#view#view .batch-plan>:is(.rw-field,label){margin:0 !important;}
+#view#view .batch-plan .rw-hint{margin:0 !important;}
+#view#view .batch-plan h3{margin:0 !important;}
+#view#view .batch-plan textarea{width:100% !important;font:400 13px/20px var(--mono,ui-monospace,monospace) !important;resize:vertical !important;}
+#view#view .batch-plan [data-plan-check]{display:grid !important;gap:8px !important;}
+#view#view .batch-plan .plan-issues{margin:0 !important;padding:0 !important;list-style:none !important;color:var(--v3-status-danger) !important;font:400 13px/20px var(--sans) !important;}
+#view#view .batch-plan .plan-issues b{font-weight:500 !important;}
+#view#view .batch-plan .plan-actions{display:flex !important;justify-content:flex-end !important;}
 #view#view details.cot>.cot-t{list-style:none !important;}
 #view#view details.cot:not([open])>.cot-b{display:none !important;}
 #view#view .page.chat .turn-ai .turn-p{max-width:none !important;}
 @media(prefers-reduced-motion:no-preference){
 #view#view .cot-fold{transition:grid-template-rows .32s cubic-bezier(.22,.8,.24,1),visibility .32s !important;}
 #view#view .cot-car{transition:transform .32s cubic-bezier(.22,.8,.24,1) !important;}
-#view#view .cot-s>:is(svg,.cot-n){transition:background-color .16s ease-out,color .16s ease-out !important;}
 }
 #side#side>#navAcct{width:auto !important;}
 @media(min-width:861px){#side#side[data-collapsed="0"]>#navAcct{width:calc(var(--rw-side-width,252px) - 24px) !important;}#side#side[data-collapsed="1"]>#navAcct{width:60px !important;}}
@@ -1005,7 +1020,6 @@ html dialog#project-editor [data-folder-pick]:hover{background:#ccd9e3 !importan
 html dialog#project-editor [data-folder-pick]:active{background:#bccdda !important;}
 #view#view :not(.ctl-mdl)>.ctl-dd:not(:disabled):hover{background:var(--v3-glass-hover) !important;}
 #view#view .cot-t:active{background:#14294a17 !important;}
-#view#view .cot-s:has(.trace-open):active>svg{background:#ccd9e3 !important;}
 #threadDock#threadDock [role=tab]:focus-visible{outline-offset:-2px !important;border-radius:inherit !important;}
 
 body[data-route=chat] #view#view{scroll-padding-block:72px 200px !important;}
