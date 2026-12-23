@@ -11078,7 +11078,11 @@ function playCardIn(root){
 }
 let userMessageBody=m=>esc(m.text);
 let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
-function cardHTML(c){const f=CARD[c.t];
+// 卡片末尾的按钮收进同一行，主按钮排最前。各种卡片都从这里出，间距只写一处。
+const cardActions=html=>html.replace(/(?:<button type="button" class="rw-btn[^>]*>[^<]*<\/button>)+(?=<\/section>$)/,row=>{
+  const list=row.match(/<button.*?<\/button>/g),main=list.filter(b=>/class="rw-btn [^"]*primary/.test(b));
+  return '<div class="card-actions">'+[...main,...list.filter(b=>!main.includes(b))].join('')+'</div>'});
+function cardHTML(c){const draw=CARD[c.t],f=draw&&(c=>{const html=draw(c);return typeof html==='string'&&html.startsWith('<section class="rw-run-card')?cardActions(html):html});
   if(!f)return '';
   if(c._skel)return cardSkel(c);
   const cls='';
@@ -35286,7 +35290,7 @@ CARD.teachingConfirm=c=>{
   if(c.answered)return hint('已完成蛋白质功能解读');
   if(c.key!=='hemoglobin'||runs().some(r=>r.confirmation===c.id))return priorConfirmCard(c);
   const fetched=runState.collection['source-P69905']?.ready;
-  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa')+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+btn(fetched?'已获取':'获取快照','fetchProtein')+(fetched?btn('开始分析','teachingStart',c.id,'primary'):'')+'</section>';
+  return '<section class="rw-run-card"><small>UniProt · 公共条目快照 v1</small><h3>人血红蛋白 α 链</h3>'+hint('P69905 · 1 条 · 142 aa'+(fetched?' · 已获取':''))+'<a href="'+uniprotSource+'" target="_blank" rel="noopener">原始条目</a><details><summary>预览输入</summary><code style="overflow-wrap:anywhere">'+proteinSnapshot+'</code></details>'+(fetched?btn('开始分析','teachingStart',c.id,'primary'):btn('获取快照','fetchProtein','','primary'))+'</section>';
 };
 function proteinSource(ready){
   const id='source-P69905';
@@ -35357,8 +35361,8 @@ userMessageBody=m=>esc(m.text);
 const teachingPreviewWithBatch=outputPreview;
 outputPreview=function(r,compact){
   let html=teachingPreviewWithBatch(r,compact);
-  if(r.artifact?.id==='CEN-201')html+=btn('继续评分','rangeReview',r.id);
-  if(r.teachingMethod==='score')html+=btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id);
+  if(r.artifact?.id==='CEN-201')html+='<div class="card-actions">'+btn('继续评分','rangeReview',r.id)+'</div>';
+  if(r.teachingMethod==='score')html+='<div class="card-actions">'+btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id)+'</div>';
   return html;
 };
 actions.rangeReview=id=>{
@@ -42415,4 +42419,4 @@ bindScroll();
 if(!VW.struct)loadStruct(builtinPdb(),'1BRS 链 A · barnase','内置 Cα 轨迹','pdb');
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=747cacebf0"><link rel="stylesheet" href="v3.css?v=fecb802068"></body></html>
+<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=747cacebf0"><link rel="stylesheet" href="v3.css?v=311b9eb37e"></body></html>
