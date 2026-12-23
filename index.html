@@ -29261,10 +29261,13 @@ function seedSidebarGroups(){
   LS.set('chat_groups_seeded_v1',true);
 }
 
-function saveChatGroups(){
+function keepChatGroups(){
   LS.set("desk_sidebar",chatGroups);
   LS.set('chat_groups',chatGroups);
   keepNow();
+}
+function saveChatGroups(){
+  keepChatGroups();
   researchHistoryList();
 }
 
@@ -29346,13 +29349,18 @@ function paintChatGroups(){
   }
   bindHistoryRows(pinned);
   const sorted=[...chatGroups].sort((a,b)=>Number(b.pinned)-Number(a.pinned));
-  const expand=sorted.length>0 && sorted.every(g=>g.folded);
-  const foldLabel=expand?'展开所有项目':'折叠所有项目';
+  const allFolded=()=>sorted.length>0 && sorted.every(g=>g.folded);
   host.innerHTML='<div class="group-bar"><span class="lbl">本地项目</span><button type="button" data-add-group title="新建项目" aria-label="新建项目"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button>'+
-    (sorted.length?'<button type="button" data-fold-groups title="'+foldLabel+'" aria-label="'+foldLabel+'">'+(expand?'<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="expand"><path d="M4 9L12 3M12 3L20 9M4 15L12 21M12 21L20 15"/></svg>':'<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="collapse"><path d="M4 3L12 9M12 9L20 3M4 21L12 15M12 15L20 21"/></svg>')+'</button>':'')+'</div>';
+    (sorted.length?'<button type="button" data-fold-groups></button>':'')+'</div>';
   host.querySelector('[data-add-group]').onclick=()=>window.deskProjects.edit();
   const fold=host.querySelector('[data-fold-groups]');
-  if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
+  const labelFold=()=>{
+    if(!fold)return;
+    const expand=allFolded();
+    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';fold.textContent=expand?'↗':'↙';
+  };
+  labelFold();
+  if(fold)fold.onclick=()=>{const expand=allFolded();sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
     const count=g.members.filter(id=>rows.has(id)).length;
@@ -29362,8 +29370,10 @@ function paintChatGroups(){
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');
     }
     section.querySelector('.group-name').onclick=()=>{
-      g.folded=!g.folded;saveChatGroups();
-      host.querySelector('[data-project-id="'+g.id+'"] .group-name')?.focus({preventScroll:true});
+      // 原地展开收起，不重建列表：高度、箭头和淡入才能连续过渡。
+      g.folded=!g.folded;keepChatGroups();
+      section.querySelector('.group-name').setAttribute('aria-expanded',String(!g.folded));
+      chats.inert=g.folded;labelFold();
     };
     const more=section.querySelector('[data-group-menu]');
     more.onclick=()=>groupOptions(more,g);
@@ -29373,16 +29383,18 @@ function paintChatGroups(){
       saveChatGroups();
       document.getElementById('ask')?.focus();
     };
+    const chats=document.createElement('div'),list=document.createElement('div');
+    chats.className='project-chats';list.className='project-chats-list';chats.inert=g.folded;
     for(const id of g.members){
       const row=rows.get(id);
-      if(!row)continue;
-      if(!g.folded)section.append(row.cloneNode(true));
+      if(row)list.append(row.cloneNode(true));
     }
-    if(!g.folded&&!section.querySelector('[data-history-open]')){
+    if(!list.childElementCount){
       const empty=document.createElement('div');
       empty.className='project-empty';empty.textContent='暂无对话';
-      section.append(empty);
+      list.append(empty);
     }
+    chats.append(list);section.append(chats);
     host.append(section);
   }
   bindHistoryRows(host);
@@ -34017,10 +34029,11 @@ function taskContent(){
   const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&(r.name+r.id+r.batch+stamp(r.at)).toLowerCase().includes(q));
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+hint('没有匹配的任务。')+'</div>';
 }
+const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
   const states=ui.tab==='定时任务'?['已启用','已暂停']:['排队中','运行中','已完成','部分成功','失败','已停止'];
   const selected=ui.statuses;
-  const filters='<details class="task-state-filter"><summary>'+esc(selected.join('、')||'全部状态')+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
+  const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('批量任务')+
     '<nav class="rw-tabs">'+['定时任务','批量任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
     '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
@@ -34867,7 +34880,7 @@ document.addEventListener('change',e=>{
   const filter=box.closest('details'),checks=[...filter.querySelectorAll('input')];
   ui.statuses=box.dataset.taskState?checks.filter(c=>c.checked&&c.dataset.taskState).map(c=>c.dataset.taskState):[];
   checks.forEach(c=>c.checked=c.dataset.taskState?ui.statuses.includes(c.dataset.taskState):!ui.statuses.length);
-  filter.querySelector('summary').textContent=ui.statuses.join('、')||'全部状态';
+  filter.querySelector('summary').textContent=statusLabel(ui.statuses);
   remember();document.getElementById('rw-task-body').innerHTML=taskContent();
 });
 document.addEventListener('click',e=>{const d=document.querySelector('.task-state-filter[open]');if(d&&!d.contains(e.target))d.open=false;});
@@ -38097,7 +38110,7 @@ gsSearch=q=>{
       }
       if(score)hits.push({...row,score,group:(query?'':'最近')+kind});
     }
-    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:5);
+    return hits.sort((a,b)=>b.score-a.score||b.at-a.at).slice(0,query?60:filter==='全部'?5:10);
   });
 };
 
@@ -40464,7 +40477,7 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
-// 界面动效：只在换页、收起侧栏、展开项目、换一组问题时各动一下；系统要求减弱动态效果时全部跳过。
+// 界面动效：只在换页、收起侧栏、换一组问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const glide='cubic-bezier(.22,.8,.24,1)';
 const appear=(nodes,from,duration=260,step=0)=>{
@@ -40484,8 +40497,6 @@ side.addEventListener('click',event=>{
   appear(side.querySelectorAll('.nav-tx,.brand-home>:not(.brand-mark),#mvSidebarHistory,.acct-b>:not(:first-child)'),{opacity:0},300);
   return;
  }
- const group=event.target.closest('.group-name')?.closest('section');
- if(group)requestAnimationFrame(()=>appear((group.isConnected?group:document.activeElement?.closest('section')||group).querySelectorAll('.history-item'),{opacity:0,transform:'translateY(-4px)'},220,24));
 });
 side.addEventListener('transitionend',event=>{if(event.target===side)placeFields();});
 window.v2Ready=true;
