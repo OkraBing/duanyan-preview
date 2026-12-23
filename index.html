@@ -40695,6 +40695,7 @@ customElements.define('seq-structure',class extends HTMLElement{
 canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;border-radius:inherit}
 canvas:active{cursor:grabbing}canvas.hit{cursor:pointer}canvas:focus-visible{outline-offset:-2px}
 .tools{position:absolute;right:10px;top:10px;display:flex;border-radius:8px;background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-strong)}.hint{position:absolute;left:12px;bottom:10px;color:var(--v3-text-tertiary);font-size:12px;pointer-events:none}
+:host-context(seq-view[export]) :is(.tools,.hint){display:none}
 .under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;margin-top:10px}
 .under small{color:var(--v3-text-tertiary);font-size:12px}
 </style><div class="stage"><canvas tabindex="0" role="img"></canvas><div class="tools"><button class="ico" type="button" data-do="out" aria-label="缩小结构" title="缩小">`+seqGlyph(seqGlyphs.minus)+'</button><button class="ico" type="button" data-do="in" aria-label="放大结构" title="放大">'+seqGlyph(seqGlyphs.plus)+'</button><button class="ico" type="button" data-do="reset" aria-label="恢复默认视角" title="恢复默认视角">'+seqGlyph(seqGlyphs.reset)+'</button></div><span class="hint">拖动旋转，点一处看氨基酸</span><div class="tip" role="status"></div></div><div class="under"><ul class="key" aria-label="pLDDT 分档"><li>pLDDT</li>'+[...seqLevels].reverse().map(l=>'<li><i style="background:'+l[2]+'"></i>'+l[0]+'</li>').join('')+'</ul><small>示意构象</small></div>';
@@ -40805,6 +40806,10 @@ const seqKinds={
 };
 const seqViewCSS=seqBaseCSS+`
 .card{container-type:inline-size;padding:20px;border-radius:16px;background:var(--v3-bg-surface);box-shadow:0 0 0 1px var(--v3-border-default)}
+/* 在右侧面板里：面板本身就是底，标题用面板上的，不再套一层 */
+:host-context(.dock-page) .card{padding:0;border-radius:0;background:transparent;box-shadow:none}:host-context(#threadDock:not(.art-stage)) h3{display:none}
+/* 导出图片：留标题、数据和图，不画按钮和操作提示 */
+:host([export]) h3{display:block!important}:host([export]) :is(.ctl,[data-copy],.home,.cap>span,.seg [aria-pressed=false],.tabs [aria-selected=false]){display:none}
 .top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:32px}
 h3{margin:0;font:600 15px/22px var(--sans)}
 .top .cand{margin-left:auto}.sample{color:var(--v3-text-tertiary);font-size:12px}
@@ -41251,7 +41256,7 @@ function artifactCards(cards){
  return '<header><strong>产出文件</strong><span>'+cards.length+'</span>'+
   (cards.length>1?'<button type="button" class="art-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>':'')+'</header><ul>'+
   cards.map(card=>'<li class="art-card" data-card-key="'+esc(card.key)+'"><button type="button" class="art-open" data-artifact="'+esc(card.key)+'" aria-expanded="false" aria-controls="threadDock" title="'+esc(card.name)+'">'+
-   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
+   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
    '<button type="button" class="art-down" data-artifact-down="'+esc(card.key)+'" aria-label="下载 '+esc(card.name)+'">'+artifactDown+'</button></li>').join('')+'</ul>';
 }
 
@@ -41374,9 +41379,20 @@ function flattenNode(node){
  const copy=node.localName==='canvas'?new Image():node.localName.includes('-')||node.localName==='button'?document.createElement('div'):node.cloneNode(false);
  if(node.localName==='canvas')copy.src=node.toDataURL();
  copy.removeAttribute('class');copy.removeAttribute('id');
- let css='';for(const key of cs)if(!/^(-webkit-(locale|user|app)|transition|animation|cursor|content-visibility)/.test(key))css+=key+':'+cs.getPropertyValue(key)+';';
+ const inline=from=>{let css='';for(const key of from)if(!/^(-webkit-(locale|user|app)|transition|animation|cursor|content-visibility)/.test(key))css+=key+':'+from.getPropertyValue(key)+';';return css};
+ let css=inline(cs);
+ if(node.localName==='button'&&!node.children.length)css+='display:flex;align-items:center;justify-content:center;';
+ // 图片里用不了网页字体，字会略宽：原本一行的保持一行。
+ if(!node.ownerSVGElement&&node.getBoundingClientRect().height<parseFloat(cs.lineHeight)*1.7)css+='white-space:nowrap;flex-wrap:nowrap;';
  copy.setAttribute('style',css);
  for(const child of (node.shadowRoot||node).childNodes){const c=flattenNode(child);if(c)copy.append(c)}
+ // 条形、色块有些是伪元素画的
+ if(!node.ownerSVGElement&&node.localName!=='svg')for(const side of ['::before','::after']){
+  const ps=getComputedStyle(node,side);
+  if(ps.display==='none'||!/^["']/.test(ps.content))continue;
+  const mark=document.createElement('span');mark.setAttribute('style',inline(ps));mark.textContent=ps.content.replace(/^["']|["']$/g,'');
+  side==='::before'?copy.prepend(mark):copy.append(mark);
+ }
  return copy;
 }
 async function nodePng(node){
@@ -41389,9 +41405,11 @@ async function nodePng(node){
   stage.innerHTML='<div class="dock-page"></div>';stage.firstChild.append(node);dock.after(stage);
   await new Promise(done=>requestAnimationFrame(()=>setTimeout(done,60)));
  }
+ const seq=node.querySelector('seq-view');
  try{
+  seq?.toggleAttribute('export',true);
   const box=node.getBoundingClientRect(),w=Math.ceil(box.width),h=Math.ceil(Math.max(box.height,node.scrollHeight)),pad=24;
-  const copy=flattenNode(node);copy.style.margin='0';
+  const copy=flattenNode(node);copy.style.margin='0';seq?.removeAttribute('export');
   const holder=document.createElement('div');holder.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
   holder.setAttribute('style','box-sizing:border-box;width:'+(w+pad*2)+'px;height:'+(h+pad*2)+'px;padding:'+pad+'px;background:#fff');holder.append(copy);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+(w+pad*2)+'" height="'+(h+pad*2)+'"><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(holder)+'</foreignObject></svg>';
@@ -41399,7 +41417,7 @@ async function nodePng(node){
   const canvas=document.createElement('canvas');canvas.width=(w+pad*2)*2;canvas.height=(h+pad*2)*2;
   const ctx=canvas.getContext('2d');ctx.scale(2,2);ctx.drawImage(image,0,0);
   return await new Promise((ok,no)=>canvas.toBlob(b=>b?ok(b):no(Error('png')),'image/png'));
- }finally{if(stage){node.remove();stage.remove()}}
+ }finally{seq?.removeAttribute('export');if(stage){node.remove();stage.remove()}}
 }
 
 /* ---- 取内容、下载 ---- */
@@ -41603,7 +41621,9 @@ function dockView(page,key,preview,blocks){
   const tools=document.createElement('div'),body=document.createElement('div');
   tools.className='dock-mode';tools.setAttribute('role','group');tools.setAttribute('aria-label','预览视图');
   const render=dockIcon('render','渲染视图'),source=dockIcon('source','源码视图');
-  tools.append(render,source);page.append(tools,body);
+  tools.append(render,source);page.append(body);
+  const head=page.querySelector('.dock-file-head');
+  if(head)head.lastElementChild.before(tools);else body.before(tools);
   function show(isSource){
     if(isSource)threadDock.sourceViews.add(key);else threadDock.sourceViews.delete(key);
     render.setAttribute('aria-pressed',String(!isSource));source.setAttribute('aria-pressed',String(isSource));
@@ -41694,7 +41714,7 @@ function paintThreadDock(){
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
-const dockKindLabels={miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
+const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
 // 图表对应的文件：已经有登记文件的直接用那一份，其余按内容决定格式。
 const figureOwners={matrix:/\.h5ad$/,dnaContinuation:/\.fasta$/,reviewRun:/\.csv$/};
 function figureFile(figure,files){
@@ -41734,7 +41754,7 @@ function syncThreadDock(){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
       const kind=card.dataset.kind||'inlineFigure';
       const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbStage],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
-      if(!matched||kind==='cot'||/^seq[A-Z]/.test(kind)||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
+      if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
       let node=card;
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
       if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;
