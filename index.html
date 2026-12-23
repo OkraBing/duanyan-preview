@@ -11164,7 +11164,7 @@ function atFilter(q,mode){
 function atPanel(){
   if(!AT.open||!AT.list.length)return '';
   const isDoc=AT.mode==='doc';
-  if(isDoc&&window.DY_MVP)return `<div class="atbox mention-list" role="listbox" aria-label="文件和工具">
+  if(window.DY_MVP)return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
       ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${!['文件','插件','技能'].includes(x.kind)?'<small>'+esc(x.kind)+'</small>':''}</button>`).join('')}
   </div>`;
@@ -11209,15 +11209,14 @@ function atPlace(){
   const wrap=box.parentElement;                       // .ask-b，它是定位参照
   if(!wrap)return;
   const c=caretXY(ta);
-  const taX=ta.offsetLeft, taY=ta.offsetTop;
+  const taX=ta.offsetLeft;
   const w=box.offsetWidth, maxX=wrap.clientWidth-w-8;
   box.style.left=Math.max(8,Math.min(taX+c.x-12,maxX))+'px';
-  /* 面板开在光标那一行的上方：开在下方会盖住你正在打的这一行。 */
-  box.style.top=(taY+c.y-6)+'px';
-  const above=ta.getBoundingClientRect().top+c.y-12,below=innerHeight-above-c.lh-24;
-  const down=above<box.offsetHeight&&below>above;
-  box.style.maxHeight=Math.min(312,Math.max(above,below))+'px';
-  if(down)box.style.top=(taY+c.y+c.lh+6)+'px';
+  /* 面板贴着整个输入框的外沿出，朝空间大的一侧展开，不盖住正在打的字和下面的按钮。 */
+  const card=(ta.closest('.start-compose,.ask')||wrap).getBoundingClientRect(),base=wrap.getBoundingClientRect().top;
+  const above=card.top-16,below=innerHeight-card.bottom-16,down=below>above;
+  box.style.maxHeight=Math.min(360,Math.max(above,below))+'px';
+  box.style.top=(down?card.bottom-base+8:card.top-base-8)+'px';
   box.style.transform=down?'none':'translateY(-100%)';
   const active=box.querySelector('.is-on');
   if(active&&active.offsetTop+active.offsetHeight>box.clientHeight)box.scrollTop=active.offsetTop+active.offsetHeight-box.clientHeight;
@@ -29348,7 +29347,8 @@ function paintChatGroups(){
   const labelFold=()=>{
     if(!fold)return;
     const expand=allFolded();
-    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';fold.textContent=expand?'↗':'↙';
+    fold.title=fold.ariaLabel=expand?'展开所有项目':'折叠所有项目';// 上下箭头相对收拢表示折叠，分开表示展开。
+    fold.innerHTML='<svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="'+(expand?'m7 15 5 5 5-5M7 9l5-5 5 5':'m7 20 5-5 5 5M7 4l5 5 5-5')+'"/></svg>';
   };
   labelFold();
   if(fold)fold.onclick=()=>{const expand=allFolded();sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
@@ -34024,13 +34024,15 @@ function batchState(r){
   const share=n=>(100*n/total).toFixed(1)+'%';
   return tag(r.state)+'<span class="run-bar" aria-hidden="true"><i style="width:'+share(done)+'"></i><i class="is-failed" style="width:'+share(failed)+'"></i></span>';
 }
+// 内置示例的编号是 b1、nb1733…，显示时统一成 BATCH- 开头；搜索两种写法都认。
+const batchCode=id=>/^n?b\d+$/i.test(id)?'BATCH-'+id.replace(/\D/g,'').slice(-8).padStart(4,'0'):String(id);
 function batchTaskTable(batches){
-  return table(['任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr([btn(r.name,'batch',r.batch,'link')+'<small>'+esc(r.batch)+'</small>',r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)])));
+  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',btn(r.name,'batch',r.batch,'link'),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
   const q=ui.query.trim().toLowerCase();
-  const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&(r.name+r.id+r.batch+stamp(r.at)).toLowerCase().includes(q));
+  const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&[r.name,r.id,r.batch,batchCode(r.batch),stamp(r.at)].join(' ').toLowerCase().includes(q));
   return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
@@ -34047,7 +34049,7 @@ function taskPage(){
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
   if(!r)return page(btn('返回批量任务','list')+hint('找不到该批次。'));
-  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'批次 '+r.batch,btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
+  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 function runBackLabel(){
   const names={tasklist:'批量任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
@@ -34083,7 +34085,7 @@ function batchRunDetail(r){
   const actions=(waiting&&control?btn('停止剩余工作','stop',r.id):'')+
     (control?btn(control[0],control[1],r.id,'primary'):'')+
     (failed?btn('重试失败的 '+failed+' 条','retry',r.id,'primary'):'');
-  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'批量任务 · '+stamp(r.at),actions,tag(r.state))+
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
@@ -40004,14 +40006,13 @@ function skillOptions(){
  const list=all().filter(enabled);
  return list.map(s=>'<button type="button" data-sk="pick" data-key="'+quoted(s.key)+'" aria-pressed="'+(picked()===s.key)+'">'+toolIcon(s.icon)+'<span>'+esc(s.name)+'</span></button>').join('')||'<small>暂无已启用的技能</small>';
 }
-// The @ palette shares the same file references, plugins and enabled skills as the composer.
-const filterOther=atFilter,pickOther=atPick;
+// @ 列文件、插件和技能，/ 只列插件和技能；两边的名称、图标和选用结果一致。
+const pickOther=atPick;
 atFilter=function(query,mode){
- if(mode!=='doc')return filterOther(query,mode);
  const q=query.trim().toLowerCase();
  const match=x=>!q||[x.n,x.kind,x.alias].join(' ').toLowerCase().includes(q);
  const browse=[
-  {k:'file:local',n:'添加本地文件',kind:'文件',icon:ic('file'),pick:()=>perform('pick')},
+  {k:'file:local',n:'添加本地文件',kind:'文件',icon:clipIcon,pick:()=>perform('pick')},
   {k:'file:project',n:'从本地项目引用',kind:'文件',icon:ic('folder'),pick:()=>showWorkspace().catch(problem)}
  ].filter(match);
  const refs=databaseReferenceRows().map(({ref,category})=>({
@@ -40030,13 +40031,14 @@ atFilter=function(query,mode){
  const files=refs.concat(docs);
  // Keep each group reachable by name and keep tools above the long tail of files.
  const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
+ if(mode!=='doc')return [...group('插件',plugins),...group('技能',skills)];
  const head=plugins.length||skills.length?2:files.length;
  return [...group('文件',[...browse,...files.slice(0,head)]),...group('插件',plugins),
    ...group('技能',skills),...group('更多文件',files.slice(head))];
 };
 atPick=function(index){
  const item=AT.list[index],input=document.getElementById('ask'),token=input&&atToken(input);
- if(!token||AT.mode!=='doc')return pickOther(index);
+ if(!token)return;
  const pos=token.start;
  if(item?.pick){
   input.value=input.value.slice(0,pos)+input.value.slice(input.selectionStart);
@@ -40144,6 +40146,8 @@ agentSend=function(){
 }
 
 // Desktop view helpers. Keep project membership, task records and native messages owned by V1.
+// 回形针：输入框的「添加文件」和 @ 菜单的「添加本地文件」共用。
+const clipIcon='<svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="none" d="m21 11.5-8.8 8.8a5.7 5.7 0 0 1-8.1-8.1l8.6-8.6a3.8 3.8 0 0 1 5.4 5.4l-8.6 8.6a1.9 1.9 0 0 1-2.7-2.7l8-8"/></svg>';
 {
 const svg=(d,size=16)=>'<svg width="'+size+'" height="'+size+'" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 const arrow='<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="arrow-up-right"><path d="M5 19L19 5M6 5L19 5M19 5L19 18"/></svg>';
@@ -40210,7 +40214,7 @@ composer=function(){
   location.insertAdjacentHTML('beforeend',svg('M6 9L12 15M12 15L18 9',12));
  }
  if(attach){
-  attach.innerHTML=svg('M4 12L20 12M12 4L12 20',16)+'<span>添加文件</span>';
+  attach.innerHTML=clipIcon+'<span>添加文件</span>';
   attach.title=attach.ariaLabel='添加文件';
   attach.setAttribute('aria-haspopup','menu');
   bar.insertBefore(strip,attach);
@@ -40437,7 +40441,7 @@ outBar=function(inline){
  return markup.replace('<strong>',()=>heading()+'<strong>');
 };
 const fileMenuIcons={
- __up:svg('M4 15L4 20M4 20L20 20M20 20L20 15M12 15L12 3M7 8L12 3M12 3L17 8'),
+ __up:clipIcon,
  __project:folderIcon,
  __mat:svg('M4.5 6.6C4.5 4.9 7.9 3.5 12 3.5C16.1 3.5 19.5 4.9 19.5 6.6L19.5 17.4C19.5 19.1 16.1 20.5 12 20.5C7.9 20.5 4.5 19.1 4.5 17.4zM4.5 6.6C4.5 8.3 7.9 9.7 12 9.7C16.1 9.7 19.5 8.3 19.5 6.6C19.5 8.3 16.1 9.7 12 9.7C7.9 9.7 4.5 8.3 4.5 6.6M4.5 12C4.5 13.7 7.9 15.1 12 15.1C16.1 15.1 19.5 13.7 19.5 12C19.5 13.7 16.1 15.1 12 15.1C7.9 15.1 4.5 13.7 4.5 12')
 };
