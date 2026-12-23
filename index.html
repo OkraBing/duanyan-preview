@@ -187,7 +187,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .brand-mark{width:26px;height:1.625rem;flex:0 0 26px;background:transparent;color:var(--ink);
   display:grid;place-items:center;border-radius:var(--r1)}
-/* 展开态：品牌标记不可点，折叠键在右边；
+/* 展开态：点品牌标记回首页，折叠键在右边；
    折叠态：折叠键收起，品牌标记本身就是展开键（端砚的做法）。 */
 
 #side[data-collapsed="1"] .brand-home{padding:5px;margin:0}
@@ -8752,7 +8752,7 @@ body[data-route=chat] #view [data-download-file]{flex:none;padding:4px 7px;font:
 <div id="app">
   <aside id="side" aria-label="主导航">
     <div class="brand">
-      <div class="brand-home">
+      <button class="brand-home" type="button" data-rw="home" aria-label="端砚生命科学，回到首页" title="回到首页">
         <span class="brand-mark">
           <!-- 2026-11-30 换成用户给的标记：一圈融在一起的圆珠，右侧脱出一个独立小圆。
                viewBox 用图形真实包围盒（居中在画布中心，边长 2540），
@@ -8766,7 +8766,7 @@ body[data-route=chat] #view [data-download-file]{flex:none;padding:4px 7px;font:
           <strong class="brand-n">端砚</strong>
           <span class="brand-s">生命科学</span>
         </span>
-      </div>
+      </button>
       <button class="btn btn-gh btn-ic side-toggle" type="button" data-act="side"></button>
     </div>
     <!-- 导航分组单独滚动，这样矮屏下「设置」和账号行不会被挤出可视区（见 navigation.css #navScroll）。 -->
@@ -12996,7 +12996,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.0</span>　Desktop</small><small data-update-status role="status" hidden></small></div><button type="button" class="desk-action" data-desk="update">检查更新</button></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.0</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -29016,9 +29016,9 @@ function researchHistoryList(){
   const today=nowStamp().slice(0,10), yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
   const yd=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,'0'),String(yesterday.getDate()).padStart(2,'0')].join('-');
   /* 时间戳两种来源：示例是「今天 10:12」「11-11 16:40」，新建的是「2026-11-24 11:42」。
-     统一成可比较的键再排序，显示时今天/昨天只给时分，更早给月-日 时:分。 */
+     统一成可比较的键再排序，显示时今天给时分，昨天写「昨天」，更早给月-日；完整时间在悬停提示里。 */
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
-  const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天 '+k.slice(11,16);return k.slice(5,16);};
+  const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
   const sections=window.DY_MVP?['']:['置顶','今天','昨天','更早'];
   host.innerHTML=sections.map(g=>{
@@ -29282,8 +29282,8 @@ function commitProject(id){
 }
 function assignChatGroup(sessionId,group){
   if(!CONV[sessionId]?.length&&!SESSIONS.some(s=>s.id===sessionId)){
+    // 还没发消息，只是选一下：侧栏不展开、不重排，等发出第一条消息再归进去。
     pendingProject=group?{session:sessionId,project:group.id}:null;
-    if(group)group.folded=false;
     return;
   }
   for(const g of chatGroups)g.members=g.members.filter(id=>id!==sessionId);
@@ -29354,8 +29354,9 @@ function paintChatGroups(){
   const fold=host.querySelector('[data-fold-groups]');
   if(fold)fold.onclick=()=>{sorted.forEach(g=>g.folded=!expand);saveChatGroups()};
   for(const g of sorted){
-    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',projectForChat(S.sid)===g);
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span></button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button><button type="button" data-group-menu title="项目操作" aria-label="项目操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>';
+    const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
+    const count=g.members.filter(id=>rows.has(id)).length;
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+(g.pinned?' · 置顶':'')+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L15 12M15 12L9 18"/></svg>'+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button><button type="button" data-group-menu title="项目操作" aria-label="项目操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');
@@ -34756,7 +34757,7 @@ const actions={
 };
 function toggleDrawer(open){
   document.body.classList.toggle('rw-drawer-open',open);document.querySelector('#rw-menu')?.setAttribute('aria-expanded',String(open));
-  if(open)document.querySelector('#side .brand button,#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
+  if(open)document.querySelector('#side .brand button:not(.brand-home),#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
@@ -34781,7 +34782,7 @@ document.addEventListener('keydown',e=>{
     if(_menuAnchor){const a=_menuAnchor;queueMicrotask(()=>a.isConnected&&a.focus());}
   }
 },true);
-const mobileHeader=document.createElement('div');mobileHeader.className='rw-mobile';mobileHeader.innerHTML='<button id="rw-menu" data-rw="drawer" aria-expanded="false" aria-controls="side">☰　导航</button><strong>端砚 · 生命科学</strong>';
+const mobileHeader=document.createElement('div');mobileHeader.className='rw-mobile';mobileHeader.innerHTML='<button id="rw-menu" data-rw="drawer" aria-expanded="false" aria-controls="side">☰　导航</button><button type="button" class="rw-home-link" data-rw="home" aria-label="端砚生命科学，回到首页">端砚 · 生命科学</button>';
 document.getElementById('app').prepend(mobileHeader);
 const shade=document.createElement('button');shade.className='rw-shade';shade.dataset.rw='drawer';shade.setAttribute('aria-label','收起导航');document.getElementById('app').append(shade);
 // The rail and the mobile drawer share navigation, but only desktop uses a saved width.
@@ -39134,7 +39135,8 @@ function projectMenu(anchor){
   if(draft!==undefined&&draft!==S.ask)setDraft(draft);
   if(id==='newProject')return editProject(null,{id:sid(),fromComposer:true});
   if(active!==items[+id]){
-   assignChatGroup(sid(),items[+id]);saveChatGroups();refresh();
+   const started=convOf().length>0;
+   assignChatGroup(sid(),items[+id]);if(started)saveChatGroups();refresh();
   }
   document.getElementById('ask')?.focus();
  });
@@ -40226,11 +40228,18 @@ actions.startPrompt=id=>{
  };
  note.append(undo);
 };
+// 点 logo 回首页：已经在首页，或当前对话还没开始时，保留输入框里的内容。
+actions.home=()=>{
+ if(document.body.classList.contains('rw-drawer-open'))actions.drawer();
+ if(convOf().length)newChat();
+ else if(S.route!=='chat')go('chat');
+ view.scrollTop=0;
+ document.getElementById('ask')?.focus({preventScroll:true});
+};
 actions.swapQuestions=()=>{
  alternateQuestions=!alternateQuestions;
  const current=document.querySelector('.quick-research');
  if(!current)return;
- if(current.nextElementSibling?.matches('.photo-credit'))current.nextElementSibling.remove();
  current.outerHTML=quickResearch();
  document.querySelector('[data-rw=swapQuestions]')?.focus({preventScroll:true});
  appear(document.querySelectorAll('.quick-card:not(.is-swap)>*'),{opacity:0,transform:'translateY(4px)'},260,8);
@@ -40293,6 +40302,9 @@ const homePhotos={
  ]
 };
 const cardPhoto={protein:'protein',resist:'crop',darkvirome:'virus','darkvirome/more':'virus-2',vcell:'tcell','vcell/more':'cells',sleep:'brain','sleep/more':'neuron',lit:'library'};
+// 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
+window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
+  Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
  const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
  if(!available.length)return '';
@@ -40306,9 +40318,7 @@ function quickResearch(){
    return '<button type="button" class="quick-card" data-rw="startPrompt" data-id="'+key+(variant?'/more':'')+'" aria-pressed="'+(S.ask===prompt[1])+'"><i class="quick-photo" aria-hidden="true"><img src="assets/home/'+(cardPhoto[key+(variant?'/more':'')]||cardPhoto[key])+'.jpg" alt="" width="560" height="280" decoding="async"></i><span>'+esc(prompt[0])+'</span><small>'+esc(group.name)+'</small></button>';
   });
  }).join('');
- return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11A8 8 0 0 0 6 6L3 9L6 6A8 8 0 0 1 20 11zM3 4L3 9M3 9L8 9M4 13A8 8 0 0 0 18 18L21 15L18 18A8 8 0 0 1 4 13zM21 20L21 15M21 15L16 15')+'<span>换一组</span></button></div>'+
-  '<div class="photo-credit"><button type="button" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
-  Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div></div>';
+ return '<div class="quick-research" role="group" aria-label="快速开始">'+cards+'<button type="button" class="quick-card is-swap" data-rw="swapQuestions" aria-label="换一组问题">'+svg('M20 11A8 8 0 0 0 6 6L3 9L6 6A8 8 0 0 1 20 11zM3 4L3 9M3 9L8 9M4 13A8 8 0 0 0 18 18L21 15L18 18A8 8 0 0 1 4 13zM21 20L21 15M21 15L16 15')+'<span>换一组</span></button></div>';
 }
 // 整个窗口共用一块点阵底，侧栏和内容都浮在它上面；换页时细胞慢慢移到新位置。
 const backdrop=cellField('home');
@@ -41225,4 +41235,4 @@ bindScroll();
 if(!VW.struct)loadStruct(builtinPdb(),'1BRS 链 A · barnase','内置 Cα 轨迹','pdb');
 render();
 </script>
-<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="v3.css"><style>.demo-badge{position:fixed!important;right:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#14294ae6;color:#fff;font:500 12px/18px -apple-system,"PingFang SC",sans-serif;pointer-events:none;white-space:nowrap}#desktop-login .demo-badge{right:20px;bottom:20px;padding:6px 14px;font-size:13px}@media(max-width:600px){#desktop-login .demo-badge{right:auto;left:20px;bottom:auto;top:20px}}</style><div class="demo-badge" role="note">演示版</div><script>(()=>{const put=()=>{const d=document.getElementById('desktop-login');if(d&&!d.querySelector('.demo-badge')){const n=document.createElement('div');n.className='demo-badge';n.setAttribute('role','note');n.textContent='演示版：不验证账号，数据均为示例';d.append(n)}};put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true})})()</script></body></html>
+<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="v3.css"><style>.demo-badge{position:fixed!important;right:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#14294ae6;color:#fff;font:500 12px/18px -apple-system,"PingFang SC",sans-serif;pointer-events:none;white-space:nowrap}#desktop-login .demo-badge{right:20px;bottom:20px;padding:6px 14px;font-size:13px}@media(max-width:600px){#desktop-login .demo-badge{right:auto;left:20px;bottom:auto;top:20px}}</style><script>(()=>{const put=()=>{const d=document.getElementById('desktop-login');if(d&&!d.querySelector('.demo-badge')){const n=document.createElement('div');n.className='demo-badge';n.setAttribute('role','note');n.textContent='演示版：不验证账号，数据均为示例';d.append(n)}};put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true})})()</script></body></html>
