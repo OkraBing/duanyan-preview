@@ -11077,7 +11077,7 @@ function playCardIn(root){
   });
 }
 let userMessageBody=m=>esc(m.text);
-let replyBody=m=>m.html||esc(m.text);
+let replyBody=m=>m.html||esc(m.text).replace(/\n*```([\w+-]*)[^\n]*\n([\s\S]*?)\n?```\n*/g,(_,language,code)=>'\n\n<pre><code class="language-'+language+'">'+code+'</code></pre>');
 function cardHTML(c){const f=CARD[c.t];
   if(!f)return '';
   if(c._skel)return cardSkel(c);
@@ -35505,12 +35505,13 @@ actions.supplyProtein=(id,b)=>{
 };
 
 // Render the answer separately from visual evidence and file actions.
+const replyPlain=replyBody;
 replyBody=m=>{
   const card=m.cards?.length===1&&m.cards[0];
   if(card?.t==='proteinReply')return proteinMarkdown(m.text)+
     (card.key==='hemoglobin'?' <a href="'+uniprotSource+'" target="_blank" rel="noopener" aria-label="查看 UniProt 条目（在新标签页打开 uniprot.org）">查看 UniProt 条目<span aria-hidden="true"> ↗</span></a>':'');
   const r=card?.t==='reviewRun'&&getRun(card.run);
-  if(!r||!r.artifact)return m.html||esc(m.text);
+  if(!r||!r.artifact)return replyPlain(m);
   const a=r.artifact;
   if(r.teachingMethod){
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
@@ -35561,7 +35562,7 @@ const miniBrief=`**设计目标**：设计一个全新的、热稳定性显著�
 
 **输出格式**：输出完整的一维氨基酸序列（单字母缩写），并标注 Ca²⁺ 结合位点位置。`;
 const miniSequence='AGSLTQNV'.repeat(9);
-const miniAnswer='我用一条 72 个氨基酸的模拟序列展示这个设计的输出。下面可以逐段查看序列，两个带颜色的区段示范了 Ca²⁺ 位点的标注方式。\n\n三维图可以拖动旋转，方便观察螺旋束的空间排布。这是示意构象；这条序列的实际折叠、钙结合能力和在 70°C 下的稳定性都尚未验证。';
+const miniAnswer='我用一条 72 个氨基酸的模拟序列展示这个设计的输出。完整序列在下方的 FASTA 文件里，可以直接复制；蛋白质序列图里，两个带颜色的区段示范了 Ca²⁺ 位点的标注方式。\n\n三维图可以拖动旋转，方便观察螺旋束的空间排布。这是示意构象；这条序列的实际折叠、钙结合能力和在 70°C 下的稳定性都尚未验证。';
 const renderBeforeMiniProtein=replyBody;
 replyBody=m=>{
   if(!m.cards?.some(c=>c.t==='miniDesign'))return renderBeforeMiniProtein(m);
@@ -35656,8 +35657,8 @@ function dnaReply(session=sid()){
     usedTools:[dnaTool.name],sources:['粘贴的 DNA 片段'],cards:[registerDnaOutput(session,{t:'dnaContinuation',id:uid('card'),prefix:dnaPrefix,suffix:dnaSuffix})]};
 }
 const replyBeforeDNA=replyBody;
-replyBody=m=>m.cards?.some(c=>c.t==='dnaContinuation')?m.text.split('\n\n').map(s=>'<p>'+(
-  s===dnaSuffix?'<code style="overflow-wrap:anywhere">'+esc(s)+'</code>':esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+replyBody=m=>m.cards?.some(c=>c.t==='dnaContinuation')?m.text.split('\n\n').filter(s=>s!==dnaSuffix).map(s=>'<p>'+(
+  esc(s).replace(/再重复 5 次：$/,'再重复 5 次，完整序列在下方的 FASTA 文件里。').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
 )+'</p>').join(''):replyBeforeDNA(m);
 let updatedDNA=false;
 for(const messages of Object.values(CONV))for(const m of messages){
@@ -39096,7 +39097,7 @@ function cellField(first='page'){
      main.focus({preventScroll:true});
    }
    function authorize(){
-     main.innerHTML='<h1 class="login-auth">统一身份认证（演示）</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
+     main.innerHTML='<h1 class="login-auth">上海人工智能实验室<wbr>统一身份认证</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
      main.querySelector('.primary').focus();
      dialog.querySelector('.primary').onclick=()=>{
        LS.set(authKey,true);dialog.close();dialog.remove();go('chat');
@@ -41242,7 +41243,7 @@ const artifactTypes={
  png:['图片','image'],svg:['图片','image'],jpg:['图片','image'],
  csv:['表格','sheet'],tsv:['表格','sheet'],xlsx:['表格','sheet'],
  pdf:['文档','doc'],md:['报告','doc'],txt:['文本','doc'],
- py:['代码','code'],json:['数据','code'],
+ py:['代码','code'],js:['代码','code'],ts:['代码','code'],sh:['代码','code'],sql:['代码','code'],html:['代码','code'],css:['代码','code'],xml:['代码','code'],yaml:['代码','code'],r:['代码','code'],json:['数据','code'],
  fasta:['序列','seq'],fa:['序列','seq'],fna:['序列','seq'],pdb:['结构','seq'],h5ad:['矩阵','matrix']
 };
 const artifactExt=name=>(String(name).match(/\.([a-z0-9]+)$/i)?.[1]||'').toLowerCase();
@@ -41490,6 +41491,7 @@ window.artifactPreview=async(f,box)=>{
   const records=text.split(/^>/m).filter(part=>part.trim()).map(part=>{const [name,...rows]=part.trim().split(/\r?\n/);return {name,seq:rows.join('').replace(/\s/g,'')}});
   box.className='seq-view';
   box.innerHTML=records.map(r=>'<section><header><strong>'+esc(r.name)+'</strong><span>'+r.seq.length+(/^[ACGTUN]+$/i.test(r.seq)?' bp':' aa')+'</span></header><ol>'+(r.seq.match(/.{1,30}/g)||[]).map((row,i)=>'<li><i>'+(i*30+1)+'</i><code>'+esc(row.match(/.{1,10}/g).join(' '))+'</code></li>').join('')+'</ol></section>').join('');
+  box.querySelectorAll('section').forEach((part,i)=>part.querySelector('header').append(dockCopy('复制序列',()=>records[i].seq,()=>part.querySelector('ol'))));
   return true;
  }
  if(ext==='md'){
@@ -41602,20 +41604,34 @@ function dockIcon(action,label){
   b.innerHTML='<svg aria-hidden="true" data-dy-glyph="" viewBox="0 0 24 24">'+dockGlyphs[action]+'</svg>';
   return b;
 }
+function dockCopy(label,text,shown){
+  const copy=dockIcon('copy',label);copy.className='dock-copy';copy.title=label;copy.insertAdjacentHTML('beforeend','<span>复制</span>');
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(await text());toast('已复制')}
+    catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(shown());selection.removeAllRanges();selection.addRange(range);toast('已选中，可按 Ctrl+C 或 ⌘C 复制')}
+  };
+  return copy;
+}
 function conversationCodeBlock(label,source,copyLabel){
   const block=document.createElement('section');block.className='dock-code';
   const head=document.createElement('header'),title=document.createElement('strong'),pre=document.createElement('pre'),code=document.createElement('code');
   title.textContent=label;code.textContent=source;
-  const copy=dockIcon('copy',copyLabel);
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(source);toast('已复制')}catch{const selection=getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);toast('已选中，可按 Ctrl+C 或 ⌘C 复制')}};
-  head.append(title,copy);pre.append(code);block.append(head,pre);return block;
+  head.append(title,dockCopy(copyLabel,()=>source,()=>code));pre.append(code);block.append(head,pre);return block;
 }
-function formatReplyCodeBlocks(root){
-  for(const pre of root.querySelectorAll('.turn-p pre:not(.dock-code pre)')){
-    const legacy=pre.closest('.mini-sequence-block');
-    const label=pre.dataset.codeLabel||legacy?.querySelector('span')?.textContent||pre.querySelector('code')?.className.match(/(?:^|\s)language-([\w+-]+)/)?.[1]||'代码';
-    (legacy||pre).replaceWith(conversationCodeBlock(label,pre.textContent,pre.dataset.copyLabel||'复制代码'));
-  }
+// 回复里的代码和序列不铺在对话里：每一段变成一份文件，在右侧面板查看和复制。
+const codeExts={python:'py',py:'py',javascript:'js',js:'js',typescript:'ts',ts:'ts',bash:'sh',shell:'sh',sh:'sh',zsh:'sh',json:'json',sql:'sql',html:'html',css:'css',xml:'xml',yaml:'yaml',yml:'yaml',markdown:'md',md:'md',csv:'csv',tsv:'tsv',fasta:'fasta',r:'r'};
+function replyCodeFiles(turn,ti,taken){
+  const names=new Set(taken);
+  return [...turn.querySelectorAll('.turn-p pre')].map((pre,n)=>{
+    const block=pre.closest('.mini-sequence-block,.dock-code')||pre,source=pre.textContent.replace(/\n$/,'');
+    const label=(pre.dataset.codeLabel||'').replace(/\s*·.*$/,''),language=(pre.querySelector('code')?.className.match(/(?:^|\s)language-([\w+-]+)/)?.[1]||'').toLowerCase();
+    const bare=!language&&/^[A-Z*\s]{20,}$/.test(source)&&!/[A-Z] [A-Z]{1,9} /.test(source),ext=codeExts[language]||(bare||/^>.+\n[A-Z*\s]+/.test(source)?'fasta':'txt');
+    const base=(label||(ext==='fasta'?'序列':ext==='txt'?'文本片段':'代码片段')).replace(/[\\/:*?"<>|\s]+/g,'_');
+    let name=base+'.'+ext;for(let i=2;names.has(name);i++)name=base+'_'+i+'.'+ext;names.add(name);
+    const body=bare?'>'+base+'\n'+source.replace(/\s/g,'')+'\n':source+'\n';
+    block.remove();
+    return {id:'code:'+ti+':'+n,name,d:{make:()=>body}};
+  });
 }
 function dockView(page,key,preview,blocks){
   const tools=document.createElement('div'),body=document.createElement('div');
@@ -41705,6 +41721,8 @@ function paintThreadDock(){
     const f=d.files.find(f=>'file:'+f.id===active.key);
     fileHead();
     const box=document.createElement('article');page.append(box);
+    // 序列在每条的标题旁复制，表格和文档用下载；代码和文本整份复制。
+    if(f.d?.make&&/\.(py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt)$/i.test(f.name))page.querySelector('.dock-file-head').lastElementChild.before(dockCopy('复制全部内容',async()=>{const data=await f.d.make();return data instanceof Blob?data.text():String(data)},()=>box));
     (async()=>{if(window.threadWorkspaceFileBody)await window.threadWorkspaceFileBody(f,box);
       else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}
       if(box.isConnected&&f.r?.virtualCell){
@@ -41731,7 +41749,6 @@ function figureExt(node){
 function syncThreadDock(){
   const d=threadDock;
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
-  formatReplyCodeBlocks(view);
   const session=S.sid||'new';
   if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
@@ -41739,7 +41756,9 @@ function syncThreadDock(){
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
   const figures=[],cards=[];
   view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
-    const slot=turn.querySelector('.reply-files'),own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
+    let slot=turn.querySelector('.reply-files');
+    if(!slot&&turn.querySelector('.turn-p pre')){slot=document.createElement('section');slot.className='reply-files';slot.setAttribute('aria-label','产出文件');slot.dataset.files='[]';[...turn.querySelectorAll('.turn-p')].at(-1).after(slot);}
+    const own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
     // 执行过程里写出的文件：内容按记录下来的改动还原。
     const data=turn.querySelector('.step-data');
     if(data&&slot&&![...turn.querySelectorAll('[data-kind=reviewRun]')].some(stillRunning))for(const op of JSON.parse(data.content.textContent)){
@@ -41748,6 +41767,7 @@ function syncThreadDock(){
       const file={id:'op:'+ti+':'+op.title,name:/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop(),path:op.title,d:{make:()=>body}};
       d.files.push(file);own.push(file);
     }
+    const code=replyCodeFiles(turn,ti,own.map(f=>f.name));d.files.push(...code);own.unshift(...code);
     const charts=[];
     const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],img)');
     for(const card of candidates){
@@ -42174,4 +42194,4 @@ bindScroll();
 if(!VW.struct)loadStruct(builtinPdb(),'1BRS 链 A · barnase','内置 Cα 轨迹','pdb');
 render();
 </script>
-<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="v3.css"><style>.demo-badge{position:fixed!important;right:12px;bottom:12px;z-index:2147483647;padding:4px 10px;border-radius:999px;background:#14294ae6;color:#fff;font:500 12px/18px -apple-system,"PingFang SC",sans-serif;pointer-events:none;white-space:nowrap}#desktop-login .demo-badge{right:20px;bottom:20px;padding:6px 14px;font-size:13px}@media(max-width:600px){#desktop-login .demo-badge{right:auto;left:20px;bottom:auto;top:20px}}</style><script>(()=>{const put=()=>{const d=document.getElementById('desktop-login');if(d&&!d.querySelector('.demo-badge')){const n=document.createElement('div');n.className='demo-badge';n.setAttribute('role','note');n.textContent='演示版：不验证账号，数据均为示例';d.append(n)}};put();new MutationObserver(put).observe(document.body,{childList:true,subtree:true})})()</script></body></html>
+<link rel="stylesheet" href="workspace.css"><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="v3.css"></body></html>

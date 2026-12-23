@@ -1113,10 +1113,6 @@ html body #app #view#view .ask-bar .desk-strip button[data-desk=project],html bo
 #view#view .task-state-filter,#view#view .task-state-filter summary{width:150px !important;box-sizing:border-box !important;white-space:nowrap !important;}
 
 
-#view#view .turn-ai .turn-p .dock-code{margin:16px 0 !important;}
-
-
-
 #gs-dlg#gs-dlg .gs-list{height:min(424px,56vh) !important;max-height:none !important;box-sizing:border-box !important;scrollbar-gutter:stable !important;}
 
 
@@ -1218,6 +1214,18 @@ html[data-frame] body.rw-drawer-open #app#app>#side#side{top:var(--bar) !importa
 
 html body #app :is(#threadDock .dock-tabs,#view .tabs){overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none !important;}
 html body #app :is(#threadDock .dock-tabs,#view .tabs)::-webkit-scrollbar{display:none !important;}
+
+#view#view .turn-ai .turn-p>p+p{margin-top:12px !important;}
+
+#threadDock#threadDock .dock-copy.dock-copy{flex:none !important;display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;width:auto !important;height:32px !important;margin:0 !important;padding:0 12px !important;border:1px solid var(--v3-border-strong) !important;border-radius:var(--v3-radius-small) !important;background:var(--v3-bg-surface) !important;color:var(--v3-text-primary) !important;font:500 13px/20px var(--sans) !important;cursor:pointer !important;}
+#threadDock#threadDock .dock-copy.dock-copy:hover{border-color:var(--v3-blue-700) !important;background:var(--v3-blue-50) !important;color:var(--v3-blue-700) !important;}
+#threadDock#threadDock .dock-copy.dock-copy:focus-visible{outline:2px solid var(--v3-border-focus) !important;outline-offset:1px !important;}
+#threadDock#threadDock .dock-copy.dock-copy svg{flex:none !important;width:16px !important;height:16px !important;fill:none !important;stroke:currentColor !important;stroke-width:1.6 !important;stroke-linecap:round !important;stroke-linejoin:round !important;}
+#threadDock#threadDock .dock-copy.dock-copy span{flex:none !important;color:inherit !important;font:inherit !important;}
+#threadDock#threadDock .dock-file-head .dock-copy{margin:0 0 0 auto !important;}
+#threadDock#threadDock .seq-view header{align-items:center !important;}
+#threadDock#threadDock .dock-page>article>pre{margin:0 !important;padding:14px 16px !important;border-radius:var(--v3-radius-field) !important;background:var(--v3-bg-surface) !important;box-shadow:0 0 0 1px var(--v3-border-default) !important;color:var(--v3-text-primary) !important;font:400 13px/22px var(--mono) !important;white-space:pre !important;overflow-x:auto !important;tab-size:2 !important;}
+html body #threadDock#threadDock :is(.seq-view code,.dock-code pre,.dock-page>article>pre){font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace !important;}
 
 #threadDock#threadDock .dock-file-head .dock-mode{flex:none !important;margin:0 4px 0 auto !important;padding:0 !important;}
 
