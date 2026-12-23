@@ -10017,7 +10017,7 @@ function paintNav(force){
           /* 「新建对话」要真的开一段新的。原先它只是 go('chat')，
              而 chat 页画的是 S.sid 那一段——点下去回到的是刚才那段旧对话。
              旧的那段不丢：有内容就先登记进「最近对话」，再换一个新的 sid。 */
-          if(id==='chat'){newChat();return}
+          if(id==='chat'){if(!window.resumeDraft?.())newChat();return}
           if(id.indexOf('pw:')===0){S.pid=id.slice(3);go('pw');return}
           if(id.indexOf('task:')===0){const t=TASKS.find(x=>x.id===id.slice(5));
             if(t&&t.pid){S.pid=t.pid;go('pw')}else go('tasks');return}
@@ -12996,7 +12996,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.0</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.1</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -29017,7 +29017,8 @@ function researchHistoryList(){
       const projectName=window.DY_MVP?'':(DB.projects.find(p=>p.id===x.pid)?.name||'未关联课题');
       const title=esc(x.title||'未命名对话');
       const meta=window.DY_MVP?'':`<span class="history-meta"><span class="history-meta-name">${esc(projectName)}</span><span class="history-meta-at">${esc(when(x))}</span></span>`;
-      return `<div class="history-item${S.sid===x.id?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${S.sid===x.id?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>`;
+      const current=S.route==='chat'&&S.sid===x.id;
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''} ${window.DY_MVP?'':`title="${title}"`}><span class="history-title">${title}</span>${historyUpdates[x.id]?'<span class="history-update-dot" role="img" aria-label="有更新" title="有更新"></span>':''}${meta}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后会自动保存在这里。</p>`;
   host.scrollTop=scroll;
@@ -33898,10 +33899,23 @@ function retryRun(r,items=r.entries){
   const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
-  if(r.session)convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
+  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败项的演示重试已完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
+const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);
+// 删除对话时，正文、分组、草稿、引用和未读标记一起清掉，不留下找不到主人的数据。
+function forgetThread(id){
+  const i=SESSIONS.findIndex(s=>s.id===id);if(i>=0)SESSIONS.splice(i,1);
+  delete CONV[id];delete runState.refs[id];delete runState.drafts[id];
+  setHistoryUpdate(id,false);
+  for(const g of chatGroups)g.members=g.members.filter(m=>m!==id);
+  // 示例对话和定时任务的对话启动时会补建，记下来就不再补。
+  if(/^(example-|chat-PLAN|seq-)/.test(id)||id.startsWith('example'))runState.removedThreads=[...new Set([...(runState.removedThreads||[]),id])];
+  if(sid()===id){S.sid='s'+Date.now();CONV[S.sid]=[];S.ask='';S.askFiles=[];S.useTools=[];runState.active='';}
+  saveChatGroups();saveDrafts();save();keepNow();
+}
 function selectThread(id){
+  if(!liveThread(id)&&!CONV[id]?.length){toast('来源对话已删除');return;}
   setHistoryUpdate(id,false);
   S.sid=id;S.ask=runState.drafts[id]||'';S.useTools=[];S.useDocs=[];S.askFiles=[];S.outOpen=false;
   const x=SESSIONS.find(x=>x.id===id);
@@ -33922,7 +33936,7 @@ function addRef(ref,thread){
   save();go('chat');document.getElementById('ask')?.focus();
 }
 function referenceOutput(r){
-  if(!r.session){
+  if(!liveThread(r.session)){
     newChat();r.session=sid();ensureThread(r.name);
     convOf().push({role:'ai',text:'这份汇总来自以下运行。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
   }
@@ -34017,7 +34031,7 @@ function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
   const q=ui.query.trim().toLowerCase();
   const batches=runs().filter(r=>r.batch&&!r.parent&&statusMatches(r.state)&&(r.name+r.id+r.batch+stamp(r.at)).toLowerCase().includes(q));
-  return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+hint('没有匹配的任务。')+'</div>';
+  return batches.length?batchTaskTable(batches):'<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话里提交多个文件，任务会出现在这里。'))+'</div>';
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
@@ -34052,7 +34066,7 @@ function runDetail(){
     '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'</section>'+
     '<h2>结果预览</h2>'+outputPreview(r)+'<h2>步骤与输入来源</h2><section class="rw-panel">'+hint(r.scope)+
-    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(r.session?btn('来源对话','thread',r.session):'')+'</div></section>'+
+    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
     '<div class="rw-section-head"><h2>输入条目</h2><input data-sample-find aria-label="查找样本编号" placeholder="查找样本编号" value="'+esc(ui.sampleQuery||'')+'"><select aria-label="条目状态" data-rw-filter="items">'+options(['全部','完成','失败','等待','已停止','输入有误'],ui.items)+'</select></div>'+
     '<div data-sample-rows>'+itemRows(r)+'</div>');
 }
@@ -34071,7 +34085,7 @@ function batchRunDetail(r){
     (failed?btn('重试失败的 '+failed+' 条','retry',r.id,'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'批量任务 · '+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="detail-columns"><div><h2>任务概览</h2>'+
-    '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(r.session?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
+    '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
     '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
@@ -34194,7 +34208,6 @@ function scenePicker(){
     (chips?'<span class="rw-chosen-tools">'+chips+'</span>':'');
 }
 function installScenePicker(){
-  let timer;
   function open(button,focus){
     const panel=button.nextElementSibling;
     if(!panel.matches(':popover-open'))panel.showPopover();
@@ -34211,21 +34224,9 @@ function installScenePicker(){
       if(current&&panel.querySelector('.skill-options'))current.scrollIntoView({block:'nearest'});
     }
   }
-  document.addEventListener('pointerover',e=>{
-    if(e.pointerType==='touch'||!e.target.closest('.rw-picker'))return;
-    clearTimeout(timer);
-    const button=e.target.closest('.rw-picker-toggle');
-    if(button&&!button.closest('.rw-home'))open(button,false);
-  });
-  document.addEventListener('pointerout',e=>{
-    const picker=e.target.closest('.rw-picker');
-    if(!picker||picker.contains(e.relatedTarget))return;
-    const panel=picker.querySelector('[popover]');
-    timer=setTimeout(()=>{if(panel.matches(':popover-open')&&!panel.contains(document.activeElement))panel.hidePopover();},220);
-  });
   document.addEventListener('click',e=>{
     const button=e.target.closest('.rw-picker-toggle');
-    if(button){const panel=button.nextElementSibling;if(button.closest('.rw-home')&&panel.matches(':popover-open'))panel.hidePopover();else open(button,e.detail===0)}
+    if(button){const panel=button.nextElementSibling;if(panel.matches(':popover-open'))panel.hidePopover();else open(button,e.detail===0)}
   });
   function dismissOutside(e){
     if(!e.target.closest?.('.rw-picker'))document.querySelector('#rw-tool-choices:popover-open')?.hidePopover();
@@ -34368,7 +34369,7 @@ window.exampleProcess=function(message,thread){
         ];
         op={kind:last?'文件修改':'终端执行',title:last?'plots/umap.py':n,code:scripts[i].join('\n'),diff:last,exit:last?null:0,output:['10x_pbmc68k_reduced.h5ad','(700, 765)','(700, 2)','10 700','已更新 plots/umap.py · +5 −1'][i]};
       }else if(last&&i>0){
-        const summary=String(message.text||desc||n).split('\n').filter(Boolean);
+        const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
         const patch=['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n');
         op={kind:'文件修改',title:file,code:patch,output:'已更新 '+file+' · +'+summary.length+' −1',diff:true};
       }else{
@@ -34711,6 +34712,7 @@ function outputBlob(r){
   if(r.artifact){body=r.artifact.body+'\n';type='text/plain;charset=utf-8';}
   return new Blob([body],{type});
 }
+window.outputBlob=outputBlob;
 function exportOutput(r){if(r.virtualCell){const a=document.createElement("a");a.href=(location.pathname.includes("/mvp/")?"../":"")+"assets/cases/"+outputName(r);a.download=outputName(r);a.click();return;}downloadDatasetBlob(outputBlob(r),outputName(r));}
 function downloadDatasetBlob(blob,name){
   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -34753,7 +34755,7 @@ const actions={
   tab:t=>changeTab(t),list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
   createBatch:()=>batchWizard(),
-  retry:id=>{const child=retryRun(getRun(id));if(child)showRun(child.id);},
+  retry:id=>{const child=retryRun(getRun(id));if(child){showRun(child.id);toast('已重跑 '+child.entries.length+' 项，全部完成');}else toast('没有需要重跑的失败项');},
   stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已经完成的结果与失败记录会保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'演示 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='本地演示文件清单 v1';r.state='排队中';save();render();},
   start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
@@ -35037,7 +35039,7 @@ function readSequenceRows(text,idCol=0,seqCol=1){
 }
 function batchProduct(r){
   const good=r.entries.filter(e=>e.status==='完成'),method=r.teachingMethod;
-  const file=r.id+((method==='extend'||method==='design')?'.fasta':method==='score'?'.csv':'.md');
+  const file=r.name+((method==='extend'||method==='design')?'.fasta':method==='score'?'.csv':'.md');
   const body=method==='design'?good.map(e=>'>'+e.name+'\nGGGGSGGGGSGS').join('\n'):method==='extend'?good.map(e=>'>'+e.name+'\n'+e.seq+'TACGGTAC').join('\n'):
     method==='score'?['候选,长度(bp),参与评分(bp),平均对数似然',...good.map(e=>[e.name,e.seq.length,e.seq.length-1,e.score].join(','))].join('\n'):
     good.map(e=>'## '+e.name+'\n'+e.seq+' · '+e.seq.length+' aa\n'+[...new Set(e.seq)].map(c=>c+' × '+(e.seq.split(c).length-1)).join('，')).join('\n\n');
@@ -35159,8 +35161,8 @@ outputPreview=function(r,compact){
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
 actions.sampleRetry=id=>{
-  const r=getRun(id);for(const e of r.entries)if(e.status==='失败'){r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});e.status='完成';e.reason='';e.retried=true;}
-  r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();
+  const r=getRun(id),redone=count(r,'失败');for(const e of r.entries)if(e.status==='失败'){r.retryLog||=[];r.retryLog.push({name:e.name,reason:e.reason,at:Date.now()});e.status='完成';e.reason='';e.retried=true;}
+  r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();toast('已重跑 '+redone+' 项，全部完成');
 };
 const oldRetry=actions.retry;actions.retry=id=>getRun(id)?.teachingMethod?actions.sampleRetry(id):oldRetry(id);
 const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建批次',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
@@ -35884,6 +35886,12 @@ function databaseReferenceRows(){
     rows.push({category:'对话产出',session:doc.sid,doc,detail:SESSIONS.find(s=>s.id===doc.sid)?.title||'来源对话',
       ref:{id,name:doc.name,version:'v1',body:doc.body}});
   }
+  for(const {id:sid} of SESSIONS)for(const file of window.conversationOutputs?.(sid)||[]){
+    const id='DOC:'+sid+':'+file.key;
+    if(hidden.chat?.includes(id)||rows.some(x=>x.ref.id===id||x.session===sid&&x.ref.name===file.name))continue;
+    rows.push({category:'对话产出',session:sid,doc:file,detail:SESSIONS.find(s=>s.id===sid)?.title||'来源对话',
+      ref:{id,name:file.name,version:'v1',body:file.body}});
+  }
   for(const ref of runState.uploads||[]){
     if(hidden.upload?.includes(ref.id))continue;
     rows.push({category:'上传文件',session:ref.session,ref,detail:ref.version});
@@ -36033,7 +36041,7 @@ V.runview=()=>{
   const r=getRun(ui.run);
   if(!r?.virtualCell)return previousVirtualDetails();
   return page(btn(runBackLabel(),'back','','back')+title(r.name,r.id+' · '+stamp(r.at),tag(r.state))+
-    '<section class="rw-panel"><h2>任务输入</h2>'+btn(virtualRef.name+' · v1','tcellOpen','','link')+hint('虚拟细胞· 模拟药物 A1 · 未扰动 T 细胞对照组')+btn('来源对话','thread',r.session)+'</section>'+
+    '<section class="rw-panel"><h2>任务输入</h2>'+btn(virtualRef.name+' · v1','tcellOpen','','link')+hint('虚拟细胞· 模拟药物 A1 · 未扰动 T 细胞对照组')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</section>'+
     (r.state==='已完成'?virtualOutput(r):hint('任务执行中')));
 };
 const previousVirtualUser=userMessageBody;
@@ -36153,7 +36161,7 @@ function datasetTable(){
       [['引用到对话','datasetRefs'],['下载','datasetZip']]
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(view.ids.size?'':'disabled')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
-    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<p class="rw-hint skill-empty">暂无文件。</p>';
+    const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'还没有上传文件。上传后会引用到对话，并保存在这里。':'暂无文件。对话和任务生成的文件会出现在这里。')+(fileKind==='upload'?btn('上传文件','pickUpload','','primary'):'')+'</div>';
     return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
       visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
@@ -36164,6 +36172,7 @@ function selectFileKind(k){
   fileKind=k;
   datasetViews.all.ids.clear();
 }
+actions.pickUpload=()=>window.pickUpload?.();
 actions.clearFileSearch=()=>{
   const input=document.querySelector('[data-dataset-search]');
   input.value='';
@@ -37309,7 +37318,7 @@ CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">沉淀成菜谱</str
   /* 这里原本有一颗「存入方法库」。端砚现在没有方法库，所以那颗键点了只能弹个提示——
      按这个产品自己的规矩（没有的能力照实说，不编一个入口填上去），它不该存在。
      缺口写成一句话，比一颗假按钮诚实。 */
-  hint('端砚现在还没有方法库，这份菜谱只存在这段对话里。要沉淀下来，得先有一个能检索、能版本化的地方放它。')+'</div>';
+  hint('这份菜谱保存在当前对话里，需要在别处复用时可以下载。')+'</div>';
 
 /* ── 混淆矩阵 ─────────────────────────────────────────────────
    总体一致率会盖住 N1。所以分期这一问，矩阵比一个总数有用。 */
@@ -37468,7 +37477,7 @@ CARD.dvTiers=()=>{
      '<div class="bv-bar"><span class="n">'+esc(n)+'</span><span class="t"><i style="width:'+
      (v/max*100).toFixed(1)+'%"></i></span><span class="v num">'+v.toLocaleString()+'</span>'+
      '<span class="p num">'+(v/total*100).toFixed(1)+'%</span></div>').join('')+'</div>'+
-    hint('判据是与 ICTV MSL40 最近参考的平均氨基酸一致度。科级及以上的 4 439 个要人工复核，这一步产品现在还没有队列。')+
+    hint('判据是与 ICTV MSL40 最近参考的平均氨基酸一致度。科级及以上的 4,439 个需要人工复核，请导出后在外部完成。')+
     '</div>';
 };
 
@@ -37596,7 +37605,7 @@ function dvMineMessages(){
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种'},
       {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']]},
-      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1 806'],['结构比对补回','512'],['合计','2,318']]},
+      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']]},
       {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']]},
       {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']]},
       {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']]},
@@ -37604,7 +37613,7 @@ function dvMineMessages(){
       {k:'out',n:'成稿',ms:80}]},
     text:'这批数据聚出 63,938 个 vOTU。按 ICTV MSL40 分层，科级新 4,128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
       '召回率 71.2%，比最强基线 59.4% 高 11.8 个百分点。这个差主要来自结构比对那一步：只做序列筛是 52.8%，补上结构比对补回的 512 条发散序列后才上到 71.2%。\n\n'+
-      '科级及以上的 4 439 个要人工复核才能定稿——这一步产品现在还没有复核队列，需要导出后在外部完成。',
+      '科级及以上的 4,439 个需要人工复核才能定稿，请导出后在外部完成。',
     usedTools:['病毒暗物质挖掘'],
     cards:[{t:'dvFunnel',id:uid('card')},
            {t:'dvTiers',id:uid('card')},
@@ -37669,23 +37678,16 @@ dvRestore();
 
 // Source IDs also resolve conversation outputs saved by earlier desktop builds.
 const conversationSources={
-  'fav-camini-v3':'example-linker',
   'fav-votu00417-rdrp':'example-nexominer-struct',
   'fav-crop-score':'example-completed-fasta'
 };
 (function(){
   if(typeof runState!=='object'||!runState)return;
   runState.collection||={};
+  // 旧版示例和对话里的结果对不上：评分表换成同一组总分，64 aa 的设计稿去掉（对话里是 72 aa）。
+  if(runState.collection['fav-crop-score']?.versions?.[0]?.body?.includes('9.1,13.4,4.8,88.0'))delete runState.collection['fav-crop-score'];
+  delete runState.collection['fav-camini-v3'];
   const seed=(id,d)=>{if(!runState.collection[id]&&!runState.removedFiles?.favorites?.includes(id))runState.collection[id]={...d,session:conversationSources[id]}};
-
-  seed('fav-camini-v3',{
-    name:'钙结合微蛋白 CaM-mini v3',kind:'蛋白质',
-    summary:'设计稿 · 64 aa · 演示数据',tags:'蛋白设计,EF-hand',
-    source:'对话产物',
-    versions:[{file:'CaM-mini_v3.fasta',
-      body:'>CaM-mini_v3 designed calcium-binding miniprotein (demo)\n'+
-        'SEEEIREAFRVFDKDGNGYISAAELRHVMTNLGEKLTDEEVDEMIREADIDGDGQVNYEEF\nVQMM\n'}]
-  });
 
   seed('fav-votu00417-rdrp',{
     name:'vOTU_00417 RdRp 核心区',kind:'蛋白质',
@@ -37706,9 +37708,9 @@ const conversationSources={
     source:'对话产物',
     versions:[{file:'crop_resistance_score.csv',
       body:'材料,发病率(%),病情指数,产量损失(%),加权总分\n'+
-        '材料 A,12.4,18.6,6.1,82.3\n'+
-        '材料 B,27.8,35.2,14.7,61.5\n'+
-        '材料 C,9.1,13.4,4.8,88.0\n'}]
+        '材料 A,12.4,18.6,6.1,82\n'+
+        '材料 B,9.1,13.4,4.8,91\n'+
+        '材料 C,27.8,35.2,14.7,76\n'}]
   });
 })();
 
@@ -37909,9 +37911,8 @@ if(typeof sessDel==='function'){
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，这条对话不再出现在列表里，且无法恢复。'+
-      '由它发起的任务与结果不受影响，仍留在所属项目里。</p>','删除',()=>{
-      const i=SESSIONS.indexOf(x);if(i>=0)SESSIONS.splice(i,1);
-      if(S.sid===x.id)S.sid=null;
+      '对话里生成的文件会一起从数据库移除；由它发起的任务和任务结果会保留。</p>','删除',()=>{
+      forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });
     /* 产品自己就有 .btn-danger。只加不减的话 .btn-pri 还在同一个按钮上，
@@ -38466,6 +38467,7 @@ function watchExecute(p,trigger,at=Date.now()){
 CARD.watchResult=c=>{const r=getRun(c.run);return r?'<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(r.artifact.file)+'</strong>'+tag(r.state)+'</header>'+hint(r.trigger+' · '+stamp(r.at))+'<footer class="rw-actions">'+btn('阅读报告','run',r.id,'link')+btn('下载','download',r.id,'link')+'</footer></section>':'';};
 function seedWatch(){
   const session=SESSIONS.find(item=>item.id===watchSession);
+  if(runState.removedPlans?.includes(watchId))return;
   if(runState.watchSeeded&&session&&CONV[watchSession]?.some(m=>m.role==='ai'&&m.cards?.some(c=>c.t==='watchCard')))return;
   const previous=CONV[watchSession]||[];
   const p=runState.plans[watchId]??={id:watchId,researchSchedule:true,name:'肿瘤免疫微环境文献周报',content:literatureBrief,scope:watchScope,session:watchSession,period:'weekly',weekday:1,time:'09:00',zone:'Asia/Shanghai',enabled:true};
@@ -38479,7 +38481,7 @@ function seedWatch(){
   seeded.push(...previous.filter(m=>(m.text?.trim()||m.cards?.length)&&!seeded.some(item=>item.role===m.role&&item.text===m.text)));
   runState.watchSeeded=true;keepNow();save();
 }
-CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':'';};
+CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':hint('这项定时任务已删除。');};
 seedWatch();
 const watchStartup=Date.now();
 for(const plan of watchPlans()){
@@ -38518,10 +38520,12 @@ function watchListContent(){
   const query=ui.query.trim().toLowerCase();
   const plans=watchPlans().filter(p=>statusMatches(p.enabled?'已启用':'已暂停')&&
     (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
-  return planCards(plans,query||ui.statuses.length?'没有符合条件的定时任务。':'暂无定时任务。')+
+  if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
+  return planCards(plans)+
     hint('定时任务仅在应用运行时执行。关闭期间错过的任务，重新打开后不会补跑。');
 }
 actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
+actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
 actions.watchList=()=>changeTab('定时任务');
 actions.watchEdit=id=>{
   const p=runState.plans[id]||{name:'',scope:'',content:'',weekday:1,time:'09:00',period:'weekly'};
@@ -38558,6 +38562,8 @@ actions.watchEdit=id=>{
     field('重复','<select name="period">'+[['daily','每天'],['weekly','每周']].map(([v,n])=>'<option value="'+v+'" '+(p.period===v?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
     field('每周执行日','<select name="weekday">'+Array.from('日一二三四五六',(n,i)=>'<option value="'+i+'" '+(i==p.weekday?'selected':'')+'>星期'+n+'</option>').join('')+'</select>')+
     field('北京时间','<input required type="time" name="time" value="'+esc(p.time)+'">'),'保存',v=>{
+      // 对话还叫原来的任务名时，跟着一起改；用户自己改过名的不动。
+      const thread=SESSIONS.find(s=>s.id===p.session);if(thread?.title===p.name)thread.title=v.name;
       const item=Object.assign(p,{...v,id:id||uid('PLAN'),researchSchedule:true,session:p.session||'',enabled:p.enabled??true,zone:'Asia/Shanghai'});
       item.next=stNext(item);runState.plans[item.id]=item;save();actions.watchOpen(item.id);
     });
@@ -38566,16 +38572,24 @@ actions.watchEdit=id=>{
   period.addEventListener('change',syncDay);syncDay();
 };
 actions.watchToggle=id=>{const p=runState.plans[id];p.enabled=!p.enabled;if(p.enabled)p.next=stNext(p);save();render();};
+// 删除计划只停掉以后的执行；已经生成的报告和对话都保留。
+actions.watchRemove=id=>{
+  const p=runState.plans[id];if(!p)return;
+  confirmRemoval('删除定时任务「'+p.name+'」？以后不再执行，已生成的 '+watchRuns(p).length+' 份报告和来源对话会保留。',()=>{
+    delete runState.plans[id];(runState.removedPlans||=[]).push(id);
+    save();changeTab('定时任务');toast('已删除定时任务');
+  });
+};
 actions.watchNow=id=>showRun(watchExecute(runState.plans[id],'手动运行').id);
 V.watchdetail=()=>{
-  const p=runState.plans[ui.watchId]||watchPlans()[0];
-  if(!p)return page(btn('返回定时任务','watchList'));
+  const p=runState.plans[ui.watchId];
+  if(!p)return page(detailHeader(btn('← 返回定时任务','watchList','','back'),'定时任务已删除',''));
   const records=watchRuns(p);
-  const actions=btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+btn('立即运行','watchNow',p.id,'primary');
+  const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+btn('立即运行','watchNow',p.id,'primary');
   return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
     '<section class="detail-summary detail-columns"><div><h2>研究任务</h2><p>'+esc(p.scope)+'</p>'+
     '<details class="watch-instructions"><summary>完整执行指令</summary><p>'+esc(p.content)+'</p></details>'+
-    (p.session?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
+    (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
     '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
     (p.until?'<dt>有效至</dt><dd>'+esc(p.until)+'</dd>':'')+'</dl></div></section>'+
     '<section><header class="rd-heading"><h2>'+rhIcon('book')+'执行记录 <small>'+records.length+'</small></h2></header>'+
@@ -38584,7 +38598,7 @@ V.watchdetail=()=>{
 const regularReview=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);if(!r?.watchReport)return regularReview();
-  return page(detailHeader(btn('← 返回定时任务详情','watchOpen',r.plan,'back'),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
+  return page(detailHeader((runState.plans[r.plan]?btn('← 返回定时任务详情','watchOpen',r.plan,'back'):btn('← 返回定时任务','watchList','','back')),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
     '<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>');
 };
 const deskPages={plans:0,active:0,exceptions:0};
@@ -39088,7 +39102,7 @@ function cellField(first='page'){
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>2.0.7</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>MVP 1.1</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
@@ -39408,6 +39422,7 @@ async function openDir(next,rel=''){
  dir=rel;files=[];project=next;listing=result;preview=null;
  paint();if(err)problem(err);
 }
+window.pickUpload=()=>perform('pick');
 window.localProjects=()=>showWorkspace().catch(problem);
 function importFiles(input){
  if(!input.length)return;
@@ -40138,7 +40153,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="chat"><path d="M7.2 4L16.8 4A3.7 3.7 0 0 1 20.5 7.7L20.5 13.3A3.7 3.7 0 0 1 16.8 17L12 17L7.7 20.3L7.7 17L7.2 17A3.7 3.7 0 0 1 3.5 13.3L3.5 7.7A3.7 3.7 0 0 1 7.2 4zM8.3 9L15.7 9M8.3 12.2L12.5 12.2"/><path d="M12 8v3.5m0 3v.1"/></svg>';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'2.0.7'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'MVP 1.1'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
@@ -40353,7 +40368,7 @@ window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
 function quickResearch(){
  const available=startScenes.map(group=>({...group,tools:group.tools.filter(pluginEnabled)})).filter(group=>group.tools.length);
- if(!available.length)return '';
+ if(!available.length)return '<div class="quick-none"><p>插件都停用了，这里没有可以试的示例问题。</p><button type="button" class="rw-btn" data-go="shelf">管理插件</button></div>';
  const cards=available.flatMap(group=>{
   const keys=[...group.tools];
   if(keys.length===2)keys.splice(1,0,keys[alternateQuestions?1:0]+'/other');
@@ -40508,6 +40523,7 @@ let lastRoute='',lastChat='';
 render=function(){
  const was=lastRoute;lastRoute=S.route;
  const chat=S.route==='chat'&&was==='chat',sameChat=chat&&lastChat===S.sid;lastChat=S.sid;
+ if(!sameChat)foldAsk(false,true);
  // 停在最新一条时，回复补上按钮或图表后仍停在最新一条。
  const atEnd=sameChat&&followEnd&&view.scrollTop>0&&view.scrollHeight-view.scrollTop-view.clientHeight<4;
  const r=existingRender.apply(this,arguments);
@@ -40515,6 +40531,8 @@ render=function(){
  if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
  else if(atEnd)host.scrollTop=host.scrollHeight;
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
+ if(folded())foldHint();
+ if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
  const toggle=host.querySelector('[data-thread-ui="files"]');
@@ -40525,6 +40543,55 @@ render=function(){
  return r;
 };
 const html=document.documentElement;
+// 翻看消息时输入框收成一行；点它、打字或滚到最新一条时展开。
+// 收起多出来的高度用等量的底部留白抵掉，消息的滚动位置不变。
+const foldTo=52;
+let foldFrom={top:0,at:0},foldEnd=0,lastTop=0; // lastTop：滚轮事件到的时候画面可能已经动了，起点用上一次记下的位置
+const folded=()=>html.dataset.ask==='fold';
+const messages=()=>S.route==='chat'?view.querySelector('.page.chat>.page-scroll'):null;
+const foldHint=()=>{
+ const ask=document.getElementById('ask');if(!ask)return;
+ const refs=ask.closest('.ask')?.querySelectorAll('.rw-refs .rw-ref').length||0;
+ ask.dataset.hint||=ask.placeholder;
+ ask.placeholder=folded()&&refs?'已引用 '+refs+' 个文件':ask.dataset.hint;
+};
+function foldAsk(on,now){
+ if(on===folded())return;
+ const box=view.querySelector('.chat-ask .ask');
+ clearTimeout(foldEnd);foldFrom.at=-1e4; // 之后要再有新的滚动才会改变
+ if(on){
+  if(!box)return;
+  html.style.setProperty('--ask-fold',Math.max(0,box.offsetHeight-foldTo)+'px');
+  html.dataset.ask='fold';document.getElementById('ask').scrollTop=0;
+ }else{
+  delete html.dataset.ask;
+  if(now)html.style.removeProperty('--ask-fold');
+  else foldEnd=setTimeout(()=>html.style.removeProperty('--ask-fold'),260);
+ }
+ foldHint();
+}
+const byUser=()=>{ // 停手超过 0.4 秒再滚，算新的一次
+ const now=performance.now();
+ if(now-foldFrom.at>400)foldFrom.top=lastTop;
+ foldFrom.at=now;
+};
+for(const type of ['wheel','touchmove','pointerdown'])view.addEventListener(type,byUser,{passive:true});
+view.addEventListener('keydown',event=>{if(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' '].includes(event.key)&&!event.target.closest('input,textarea,select'))byUser();});
+view.addEventListener('scroll',event=>{
+ const box=messages();if(!box||event.target!==box)return;
+ lastTop=box.scrollTop;
+ const rest=box.scrollHeight-box.clientHeight-box.scrollTop;
+ if(rest<=4){foldAsk(false);return;}
+ if(folded()||performance.now()-foldFrom.at>1500||rest<48||Math.abs(box.scrollTop-foldFrom.top)<24)return;
+ if(document.querySelector('.chat-ask [aria-expanded=true],.chat-ask :popover-open,.atbox'))return;
+ foldAsk(true);
+},{capture:true,passive:true});
+// 重画后焦点会自动还给输入框，那不算用户操作，所以不听 focus，只认点击、打字和 Tab。
+for(const type of ['click','input','keyup'])view.addEventListener(type,event=>{
+ if(!folded()||type==='keyup'&&event.key!=='Tab'||!event.target.closest('.chat-ask .ask')||event.target.closest('.desk-send'))return;
+ foldAsk(false);
+ if(type==='click')document.getElementById('ask')?.focus({preventScroll:true});
+});
 window.addEventListener('keydown',event=>{if(!['Shift','Meta','Control','Alt'].includes(event.key))html.dataset.input='keyboard';},true);
 window.addEventListener('pointerdown',()=>html.dataset.input='pointer',true);
 const drop=document.createElement('div');
@@ -41166,6 +41233,111 @@ class SeqView extends HTMLElement{
 customElements.define('seq-view',SeqView);
 for(const kind of Object.keys(seqKinds)){BARE[kind]=true;CARD[kind]=c=>'<seq-view kind="'+kind+'" cid="'+esc(c.id)+'"></seq-view>'}
 
+// 数据在对话、数据库和任务之间怎么走：对话里的文件进数据库、上传文件认领来源、示例问题给出对应结果。
+
+// 一段对话产出的全部文件。按对话内容缓存，内容没变就不重算。
+const outputIndex=new Map();
+window.conversationOutputs=id=>{
+ if(!window.threadOutputsReady||!CONV[id]?.length)return [];
+ // 画对话时会补上执行过程，所以画完再记一次。
+ const stampOf=()=>JSON.stringify(CONV[id]).length+'|'+runs().filter(r=>r.session===id).map(r=>r.id+r.state+count(r,'完成')).join()+'|'+Object.keys(runState.collection||{}).length;
+ const known=outputIndex.get(id);
+ if(known?.stamp===stampOf())return known.files;
+ // 借对话页自己的画法在内存里画一遍，再还原当前对话和复制按钮用的数据。
+ const now=S.sid,copies={...COPYSRC},root=document.createElement('div');
+ let cards=[];
+ try{
+  S.sid=id;root.innerHTML=V.chat();
+  cards=collectThreadCards(root,threadFiles()).cards;
+ }catch{}finally{
+  S.sid=now;for(const key of Object.keys(COPYSRC))delete COPYSRC[key];Object.assign(COPYSRC,copies);
+ }
+ const files=cards.filter(card=>!card.file?.r).map(card=>{
+  const small=/^(op|code):/.test(card.file?.id||'')?String(card.file.d.make()):'';
+  return {key:card.key,name:card.name,body:small&&small.length<1e5?small:undefined,make:()=>artifactBlob(card)};
+ });
+ outputIndex.set(id,{stamp:stampOf(),files});
+ return files;
+};
+
+// 上传的文件第一次随消息发出时，记下它属于哪段对话。
+const pushLinked=push;
+push=function(message){
+ const result=pushLinked.apply(this,arguments);
+ if(message.role==='me')for(const ref of runState.refs[sid()]||[]){
+  const file=(runState.uploads||[]).find(x=>x.id===ref.id);
+  if(file&&!liveThread(file.session))file.session=sid();
+ }
+ return result;
+};
+
+// 首页写了一半、去别的页面看了一眼再回来：接着写，不清空。
+window.resumeDraft=()=>{
+ if(S.route==='chat'||convOf().length)return false;
+ if(!S.ask?.trim()&&!runState.refs[sid()]?.length&&!S.askFiles?.length)return false;
+ go('chat');document.getElementById('ask')?.focus({preventScroll:true});return true;
+};
+
+// 首页示例问题都要有对应的结果。数据取自产品里已有的示例，文献取自 PubMed。
+const papers=[
+ {name:'scGen predicts single-cell perturbation responses',by:'Lotfollahi 等，Nature Methods 2019, 16: 715–721',ask:'没有见过的细胞类型、研究和物种，能不能预测扰动后的表达？',way:'变分自编码器加隐空间向量运算',kind:'隐空间模型',data:'单细胞表达数据，覆盖多种细胞类型、研究和物种',doi:'10.1038/s41592-019-0494-8'},
+ {name:'Predicting transcriptional outcomes of novel multigene perturbations with GEARS',by:'Roohani 等，Nature Biotechnology 2024, 42: 927–935',ask:'没有做过实验的多基因组合，扰动后转录组会怎么变？',way:'深度学习结合基因关系知识图谱',kind:'知识图谱模型',data:'扰动筛选的单细胞 RNA 测序数据',doi:'10.1038/s41587-023-01905-6'},
+ {name:'Homogeneous Space Construction and Projection for Single-Cell Expression Prediction Based on Deep Learning',by:'Yeh 等，Bioengineering 2023, 10: 996',ask:'不同细胞类型差异很大时，怎样把扰动规律迁移过去？',way:'信息引导的变分自编码器（INVAE）',kind:'隐空间模型',data:'3 个真实数据集，与 3 种方法对比',doi:'10.3390/bioengineering10090996'}
+];
+const paperNote='以上根据 PubMed 摘要整理，是 2026-12-23 保存的检索结果，没有实时检索，也没有阅读全文。';
+CARD.litTable=c=>{
+ const rows=c.byMethod?[...papers].sort((a,b)=>b.kind.localeCompare(a.kind,'zh')):papers;
+ const columns=c.byMethod?[['论文','name'],['研究方法','kind'],['具体做法','way'],['出处','by'],['DOI','doi']]:[['论文','name'],['研究问题','ask'],['方法','way'],['数据','data'],['出处','by'],['DOI','doi']];
+ return '<div class="lit-list"><table><thead><tr>'+columns.map(([label])=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+
+  rows.map(p=>'<tr>'+columns.map(([label,key])=>'<td data-label="'+label+'">'+(key==='doi'?'<a href="'+doi(p)+'" target="_blank" rel="noopener">'+p.doi+'</a>':esc(p[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+};
+CARD.cropRubric=()=>fastaRubricView(fastaFiles.map(([name])=>{const e={name};scoreFastaEntry(e);return e}));
+const paperReply=replyBody;
+replyBody=m=>m.cards?.some(c=>c.t==='litTable')?
+ m.text.split('\n\n').map(p=>'<p>'+esc(p).replace(/https:\/\/doi\.org\/[^\s，。；）]+/g,url=>'<a href="'+url+'" target="_blank" rel="noopener" class="doi">'+url.slice(16)+'</a>')+'</p>').join(''):paperReply(m);
+const toolOf=key=>sceneTools.find(t=>t.key===key).name;
+const card=(t,more)=>({t,id:uid('card'),...more});
+const doi=p=>'https://doi.org/'+p.doi;
+const exampleReplies=[
+ ['resist',startPrompts.resist[1],()=>{
+  const r=makeFastaRun(sid(),'三份作物材料的评分对比');r.started=Date.now()-180000;fastaProgress(r);
+  return {text:'三份示例材料里，材料 B 的加权总分最高，为 91 分；材料 A 82 分，材料 C 76 分。\n\nB 在四项里有三项领先：抗病表型匹配度 95、参考证据支持度 90、预测一致性 88。输入数据质量是 A 最高，为 90 分。\n\n分值是模拟结果，实际抗病效果还需要表型试验确认。',cards:[card('reviewRun',{run:r.id})]};
+ }],
+ ['resist',moreStartPrompts.resist[1],()=>({text:'评分有四项指标，每项满分 100：\n\n'+fastaRubric.map(d=>d.label+'，权重 '+d.weight+'%：'+d.meaning+'。').join('\n')+'\n\n总分是各项分数乘以权重后相加。以材料 A 为例：85×40% + 80×30% + 75×20% + 90×10% = 82 分。\n\n指标、权重和分值都是示例设定。',cards:[card('cropRubric')]})],
+ ['darkvirome',startPrompts.darkvirome[1],()=>({text:'示例样本报告里有三项注释，来源各不相同。\n\n新颖度分层：63,938 个 vOTU 中，科级新 4,128 个，目级及以上新 311 个。来源是与 ICTV MSL40 最近参考的平均氨基酸一致度。\n\n功能注释：vOTU_00417 的核心区标为「推定 RdRp」，最高 TM-score 0.71，376–384 位有 GDD 基序。来源是与 PDB 和 AFDB 代表集的结构比对。\n\n检出结果：送检 195 条，首轮 163 条阳性，其余 32 条复核后改判为阳性。来源是 qPCR 回传表和引物覆盖度复核。',cards:[card('dvTiers'),card('dvStruct'),card('dvRecon')]})],
+ ['darkvirome',moreStartPrompts.darkvirome[1],()=>({text:'我对照了送检清单和 qPCR 回传表，两份都是 195 条，按 votu_id 全部对得上，没有遗漏或重复。\n\n首轮判读有 163 条阳性，出处是回传表的 Ct 值。另外 32 条首轮阴性，引物覆盖度都低于 0.6，重设计引物后复测为阳性，出处是复核记录。\n\n改判的每一条都要能查到依据，明细在文件里。',cards:[card('dvRecon')]})],
+ ['sleep',startPrompts.sleep[1],()=>{
+  const m=sbPsgMessages()[1];
+  return {...m,text:'五个睡眠阶段里，REM 的自动分期一致率最高，为 90.5%；N1 最低，为 63.0%；N3 为 67.4%。总体一致率 82.6%，Cohen κ 为 0.76。\n\nN1 的误判主要有两个去向：21% 判成 N2，11% 判成 W。N1 是清醒到浅睡的过渡阶段，人工评分也最容易在这里出现分歧。\n\n这些结果来自一夜、一个中心的示例记录，只比较了两名评分者一致的 912 个 epoch，不能直接推广到其他数据。'};
+ }],
+ ['sleep',moreStartPrompts.sleep[1],()=>sbTurnMessages()[1]],
+ ['lit',startPrompts.lit[1],()=>({text:'找到 3 篇和虚拟细胞扰动预测直接相关的论文。\n\n'+papers.map((p,i)=>(i+1)+'. '+p.name+'\n研究问题：'+p.ask+'\n数据：'+p.data+'\n出处：'+p.by+'，'+doi(p)).join('\n\n')+'\n\n'+paperNote,cards:[card('litTable')]})],
+ ['lit',moreStartPrompts.lit[1],()=>({text:'按研究方法，这 3 篇论文分成两类。\n\n隐空间模型：先把表达谱压缩到低维空间，再推算扰动后的位置。\n'+papers.filter(p=>p.kind==='隐空间模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n知识图谱模型：把基因之间的关系加进模型，用来预测没有做过实验的基因组合。\n'+papers.filter(p=>p.kind==='知识图谱模型').map(p=>'· '+p.name+'，'+p.by+'，'+doi(p)).join('\n')+'\n\n'+paperNote,cards:[card('litTable',{byMethod:true})]})],
+ ['protein',moreStartPrompts.protein[1],()=>({text:'请先补充要解读的序列：粘贴 FASTA 记录，或填写蛋白质编号。',cards:[card('missingProtein')]})]
+];
+const sendExample=agentSend;
+agentSend=function(){
+ const text=(document.getElementById('ask')?.value||S.ask||'').trim();
+ const found=exampleReplies.find(([key,prompt])=>prompt===text&&pluginEnabled(key));
+ // 带了自己的文件，就按文件来处理，不套用示例。
+ if(!found||runState.refs[sid()]?.length||S.askFiles?.length)return sendExample.apply(this,arguments);
+ acceptMessage(text);
+ push({role:'ai',usedTools:[toolOf(found[0])],...found[2]()});
+ save();keepNow();render();
+ document.querySelector('.desk-send')?.classList.add('just-sent');
+};
+// 安装版没有连接模型服务，照实说明，不让人反复检查网络。
+const describeModelError=modelErr;
+modelErr=function(error){
+ return String(error?.message||error).startsWith('NET:')?'这个版本没有连接模型服务，暂时不能回答自由提问。可以从首页的示例问题开始，或引用文件后做质量检查和汇总。':describeModelError(error);
+};
+
+// 用户删掉的示例对话，启动时补建的这一份也去掉。
+for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forgetThread(id);
+
+// 旧版批次结果用编号当文件名，换成任务名称。
+for(const r of runs())if(r.teachingMethod&&r.artifact?.file?.startsWith(r.id))r.artifact.file=r.name+r.artifact.file.slice(r.id.length);
+
 }
 /* PDF 阅读器：连续滚动，上下翻页，缩放以当前看到的位置为中心。100% 等于适合面板宽度。 */
 const pdfSpots=new Map(),pdfZooms=[.5,.75,1,1.25,1.5,2,3];
@@ -41496,7 +41668,8 @@ window.artifactPreview=async(f,box)=>{
  }
  if(ext==='md'){
   box.className='md-view';
-  box.innerHTML=window.markdownit?window.markdownit({html:false,linkify:false}).render(text.replace(/^\uFEFF/,'')):'<pre>'+esc(text)+'</pre>';return true;
+  box.innerHTML=window.markdownit?window.markdownit({html:false,linkify:true,breaks:true}).render(text.replace(/^\uFEFF/,'')):'<pre>'+esc(text)+'</pre>';
+  box.querySelectorAll('a[href]').forEach(a=>{a.target='_blank';a.rel='noopener';});return true;
  }
  box.innerHTML=sheetView(parseSeparated(text,ext==='csv'?',':'\t'));return true;
 };
@@ -41704,7 +41877,8 @@ function paintThreadDock(){
     b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();dismiss();}};
     group.append(b,close);return group;
   }));
-  strip.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+  const current=strip.querySelector('[aria-selected=true]');
+  (current.closest('.dock-tab-group')||current).scrollIntoView({block:'nearest',inline:'nearest'});
   page.setAttribute('aria-label',active.label);
   const previousKey=page.dataset.content,scroll=page.scrollTop;
   page.dataset.content=d.session+'/'+active.key;
@@ -41732,7 +41906,7 @@ function paintThreadDock(){
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
 }
-const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细'};
+const dockKindLabels={seqScore:'整体评分',seqRead:'逐位解读',seqVariant:'变异对照',seqGrow:'续写结果',seqProtein:'氨基酸与三维结构',miniDesign:'微蛋白序列与结构',proteinReply:'蛋白质特征',virtualCell:'细胞扰动分析',externalResults:'数据库检索结果',dnaContinuation:'序列续写',track:'序列特征',struct3:'三维结构',scat:'散点图',vol:'火山图',metric:'指标对比',vtab:'变异明细',litTable:'文献列表',cropRubric:'评分细则'};
 // 图表对应的文件：已经有登记文件的直接用那一份，其余按内容决定格式。
 const figureOwners={matrix:/\.h5ad$/,dnaContinuation:/\.fasta$/,reviewRun:/\.csv$/};
 function figureFile(figure,files){
@@ -41746,28 +41920,24 @@ function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
 }
-function syncThreadDock(){
-  const d=threadDock;
-  if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
-  const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
-  d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
-  const trigger=view.querySelector('.outbar-b');
-  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
-  const figures=[],cards=[];
-  view.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
+// 把一段对话里的图表、代码和写出的文件整理成文件卡片；数据库用同一份清单，两处不会对不上。
+function collectThreadCards(root,files){
+  const figures=[],cards=[],taken=new Set(files.map(f=>f.name));
+  // 同一段对话里不出现两个同名文件，第二个起加序号。
+  const unique=name=>{let next=name;for(let i=2;taken.has(next);i++)next=name.replace(/(\.[^.]+)?$/,ext=>'_'+i+ext);taken.add(next);return next;};
+  root.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
     let slot=turn.querySelector('.reply-files');
     if(!slot&&turn.querySelector('.turn-p pre')){slot=document.createElement('section');slot.className='reply-files';slot.setAttribute('aria-label','产出文件');slot.dataset.files='[]';[...turn.querySelectorAll('.turn-p')].at(-1).after(slot);}
-    const own=slot?JSON.parse(slot.dataset.files).map(id=>d.files.find(f=>f.id===id)).filter(Boolean):[];
+    const own=slot?JSON.parse(slot.dataset.files).map(id=>files.find(f=>f.id===id)).filter(Boolean):[];
     // 执行过程里写出的文件：内容按记录下来的改动还原。
     const data=turn.querySelector('.step-data');
     if(data&&slot&&![...turn.querySelectorAll('[data-kind=reviewRun]')].some(stillRunning))for(const op of JSON.parse(data.content.textContent)){
       if(!op.diff)continue;
       const body=op.code.split('\n').filter(line=>/^[ +]/.test(line)&&!/^\+\+\+/.test(line)).map(line=>line.slice(1)).join('\n')+'\n';
-      const file={id:'op:'+ti+':'+op.title,name:/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop(),path:op.title,d:{make:()=>body}};
-      d.files.push(file);own.push(file);
+      const file={id:'op:'+ti+':'+op.title,name:unique(/^reports\//.test(op.title)?'分析记录.md':op.title.split('/').pop()),path:op.title,d:{make:()=>body}};
+      files.push(file);own.push(file);
     }
-    const code=replyCodeFiles(turn,ti,own.map(f=>f.name));d.files.push(...code);own.unshift(...code);
+    const code=replyCodeFiles(turn,ti,taken);code.forEach(f=>taken.add(f.name));files.push(...code);own.unshift(...code);
     const charts=[];
     const candidates=turn.querySelectorAll('.turn-b > [data-kind], .turn-p :is(figure,canvas,svg[role=img],svg[role=group],img)');
     for(const card of candidates){
@@ -41811,14 +41981,12 @@ function syncThreadDock(){
     }
     charts.forEach((first,index)=>{
       const key='fig:'+ti+':'+index,node=first.node;
-      const twin=charts.some((c,n)=>n<index&&c.label===first.label);
       const file=figureFile(first,own);
-      const name=file?file.name:(first.label+(twin?'_'+(index+1):'')).replace(/[\s·/、]+/g,'_')+'.'+figureExt(node);
+      const name=file?file.name:unique(first.label.replace(/[\s·/、]+/g,'_')+'.'+figureExt(node));
       if(file)own.splice(own.indexOf(file),1);
       node.remove();
       figures.push({key,label:name,node,items:[first]});
       cards.push({key,name,node,file});
-      if(!d.seen.has(key))d.closedFigures.add(key);
     });
     turn.querySelectorAll('.turn-b>[data-kind]').forEach(box=>{if(!box.childNodes.length)box.remove();});
     if(!slot)return;
@@ -41826,6 +41994,18 @@ function syncThreadDock(){
     const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;});
     if(mine.length)slot.innerHTML=artifactCards(mine);else slot.remove();
   });
+  return {figures,cards};
+}
+function syncThreadDock(){
+  const d=threadDock;
+  if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
+  const session=S.sid||'new';
+  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
+  d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
+  const trigger=view.querySelector('.outbar-b');
+  if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
+  const {figures,cards}=collectThreadCards(view,d.files);
+  for(const {key} of figures)if(!d.seen.has(key))d.closedFigures.add(key);
   d.figures=figures;d.cards=cards;
   if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=cards.length;if(name)name.textContent='产出文件';}
   d.seen=new Set(figures.map(f=>f.key));
@@ -41833,6 +42013,7 @@ function syncThreadDock(){
 }
 const renderBeforeThreadDock=render;
 render=function(){const sideOnly=S._sideOnly;const result=renderBeforeThreadDock.apply(this,arguments);if(!sideOnly)syncThreadDock();return result;};
+window.threadOutputsReady=true;
 
 /* Dynamic route fragments, file previews and dialogs use the same control renderers. */
 (function(){
