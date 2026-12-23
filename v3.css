@@ -351,6 +351,16 @@ html body dialog:not(#a#a) [data-uninstall]:hover{background:var(--v3-status-dan
 #app{position:relative !important;}
 #app>.cell-field{position:fixed !important;}
 #app>:is(#side,#main,.rw-sidebar-resize,#threadDock){z-index:1 !important;}
+
+.rw-mobile{position:relative !important;z-index:1 !important;background:var(--v3-glass-solid) !important;border-bottom-color:var(--v3-border-default) !important;}
+@media(max-width:860px){
+#app>.cell-field{top:50px !important;height:calc(100% - 50px) !important;}
+
+html body.rw-drawer-open #app#app>#side#side{z-index:82 !important;background:var(--v3-glass-solid) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+body.rw-drawer-open #app>.rw-shade{z-index:81 !important;}
+html body.rw-drawer-open #app#app #side :is(#navA,#navC){padding-inline:0 !important;}
+html body.rw-drawer-open #app#app #side #navC{margin-bottom:16px !important;}
+}
 #view{position:relative !important;z-index:1 !important;}
 #main{background:transparent !important;}
 #view:has(.rw-home),#view .rw-home{background:transparent !important;}
