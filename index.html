@@ -10473,8 +10473,10 @@ function modal(title,bodyHTML,okText,onOk){
   d.innerHTML=`<form method="dialog"><div class="card-h"><strong>${esc(title)}</strong></div>
     <div class="card-b">${bodyHTML}</div>
     <div class="card-h" style="border-top:1px solid var(--line-2);border-bottom:0;justify-content:flex-end">
-      <button class="btn" value="cancel" type="submit">取消</button>
+      <button class="btn" value="cancel" type="button">取消</button>
       <button class="btn btn-pri" value="ok" type="submit">${esc(okText)}</button></div></form>`;
+  /* 取消不能是表单的第一个提交按钮：在输入框里按回车触发的是它，填好的内容会直接丢掉。 */
+  d.querySelector('button[value="cancel"]').onclick=()=>d.close('cancel');
   /* 校验要能拦住关闭。原先在 onclose 里做校验，等于先把弹窗关掉、把用户填的东西丢掉，
      再弹一句「必填项还空着」——那时已经没地方改了。
      约定：onOk 返回 false 表示校验未过，弹窗保持打开。 */
@@ -11147,7 +11149,9 @@ function atToken(ta){
   /* 光标前只要有一个触发符就认。原先要求它前面是开头或空格，
      于是「帮我设计一对引物@」唤不起来——打了字又没敲空格的时候，
      等于这个入口不存在。匹配不到东西时面板本来就不显示。 */
-  const m=v.match(/([@\/])([^\s@\/]*)$/);
+  /* 但紧跟在字母、数字和网址符号后面的不算：网址、路径、mg/ml、邮箱里都有它，
+     弹出面板会让回车变成选插件，网址还会被截掉一段。 */
+  const m=v.match(/(?<![\w:\/.%~+-])([@\/])([^\s@\/]*)$/);
   if(!m)return null;
   return {sym:m[1],mode:m[1]==='/'?'cap':'doc',q:m[2],start:v.length-m[2].length-1};
 }
@@ -12999,7 +13003,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.1</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>MVP 1.2</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -13109,7 +13113,7 @@ V.chat=()=>{
       ${L.map((m,i)=>m.role==='me'
         ? `<div class="turn turn-me"><span class="turn-g" aria-hidden="true">›</span>
             <div class="turn-b">${userMessageBody(m)}</div>${userCopyButton(i,S.sid||'new')}</div>`
-        : `<div class="turn turn-ai"><span class="turn-g" aria-hidden="true"></span>
+        : `<div class="turn turn-ai${m._live?" is-playing":""}" data-i="${i}"><span class="turn-g" aria-hidden="true"></span>
             <div class="turn-b">
               ${window.exampleProcess?window.exampleProcess(m,L):(m.cot?cardHTML(m.cot):'')}
               ${m.text||m._live?`<div class="turn-p${m._live&&m.text.length<(m._full||'').length?' is-live':''}"
@@ -13118,7 +13122,7 @@ V.chat=()=>{
               ${m.fix==='set'?'<div class="st-offer"><button class="btn st-offer-b" type="button" data-go="set">去配置模型接入</button></div>':''}
               ${!m._live&&L[i-1]?.role==='me'&&typeof stChatOffer==='function'?stChatOffer(L[i-1].text,typeof gsCurrentPid==='function'?gsCurrentPid():''):''}
               ${!m._live&&window.threadFileLinks?window.threadFileLinks(m,i):''}
-              <div class="reply-foot">${window.DY_MVP&&!m._live&&m.text?replyToolbar(m,i):''}</div>
+              <div class="reply-foot">${window.DY_MVP&&!m._live&&(m.text||m.stopped)?replyToolbar(m,i):''}</div>
             </div></div>`).join('')}
     </div>
     <div class="chat-ask">${composer()}</div>
@@ -15453,6 +15457,7 @@ function agentSend(){
     if(f){pinned={n:n,cap:f.cap,node:f.node};setNodePick(f.cap,f.node.id,n)}});
   const stray=(!forced&&!pinned)?picked.filter(n=>toolBy(n))[0]:null;
   S.ask='';S.useTools=[];
+  if(window.plainReply?.(txt))return;
   traceBegin();
   const r=routeIntent(txt);
   const cap=forced?forced.id:(pinned?pinned.cap:r.cap);
@@ -21567,10 +21572,10 @@ const PROVIDERS=[
 ];
 function provOf(id){return PROVIDERS.find(x=>x.id===id)||PROVIDERS[PROVIDERS.length-1]}
 /* 系列名：自定义接入的那条用自己填的系列名称，其余就是服务商的名字。 */
-function msSeries(x){return x.builtin?'后端代理':(x.sname||provOf(x.prov).n)}
+function msSeries(x){return x.builtin?'内置模型':(x.sname||provOf(x.prov).n)}
 /* 内置的一条：后端代理。不可删、没有密钥（密钥在后端）。
    留在表里是为了「请求从哪儿发出去」这件事仍然在一张表里看得全。 */
-function msProxy(){return {id:'proxy',prov:'proxy',label:'后端代理',
+function msProxy(){return {id:'proxy',prov:'proxy',label:'内置模型',
   base:LS.get('modelEp',MC.ENDPOINT),models:DS_MODELS.map(n=>({name:n,st:'na'})),
   st:'na',builtin:true}}
 const MS_SEED=[
@@ -21788,7 +21793,7 @@ V.set=()=>{
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
         <h1>模型服务接入</h1>
-        <p class="mut t-md" style="margin:0">管理对话与推理使用的外部模型</p>
+        <p class="mut t-md" style="margin:0">体验版还没有连接模型服务。这里添加的配置只保存在本机，暂时不用于对话。</p>
       </div>
       <button class="btn btn-pri" type="button" data-act="msnew">接入外部大模型</button>
     </div>
@@ -33975,11 +33980,12 @@ function chartBody(r){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200" role="img" aria-label="输入文件状态分布，单位为份"><title>输入文件状态分布（份）</title><g font-family="sans-serif" font-size="14" fill="#232735"><text x="8" y="22">输入文件状态分布（份）</text>'+bars+'</g></svg>';
 }
 function reportBody(r){return '共检查 '+r.entries.length+' 份输入文件，'+runSummary(r)+'。数据范围为'+r.scope+'。';}
+function csvTable(body){const [head=[],...rows]=parseSeparated(body);return table(head.map(esc),rows.slice(0,20).map(row=>tr(head.map((_,i)=>esc(row[i]||'—')))));}
 function outputPreview(r,compact=false){
   if(r.artifact){
     const a=r.artifact;
-    const preview=a.id==='CEN-201'?'<p><code>ACGTTCAGGTCA<mark>TACGGTAC</mark></code></p>'+hint('1–12 输入 · 第 13 位为续写起点 · 20 bp'):('<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(a.body)+'</pre>');
-    return '<section class="rw-output"><small>本地演示 · v1</small><h3>'+esc(a.file)+'</h3>'+preview+'<footer>'+btn('下载','download',r.id)+(a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id):'')+(a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id):'')+'</footer></section>';
+    const preview=a.id==='CEN-201'?'<p><code>ACGTTCAGGTCA<mark>TACGGTAC</mark></code></p>'+hint('1–12 输入 · 第 13 位为续写起点 · 20 bp'):a.file.endsWith('.csv')?csvTable(a.body):('<pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(a.body)+'</pre>');
+    return '<section class="rw-output"><small>'+(r.tool==='文件质量检查'?'结果表格':'本地演示 · v1')+'</small><h3>'+esc(a.file)+'</h3>'+preview+'<footer>'+btn('下载','download',r.id)+(a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id):'')+(a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id):'')+'</footer></section>';
   }
   const good=r.entries.filter(e=>e.status==='完成');
   if(!good.length)return hint('本次运行尚无可预览的产出。');
@@ -33994,7 +34000,7 @@ function outputPreview(r,compact=false){
     '<footer>'+btn('引用到对话','ref',r.id,'primary')+btn('下载 CSV','download',r.id)+short(outputId(r))+'</footer></section>';
 }
 function runSummary(r){
-  return count(r,'完成')+' 份完成 · '+count(r,'失败')+' 份失败'+(count(r,'等待')?' · '+count(r,'等待')+' 份等待':'');
+  return count(r,'完成')+' 份完成 · '+count(r,'失败')+' 份失败'+(count(r,'输入有误')?' · '+count(r,'输入有误')+' 份输入有误':'')+(count(r,'等待')?' · '+count(r,'等待')+' 份等待':'');
 }
 function runCard(r){
   if(!r)return hint('这次运行的本地记录暂不可用。');
@@ -34069,7 +34075,7 @@ function runDetail(){
     (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止剩余工作','stop',r.id):'')+
     next+(failed?btn('仅重试 '+failed+' 个失败项','retry',r.id,'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,r.id+' · '+stamp(r.at),actions,tag(r.state))+
-    '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed]].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+    '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed],...(count(r,'输入有误')?[['输入有误',count(r,'输入有误')]]:[])].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'</section>'+
     '<h2>结果预览</h2>'+outputPreview(r)+'<h2>步骤与输入来源</h2><section class="rw-panel">'+hint(r.scope)+
     '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
@@ -34354,7 +34360,7 @@ window.exampleProcess=function(message,thread){
   const exampleAction=records.findLastIndex((s,i)=>i<records.length-1&&['calc','exec','tool','skill'].includes(s.k));
   const displaySteps=records.map((step,i)=>{
     if(Array.isArray(step))return step;
-    const n=step.n||step[0]||'处理',ms=step.ms??(example?82+((i+3)*137+thread.indexOf(message)*31)%710:null);
+    const n=step.n||step[0]||'处理',ms=step.ms??null;
     const status=step.st==='err'?'失败':step.st==='skip'?'跳过':ms==null?'':(ms/1000).toFixed(2)+' s';
     const io=(step.io||[]).filter(Array.isArray).map(pair=>pair.join('：'));
     const desc=step.d||step[1]||'';
@@ -34466,7 +34472,7 @@ const teachingCases={
   continuation:{id:'CEN-201',name:'DNA 续写示例',scope:'ACGTTCAGGTCA · 1 条 · 输入 12 bp，新增 8 bp',file:'CEN-201.fasta',body:'>CEN-201\nACGTTCAGGTCATACGGTAC'}
 };
 function teachingConfirm(key,parent=''){
-  push({role:'ai',text:'请确认本次分析的输入和参数。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
+  push({role:'ai',text:'请核对输入，然后开始分析。',cards:[{t:'teachingConfirm',id:uid('confirm'),key,parent}]});save();render();
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
@@ -34753,6 +34759,7 @@ const actions={
     if(!c||runs().some(r=>r.confirmation===id))return;
     const a=teachingCases[c.key],r=record({name:a.name,scope:a.scope,source:'对话分析',session:sid(),state:'已完成',entries:[{name:a.id,version:'v1',status:'完成',records:1}]});
     r.confirmation=id;r.artifact={...a,sourceRun:c.parent};
+    for(const m of convOf())if(m.cards?.some(x=>x.id===id))m.text='输入已确认。';
     push({role:'ai',text:'本次教学示例已完成。',cards:[{t:'reviewRun',run:r.id,id:uid('card')}]});save();render();
   },
   teachingTail:id=>{const r=getRun(id);exportOutput({...r,artifact:{file:'CEN-201-tail.fasta',body:'>CEN-201-tail\nTACGGTAC'}});},
@@ -35209,7 +35216,7 @@ const pastedReport=[
   '**协同结合**——四个亚基会相互影响。一个血红素结合氧后，整个四聚体更倾向于高亲和力的 R 态，其余位点也更容易结合氧。这种协同性使血红蛋白的氧解离曲线呈 S 形。',
   '**CO₂ 和酸碱缓冲**——血红蛋白的末端氨基可以结合部分 CO₂，蛋白质上的多个残基也能结合 H⁺。在代谢活跃的组织中，较低的 pH 会降低血红蛋白对氧的亲和力，使氧更容易释放，这称为 Bohr 效应。',
   '**临床意义**——HBA1 和 HBA2 编码相同的 α 链。影响这些基因的缺失或其他致病变异可使 α 链合成减少，引起 α-地中海贫血。',
-  '如果你想进一步分析，可以把这条序列与 β 链比对，或在血红蛋白结构中查看 α 链与血红素的位置。'
+  '打开产出文件，可以在血红蛋白结构里查看 α 链与血红素的位置。'
 ].join('\n\n');
 teachingCases.pastedProtein={...teachingCases.hemoglobin,scope:'用户粘贴的氨基酸序列 · 1 条 · '+proteinSnapshot.length+' aa',file:'粘贴序列-功能解读.md',body:pastedReport};
 const proteinTool=sceneTools.find(tool=>tool.key==='protein');
@@ -35228,7 +35235,7 @@ if(!runState.proteinCatalogUpdated){
   if(S.useTools)S.useTools=rename(S.useTools);
   runState.proteinCatalogUpdated=true;save();keepNow();
 }
-const linkedProteinReport=`根据你贴出的 UniProt 条目，**P69905** 是**人源血红蛋白 α 链（Hemoglobin subunit alpha）**。*HBA1* 和 *HBA2* 都能编码这条链，它是成人血红蛋白（HbA）的组成亚基。
+const linkedProteinReport=`根据 UniProt 条目，**P69905** 是**人源血红蛋白 α 链（Hemoglobin subunit alpha）**。*HBA1* 和 *HBA2* 都能编码这条链，它是成人血红蛋白（HbA）的组成亚基。
 
 它的核心功能如下：
 
@@ -35237,9 +35244,7 @@ const linkedProteinReport=`根据你贴出的 UniProt 条目，**P69905** 是**�
 3. **协同结合氧气** — 一个亚基结合氧气后，整个四聚体的构象随之改变，其余亚基也更容易结合氧。这种协同作用有助于血红蛋白在肺部充分载氧，在氧分压较低的组织中释放氧。
 4. **参与二氧化碳运输与酸碱平衡** — 血红蛋白的末端氨基可以结合一部分组织产生的 CO₂。血红蛋白还能结合氢离子，帮助缓冲血液的 pH 变化。
 
-UniProt 收录的完整序列有 **142 个氨基酸**。去掉起始甲硫氨酸后，成熟 α 链有 **141 个氨基酸**。它具有典型的球蛋白折叠（globin fold），血红素位于 E 和 F 螺旋之间的口袋中。下方的序列特征图标出了参与血红素铁配位的组氨酸，三维结构图则显示了 α 链在四聚体中的位置。
-
-如果你想进一步了解，可以继续问我血红素结合位点的作用，或 α 链与 α-地中海贫血的关系。`;
+UniProt 收录的完整序列有 **142 个氨基酸**。去掉起始甲硫氨酸后，成熟 α 链有 **141 个氨基酸**。它具有典型的球蛋白折叠（globin fold），血红素位于 E 和 F 螺旋之间的口袋中。产出文件里有两张图：序列特征图标出了参与血红素铁配位的组氨酸，三维结构图显示了 α 链在四聚体中的位置，可以拖动旋转。`;
 function proteinMarkdown(text){
   const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
   return text.split('\n\n').map(block=>/^1\. /.test(block)
@@ -35408,7 +35413,7 @@ agentSend=function(){
     if(snapshot?.startsWith('>')){planBatch(text,/续写/.test(text)?'extend':/评分/.test(text)?'score':'protein',snapshot);return;}
   }
   if(/^https?:\/\//i.test(text)&&!text.includes('P69905')&&!text.includes('J00153')){
-    acceptMessage(text);push({role:'ai',text:'当前目录没有找到这个链接。原始地址已保留，可改用 P69905 条目或上传 FASTA。'});save();render();return;
+    acceptMessage(text);push({role:'ai',text:'体验版还读不了这个链接。可以直接粘贴 FASTA 序列，或输入编号 P69905。'});save();render();return;
   }
   if(/J00153/i.test(text)){
     acceptMessage(text);push({role:'ai',text:'已识别 NCBI 核酸条目 J00153。可保存来源链接；分析输入请使用具体窗口文件。',cards:[{t:'ncbiSource'}]});save();render();return;
@@ -35544,9 +35549,10 @@ CARD.reviewRun=c=>{
   const r=getRun(c.run);
   if(!r?.artifact)return runCard(r);
   const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
-  if(visual)return outputPreview(r)+btn('查看运行','run',r.id,'link');
+  // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
+  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看运行','run',r.id,'link')+'</div>';
   const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
-  return figures+'<div class="conversation-file-actions"><small>本地演示</small>'+btn(a.file.endsWith('.md')?'下载报告':'下载 FASTA','download',r.id,'link')+
+  return figures+'<div class="conversation-file-actions">'+
     
     (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看运行','run',r.id,'link')+'</div>';
 };
@@ -35612,7 +35618,7 @@ CARD.miniDesign=()=>{
     '<small>色带表示示例标注位置。实际钙结合能力尚未验证。</small></section>';
   return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section>'+features+'<section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
-function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],cards:[{t:'miniDesign',id:uid('card')}]};}
+function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;
 agentSend=function(){
   const input=(document.querySelector('#ask')?.value||S.ask||'').trim();
@@ -37303,19 +37309,19 @@ CARD.sbStats=()=>'<div class="kard-h"><strong class="t-md">统计结果</strong>
 const sbChecks=[
  ['数据完整性','60 尾幼鱼的 1,800 个试次全部能对上行为轨迹，无缺帧','通过'],
  ['统计前提','两组方差齐性 Levene P = 0.31，满足非参数检验的使用条件','通过'],
- ['多重比较','本次只有一个主假设，未做多重校正；若后续加指标需改用 Holm 校正','通过（已记）'],
+ ['多重比较','只检验一个假设，不需要校正；增加指标时改用 Holm 校正','通过'],
  ['可复现','固定随机种子重跑两次，左转比例差值均为 +0.13','通过']
 ];
 CARD.sbCheck=()=>'<div class="kard-h"><strong class="t-md">出结论前的自检</strong>'+
-  '<span class="grow"></span><span class="t-xs mut2">4 项 · 本次 0 轮退回</span></div>'+
+  '<span class="grow"></span><span class="t-xs mut2">4 项全部通过</span></div>'+
   '<div class="kard-b sb-check">'+sbChecks.map(([n,d,s])=>
    '<div class="sb-ck"><span class="sb-dot"></span><span class="sb-c"><strong>'+esc(n)+'</strong>'+
    '<span>'+esc(d)+'</span></span><span class="sb-s">'+esc(s)+'</span></div>').join('')+
-  '<p class="rw-hint">四项里任意一项不通过，就退回「分析执行」重做，最多 3 轮；3 轮后仍不通过，结论会带着局限发出来，并在成稿里写明是哪一项没过。</p></div>';
+  '</div>';
 
 /* ── 菜谱卡 ───────────────────────────────────────────────────
    结构照用户那份框架拆解写，字段一个没改。 */
-CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">沉淀成菜谱</strong>'+
+CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">复用这套分析</strong>'+
   '<span class="grow"></span><span class="t-xs mut2">zebrafish-turn-bias</span></div>'+
   '<div class="kard-b sb-recipe">'+
   '<pre>'+esc(
@@ -37330,11 +37336,11 @@ CARD.sbRecipe=()=>'<div class="kard-h"><strong class="t-md">沉淀成菜谱</str
     tr(['输入 / 输出','NWB + events.csv　→　左转比例、检验统计量、分布图']),
     tr(['何时别用','有强流场或个体被遮挡超过 10% 帧时，转向方向判不准']),
     tr(['常见坑','用试次数而不是个体数当 n，会把伪重复算进去'])])+
-  hint('菜谱在 SeekBrain 的评测里值 12.6 分：关掉菜谱后 BrainArena 从 75.8 掉到 63.2（Wilcoxon P<0.0001）。这是论文里的数，不是本产品实测。')+
+  ''+
   /* 这里原本有一颗「存入方法库」。端砚现在没有方法库，所以那颗键点了只能弹个提示——
      按这个产品自己的规矩（没有的能力照实说，不编一个入口填上去），它不该存在。
      缺口写成一句话，比一颗假按钮诚实。 */
-  hint('这份菜谱保存在当前对话里，需要在别处复用时可以下载。')+'</div>';
+  hint('需要在别处复用时，可以下载这份说明。')+'</div>';
 
 /* ── 混淆矩阵 ─────────────────────────────────────────────────
    总体一致率会盖住 N1。所以分期这一问，矩阵比一个总数有用。 */
@@ -37353,7 +37359,7 @@ CARD.sbConfusion=()=>{
   return '<div class="kard-h"><strong class="t-md">五分期混淆矩阵</strong>'+
     '<span class="grow"></span><span class="t-xs mut2">行＝人工　列＝模型　单位 %</span></div>'+
     '<div class="kard-b"><div class="sb-mx"><table>'+head+body+'</table></div>'+
-    hint('对角线是判对的比例。N1 这一行只有 63 落在对角线上，21 被判成 N2、11 被判成 W——错得不均匀，所以不能只报总体一致率。')+
+    hint('对角线是判对的比例。N1 有 63% 判对，21% 判成 N2，11% 判成 W。')+
     hint('矩阵里的格子是按上面那组分阶段一致率构造的演示数据；有来源的是边缘的分期一致率，不是逐格的混淆去向。')+
     '</div>';
 };
@@ -37365,7 +37371,7 @@ CARD.sbStage=()=>{
      '<div class="bv-bar"><span class="n">'+n+'</span><span class="t"><i style="width:'+v+'%"></i>'+
      '<em class="sb-ref" style="left:82.6%"></em></span><span class="v num">'+v.toFixed(1)+'%</span>'+
      '<span class="p">'+(v>=82.6?'达线':'低于总体线')+'</span></div>').join('')+'</div>'+
-    hint('竖线是总体一致率 82.6%（κ 0.76）。N1 和 N3 明显在它下面——把五期平均成一个数，正好把这两期盖掉。')+
+    hint('竖线是总体一致率 82.6%（κ 0.76）。N1 和 N3 明显低于这条线。')+
     '</div>';
 };
 CARD.sbLimit=()=>'<div class="kard-h"><strong class="t-md">结论与局限</strong></div>'+
@@ -37373,7 +37379,7 @@ CARD.sbLimit=()=>'<div class="kard-h"><strong class="t-md">结论与局限</stro
   ['N1 一致率 63.0%，低于总体 82.6%；主要混淆方向是 N1 → N2（21%）和 N1 → W（11%）。',
    'N1 本身就是人类评分者分歧最大的一期，所以「低」要和人类基线比，不能和 100% 比。',
    '本次只有一夜、一个中心的记录，换中心能不能重现没有测过。',
-   '两名评分者的分歧段落已挑出 20 段，可送第三人复核——这一步产品现在还连不上人工评分队列。'
+   '两名评分者意见不一致的段落里，建议请第三人复核分歧最大的 20 段。'
   ].map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>';
 /* 同样的道理：原本这里有一颗「挑分歧最大的 20 段」。人工评分队列没接，
    挑出来也没地方送，所以不摆这颗键——最后一条局限已经把这件事说清楚了。 */
@@ -37387,17 +37393,16 @@ function sbTurnMessages(){
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
       {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
       {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次定的判定线，不是通用标准——换这个值结论会变，所以它写进了菜谱的关键参数',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
       {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
       {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
-      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现——四项全过，没有退回'},
+      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过'},
       {k:'out',n:'成稿',ms:90,d:'结论、图、统计量、代码一起给出'}]},
     text:'处理组的左转比例是 0.62，对照组 0.49，高出 0.13（Mann-Whitney U = 231，P = 0.004，Cliff\'s δ = 0.41）。\n\n'+
-      '这个差来自转向角分布整体右移，不是少数几尾鱼拉上去的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
-      'n 取的是个体数 30/30，不是试次数——按试次算会把同一尾鱼的多次转向当成独立样本。四项自检都过了，这次没有退回重做。',
+      '差异来自转向角分布整体右移，不是少数几尾鱼造成的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
+      '样本量按个体数算，每组 30 尾，没有按试次数算，否则同一尾鱼的多次转向会被当成独立样本。四项自检全部通过。',
     usedTools:['脑机理分析'],
-    cards:[{t:'sbPlan',id:uid('card'),note:'SeekBrain · 本次 0 轮退回'},
-           {t:'sbTrack',id:uid('card')},
+    cards:[{t:'sbTrack',id:uid('card')},
            {t:'sbStats',id:uid('card')},
            {t:'sbCheck',id:uid('card')},
            {t:'sbRecipe',id:uid('card')}]}];
@@ -37414,9 +37419,9 @@ function sbPsgMessages(){
       {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']]},
       {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限'},
       {k:'out',n:'成稿',ms:70}]},
-    text:'N1 的一致率是 63.0%，确实是五期里最低的，但它低得不意外——N1 本来就是人类评分者之间分歧最大的一期。\n\n'+
-      '把矩阵拉开看，N1 的错不是散的：21% 被判成 N2，11% 被判成 W，合起来占了错的九成。这是 N1 的定义本身造成的——它是清醒到浅睡之间的过渡段，两头都挨着。\n\n'+
-      '总体一致率 82.6%、κ 0.76，和 AASM 评分者间信度持平。但把五期平均成一个数，正好把 N1（63.0%）和 N3（67.4%）盖掉了，所以分期任务要分阶段报。',
+    text:'N1 的一致率是 63.0%，在五期里最低。人工评分时，N1 也是分歧最大的一期。\n\n'+
+      'N1 的误判很集中：21% 被判成 N2，11% 被判成 W，合起来接近九成。N1 是清醒到浅睡的过渡阶段，和前后两期都相近。\n\n'+
+      '总体一致率 82.6%、κ 0.76，和 AASM 评分者间信度持平。只看总数会看不到 N1（63.0%）和 N3（67.4%）偏低，所以要分阶段报告。',
     usedTools:['脑机理分析'],
     cards:[{t:'sbConfusion',id:uid('card')},
            {t:'sbStage',id:uid('card')},
@@ -37434,6 +37439,8 @@ function sbRestore(){
   for(const [id,name,make] of seeds){
     if(!SESSIONS.some(s=>s.id===id)){SESSIONS.unshift({id,title:name,at:nowStamp(),example:true});changed=true;}
     if(!(CONV[id]||[]).length){CONV[id]=make();changed=true;}
+    // 旧版在回答里又列了一遍步骤，和执行过程重复，去掉。
+    for(const m of CONV[id])if(m.cards?.some(c=>c.t==='sbPlan')){m.cards=m.cards.filter(c=>c.t!=='sbPlan');changed=true;}
     if(!group.members.includes(id)){group.members.unshift(id);changed=true;}
     MV_DIR[id]='sleep';
   }
@@ -37648,9 +37655,9 @@ function dvStructMessages(){
       {k:'calc',n:'定保守基序',ms:320,d:'在核心区上找 RdRp 的三个标志基序',io:[['motif A','231–241'],['motif B','298–312'],['motif C','376–384 · GDD']]},
       {k:'exec',n:'自检',ms:410,d:'第 4 条命中 TM-score 0.41，低于 0.5，不写进结论'},
       {k:'out',n:'成稿',ms:70}]},
-    text:'能，而且证据比我预期的强。核心区（残基 201–468，pLDDT 89.2）和三个 RdRp 结构都比上了，最高一条 TM-score 0.71。\n\n'+
+    text:'可以。核心区（残基 201–468，pLDDT 89.2）和三个 RdRp 结构都比上了，最高一条 TM-score 0.71。\n\n'+
       '更关键的是 motif C：在 376–384 位找到 GDD，这是 RdRp 的催化基序，位置和 Picornaviridae 的参考结构对得上。序列层面找不到同源，但这个基序在结构上保住了。\n\n'+
-      '所以这个家族可以先标成「推定 RdRp」。第四条命中（反转录酶，TM-score 0.41）没有达到 0.5 这条线，我没有把它写进结论。',
+      '所以这个家族可以先标成「推定 RdRp」。第四条命中（反转录酶，TM-score 0.41）低于 0.5，没有写进结论。',
     usedTools:['病毒暗物质挖掘'],
     cards:[{t:'dvStruct',id:uid('card')}]}];
 }
@@ -37668,7 +37675,7 @@ function dvReconMessages(){
       {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开'},
       {k:'out',n:'成稿',ms:60}]},
     text:'195 条全部对上，没有漏回也没有重复。首轮 163 条阳性（83.6%）、32 条阴性。\n\n'+
-      '那 32 条阴性我没有直接认。复核发现它们的引物覆盖度全都低于 0.6，重设计引物后复测全部出 Ct（31.4 – 33.9），所以是假阴性，改判为阳性。改判后精确率 100%。\n\n'+
+      '另外 32 条阴性做了复核：引物覆盖度都低于 0.6，重设计引物后复测全部出 Ct（31.4 – 33.9），所以是假阴性，改判为阳性。改判后精确率 100%。\n\n'+
       '这个 100% 的前提是改判成立。每一条的改判依据——错配位置、覆盖度、重测 Ct——都记在表里，可以逐条点开查。',
     usedTools:['病毒暗物质挖掘'],
     cards:[{t:'dvRecon',id:uid('card')}]}];
@@ -39011,7 +39018,7 @@ function cellField(first='page'){
   gl.bindFramebuffer(gl.FRAMEBUFFER,ink[1].frame);
   gl.bindTexture(gl.TEXTURE_2D,raw.texture);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
   soften.use();soften.unit('S',0);soften.unit('Q',1);soften.set('N',W,H);soften.set('R',cols*PITCH,rows*PITCH);
-  soften.set('K',dt?1-Math.exp(-dt*(born<1.6?2.2:6)):1);soften.set('G',dt?1-Math.exp(-dt*7):1);soften.list('V[0]',zones);
+  soften.set('K',dt?1-Math.exp(-dt*(goal[6]?born<1.6?2.2:6:24)):1);soften.set('G',dt?1-Math.exp(-dt*7):1);soften.list('V[0]',zones);
   gl.drawArrays(gl.TRIANGLES,0,3);ink.reverse();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
@@ -39026,7 +39033,7 @@ function cellField(first='page'){
   // 位置和大小走弹簧：先慢慢加速，再慢慢停下，不回弹。
   // 淡出比淡入快，进到内容页很快就安静下来。
   now=now.map((v,i)=>{
-   const pull=i===6&&!goal[6]?7:2.7,decay=Math.exp(-pull*dt);
+   const pull=i===6&&!goal[6]?20:2.7,decay=Math.exp(-pull*dt);
    if(still.matches){speed[i]=0;return goal[i];}
    const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
    if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}
@@ -39118,7 +39125,7 @@ function cellField(first='page'){
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>MVP 1.1</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>MVP 1.2</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
@@ -39442,6 +39449,7 @@ window.pickUpload=()=>perform('pick');
 window.localProjects=()=>showWorkspace().catch(problem);
 function importFiles(input){
  if(!input.length)return;
+ if(!dialog.open&&S.route==='chat')return attachNow([...input]).catch(problem);
  ++seq;
  if(!dialog.open)project=currentGroup();
  const prior=files.length?files:[...selected].map(([key,r])=>({...r,key}));
@@ -39449,6 +39457,17 @@ function importFiles(input){
  files=prior.concat(Array.from(input,(file,i)=>({name:file.name,size:file.size,file,key:'direct:'+crypto.randomUUID()})));
  preview=null;dir='';listing={rows:files};
  files.slice(offset).forEach(r=>selected.set(r.key,r));paint();inspect(offset).catch(problem);
+}
+// 在对话页选好、粘贴或拖进来的文件直接挂到输入框，不再弹窗确认一遍。
+async function attachNow(input){
+ const thread=sid(),staged=[];
+ for(const file of input){
+  const id=uid('upload');await window.desktopUploads.put(id,file);
+  staged.push({id,source:'direct:'+file.name+'|'+file.size+'|'+file.lastModified,name:file.name,size:file.size});
+ }
+ const held=new Set((runState.refs[thread]||[]).map(x=>x.source)),fresh=staged.filter(x=>!held.has(x.source));
+ for(const x of staged)if(!fresh.includes(x)||sid()!==thread)window.desktopUploads.remove(x.id);
+ if(sid()===thread){project=null;commitUploads(fresh);}
 }
 async function inspect(i){
  const r=listing.rows[i],key=pathKey(r);
@@ -40171,7 +40190,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="chat"><path d="M7.2 4L16.8 4A3.7 3.7 0 0 1 20.5 7.7L20.5 13.3A3.7 3.7 0 0 1 16.8 17L12 17L7.7 20.3L7.7 17L7.2 17A3.7 3.7 0 0 1 3.5 13.3L3.5 7.7A3.7 3.7 0 0 1 7.2 4zM8.3 9L15.7 9M8.3 12.2L12.5 12.2"/><path d="M12 8v3.5m0 3v.1"/></svg>';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'MVP 1.1'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'MVP 1.2'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
@@ -40252,6 +40271,7 @@ document.addEventListener('click',e=>{
  if(!stop)return;
  e.preventDefault();e.stopImmediatePropagation();
  for(const m of convOf().filter(m=>m._live)){
+  if(window.haltReply?.(m))continue;
   m._live=0;m._full=m.text;m._q=[];
   (m.cards||[]).forEach(c=>delete c._skel);
  }
@@ -40404,6 +40424,12 @@ const topicName=id=>quickTopics.find(topic=>topic[2].includes(id))[0];
 // 照片署名：部分照片的许可要求注明作者，放在「系统设置 → 关于」。
 window.photoCredits=()=>'<button type="button" class="desk-action" popovertarget="photo-credits">图片来源</button><div id="photo-credits" popover><strong>图片来源</strong><p>照片只用来说明研究方向，不是分析结果；已裁切和调色。</p><ul>'+
   Object.values(homePhotos).map(([title,author,licence,page])=>'<li><a href="'+page+'" target="_blank" rel="noopener">'+title+'</a><span>'+author+' · '+licence+'</span></li>').join('')+'</ul></div>';
+// 没有模型时，回答里给三个能直接运行的示例：先看项目，再看问题里的词，都对不上就混着给。
+window.tryQuestions=text=>{
+ const project=currentGroup()?.name||'',words=[[/蛋白|残基|氨基酸|肽|抗体|酶/,'蛋白质'],[/病毒|vOTU|噬菌|宏基因/i,'暗病毒'],[/脑|神经|睡眠|EEG|PSG/i,'脑机理'],[/基因|DNA|碱基|变异|测序|序列|作物/i,'基因测序']];
+ const name=quickTopics.find(([,match])=>match.test(project))?.[0]||words.find(([match])=>match.test(text))?.[1];
+ return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
+};
 function quickResearch(){
  const project=currentGroup()?.name||'',topic=quickTopics.find(([,match])=>match.test(project));
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
@@ -40520,17 +40546,15 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
 // 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件在回答下方的卡片里。
-const stepTime=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(ms<10000?1:0)+' s';
 const cotIcon=(cls,path)=>'<svg class="'+cls+'" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
  steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
  cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
 CARD.cot=c=>{
- const total=traceMs(c.steps);
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
   cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
   '<span class="cot-h">执行过程</span><span class="cot-sum">'+c.steps.length+' 步</span>'+
-  (total>=1?'<span class="cot-time">'+stepTime(total)+'</span>':'')+'</button>'+
+  '</button>'+
   '<div class="cot-fold"><div class="cot-b">'+c.steps.map(cotRow).join('')+'</div></div></div>';
 };
 const view=document.getElementById('view');
@@ -40555,6 +40579,7 @@ scrollEnd=function(){
  jumpEnd();
 };
 const pushMessage=push;
+window.followLatest=()=>{followEnd=true};
 push=function(message){if(message.role==='me')followEnd=true;return pushMessage.apply(this,arguments);};
 const existingRender=render;
 let lastRoute='',lastChat='';
@@ -40568,8 +40593,9 @@ render=function(){
  const host=document.getElementById('view');
  if(was!==S.route&&S.route!=='chat'||chat&&!sameChat)host.scrollTop=0;
  else if(atEnd)host.scrollTop=host.scrollHeight;
+ if(S.route==='chat'){if(!sameChat)window.openPlace?.();window.afterChatRender?.();}
  if(host.querySelector('.settings-layout'))side.querySelectorAll('.nav.on,.nav.active,.nav.is-active,.nav[aria-current="page"]').forEach(b=>{b.classList.remove('on','active','is-active');b.removeAttribute('aria-current')});
- if(folded())foldHint();
+ foldHint();
  if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
@@ -40591,7 +40617,7 @@ const foldHint=()=>{
  const ask=document.getElementById('ask');if(!ask)return;
  const refs=ask.closest('.ask')?.querySelectorAll('.rw-refs .rw-ref').length||0;
  ask.dataset.hint||=ask.placeholder;
- ask.placeholder=folded()&&refs?'已引用 '+refs+' 个文件':ask.dataset.hint;
+ ask.placeholder=refs?folded()?'已引用 '+refs+' 个文件':'要对这些文件做什么？例如：检查质量':ask.dataset.hint;
 };
 function foldAsk(on,now){
  if(on===folded())return;
@@ -40633,7 +40659,7 @@ for(const type of ['click','input','keyup'])view.addEventListener(type,event=>{
 window.addEventListener('keydown',event=>{if(!['Shift','Meta','Control','Alt'].includes(event.key))html.dataset.input='keyboard';},true);
 window.addEventListener('pointerdown',()=>html.dataset.input='pointer',true);
 const drop=document.createElement('div');
-drop.id='v2-drop';drop.hidden=true;drop.innerHTML=folderIcon+'<strong>松开以预览文件</strong>';
+drop.id='v2-drop';drop.hidden=true;drop.innerHTML=folderIcon+'<strong>松开，添加到对话</strong>';
 document.body.append(drop);
 let leaveTimer;
 window.addEventListener('dragenter',e=>{
@@ -41337,7 +41363,23 @@ const toolOf=key=>sceneTools.find(t=>t.key===key).name;
 const card=(t,more)=>({t,id:uid('card'),...more});
 const doi=p=>'https://doi.org/'+p.doi;
 const seqTurn=(id,n)=>seqExamples.find(e=>e.id===id).turns[n];
+// 每一步写的都是回答里能对上的内容。
+const stepsOf={
+ resist:['读取评分记录|三份作物材料，每份四项指标。','计算加权总分|权重 40%、30%、20%、10%。','按总分排序|材料 B 91，材料 A 82，材料 C 76。'],
+ 'resist/more':['读取评分细则|四项指标，每项满分 100。','核对算例|材料 A 按权重相加得 82。'],
+ darkvirome:['读取样本报告|三张表：新颖度分层、结构比对、qPCR 回传。','逐项核对来源|每项注释对应一张来源表。','整理结论|只写能查到出处的内容。'],
+ 'darkvirome/more':['读取两份记录|送检清单 195 条，qPCR 回传 195 条。','按 votu_id 对照|全部对得上，没有遗漏或重复。','核对改判依据|32 条首轮阴性，引物覆盖度都低于 0.6。'],
+ sleep:['读取分期记录|985 个 epoch，两名评分者一致的有 912 个。','计算各阶段一致率|REM 90.5% 最高，N1 63.0% 最低。','查看误判去向|N1 有 21% 判成 N2，11% 判成 W。'],
+ lit:['打开保存的检索结果|PubMed，2026-12-23 保存。','筛选相关论文|3 篇，都研究虚拟细胞扰动预测。','提取信息|研究问题、数据和出处。'],
+ 'lit/more':['打开保存的检索结果|PubMed，2026-12-23 保存。','按研究方法分组|隐空间模型 2 篇，知识图谱模型 1 篇。'],
+ protein:['定位条目|UniProt P69905，人血红蛋白 α 链。','读取功能注释|血红素结合、氧运输。','核对序列特征|142 个氨基酸，标出铁配位的组氨酸。'],
+ 'protein/continue':['读取序列文件|hbb-seed-300nt.fasta，300 bp。','续写序列|3 条，每条新增 180 bp。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个。','给出三维结构|每条附 pLDDT。'],
+ 'resist/read':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','计算逐位预测|第 2–840 位，四种碱基的概率。','换算指标|负对数似然和信息量。'],
+ 'resist/variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基是 G。','分别评分并相减|−1.199935 减 −1.195333，得 −0.004602。'],
+ 'resist/score':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均。']
+};
 const exampleReplies=[
+ ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
  ['resist',startPrompts.resist[1],()=>{
   const r=makeFastaRun(sid(),'三份作物材料的评分对比');r.started=Date.now()-180000;fastaProgress(r);
   return {text:'三份示例材料里，材料 B 的加权总分最高，为 91 分；材料 A 82 分，材料 C 76 分。\n\nB 在四项里有三项领先：抗病表型匹配度 95、参考证据支持度 90、预测一致性 88。输入数据质量是 A 最高，为 90 分。\n\n分值是模拟结果，实际抗病效果还需要表型试验确认。',cards:[card('reviewRun',{run:r.id})]};
@@ -41366,14 +41408,16 @@ agentSend=function(){
  if(!found||runState.refs[sid()]?.length||S.askFiles?.length)return sendExample.apply(this,arguments);
  acceptMessage(text);
  if(found[3])convOf().at(-1).seqFile=found[3];
- push({role:'ai',usedTools:[toolOf(found[0])],...found[2]()});
+ const id=[...Object.keys(startPrompts),...Object.keys(moreStartPrompts).map(k=>k+'/more'),...Object.keys(extraPrompts)].find(k=>promptFor(k)[1]===text);
+ const reply=found[2]();
+ push({role:'ai',usedTools:[toolOf(found[0])],...(!reply.cot&&stepsOf[id]?{steps:stepsOf[id]}:{}),...reply});
  save();keepNow();render();
  document.querySelector('.desk-send')?.classList.add('just-sent');
 };
 // 安装版没有连接模型服务，照实说明，不让人反复检查网络。
 const describeModelError=modelErr;
 modelErr=function(error){
- return String(error?.message||error).startsWith('NET:')?'这个版本没有连接模型服务，暂时不能回答自由提问。可以从首页的示例问题开始，或引用文件后做质量检查和汇总。':describeModelError(error);
+ return String(error?.message||error).startsWith('NET:')?'体验版没有接入大模型，暂时不能回答这个问题。':describeModelError(error);
 };
 
 // 用户删掉的示例对话，启动时补建的这一份也去掉。
@@ -41381,6 +41425,355 @@ for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forge
 
 // 旧版批次结果用编号当文件名，换成任务名称。
 for(const r of runs())if(r.teachingMethod&&r.artifact?.file?.startsWith(r.id))r.artifact.file=r.name+r.artifact.file.slice(r.id.length);
+
+// 对话的过程：先走步骤，再出文字，最后给文件。可以停止、重新生成；没有模型时给出能直接运行的示例。
+// 回答的完整内容从一开始就在消息里，这里只控制它显示到哪一步，所以中途切走或刷新都不会丢。
+const stepPace=380,stepLead=260;
+const inFlight=new Set(),view=document.getElementById('view');
+const threadOf=m=>Object.keys(CONV).find(id=>CONV[id].includes(m));
+const onScreen=m=>S.route==='chat'&&convOf().includes(m);
+// 步数以画面上的行数为准：调用工具的那一步是画的时候补进去的。
+const stepCount=m=>m._rows??(m._bare?0:m.cot?.steps?.length||0);
+let composing=false;
+document.addEventListener('compositionstart',()=>{composing=true});
+document.addEventListener('compositionend',()=>{setTimeout(()=>{composing=false},0)});
+
+const textNodes=new WeakMap();
+function clipText(box,shown){
+ let list=textNodes.get(box);
+ if(!list){
+  list=[];const walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);
+  while(walk.nextNode())list.push([walk.currentNode,walk.currentNode.data]);
+  textNodes.set(box,list);
+ }
+ let left=shown;
+ for(const [node,text] of list){const part=text.slice(0,Math.max(0,left));if(node.data!==part)node.data=part;left-=text.length;}
+ for(const el of box.querySelectorAll('p,li,ol,ul,pre,table'))el.hidden=!el.textContent.trim();
+ return list.reduce((n,[,text])=>n+text.length,0);
+}
+function paintReply(m){
+ const turn=document.querySelector('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"]');if(!turn)return;
+ const cot=turn.querySelector('.cot');
+ m._rows=cot?cot.querySelectorAll('.cot-s').length:0;
+ const total=stepCount(m),writing=m._at>=total;
+ if(cot&&total){
+  [...cot.querySelectorAll('.cot-s')].forEach((row,i)=>{row.hidden=i>m._at;row.classList.toggle('is-now',i===m._at&&!writing)});
+  const open=m._open??!writing;
+  cot.classList.toggle('is-open',open);cot.querySelector('.cot-t').setAttribute('aria-expanded',open);
+  cot.classList.toggle('is-run',!writing);
+  cot.querySelector('.cot-sum').textContent=writing?total+' 步':'第 '+Math.min(m._at+1,total)+' / '+total+' 步';
+ }
+ const box=turn.querySelector('.turn-p');
+ if(box){box.hidden=!writing;m._size=clipText(box,m._shown||0);}
+}
+function tickReply(m){
+ if(!m._live){inFlight.delete(m);return;}
+ const total=stepCount(m),gone=performance.now()-m._from,lead=stepLead+total*stepPace;
+ m._at=gone<stepLead?0:Math.min(total,Math.floor((gone-stepLead)/stepPace));
+ if(m._at>=total){
+  const size=m._size||(m.text||'').length,span=Math.min(1900,Math.max(420,size*5));
+  m._shown=Math.ceil(size*Math.min(1,(gone-lead)/span));
+  // 正在用输入法选字时不重画输入框，等选完再收尾。
+  if(m._size!=null&&gone-lead>=span&&!(composing&&onScreen(m)))return endReply(m);
+ }
+ if(onScreen(m)){paintReply(m);scrollEnd();}
+ setTimeout(()=>tickReply(m),33);
+}
+function endReply(m){
+ for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];
+ inFlight.delete(m);
+ const id=threadOf(m);if(!id)return;
+ save();keepNow();
+ if(onScreen(m)){render();scrollEnd();document.querySelector('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"]')?.classList.add('just-done');return;}
+ setHistoryUpdate(id,true);researchHistoryList();
+}
+function playReply(m){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ Object.assign(m,{_live:1,_at:0,_shown:0,_from:performance.now(),_bare:!m.cot});
+ inFlight.add(m);render();scrollEnd();
+ setTimeout(()=>tickReply(m),33);
+}
+// 停止：留下已经出来的部分，不留没生成完的文件和任务记录。
+window.haltReply=m=>{
+ if(!inFlight.has(m))return false;
+ const box=document.querySelector('#view .turn-ai[data-i="'+convOf().indexOf(m)+'"] .turn-p');
+ m.text=m._at>=stepCount(m)&&box?box.innerText.trim():'';
+ if(m.cot&&!m._bare)m.cot.steps=m.cot.steps.slice(0,m._at);
+ if(!m.cot?.steps?.length)delete m.cot;
+ dropRuns(m);m.cards=[];m.usedTools=[];m.stopped=true;
+ for(const key of ['_live','_at','_shown','_size','_from','_open','_bare','_rows'])delete m[key];
+ inFlight.delete(m);return true;
+};
+const finishNow=()=>{for(const m of inFlight)if(onScreen(m))endReply(m);};
+function dropRuns(m){
+ const ids=(m.cards||[]).map(c=>c.run).filter(Boolean),list=runs();
+ for(let i=list.length;i--;)if(ids.includes(list[i].id))list.splice(i,1);
+}
+const keepWhole=keepMsgs;
+keepMsgs=list=>keepWhole((list||[]).map(m=>inFlight.has(m)?{...m,_live:0}:m));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const m of [...inFlight])endReply(m)});
+view.addEventListener('click',event=>{
+ const head=event.target.closest?.('.cot-t');if(!head)return;
+ const m=convOf().find(x=>inFlight.has(x)&&x.cot?.id===head.dataset.id);
+ if(m)m._open=head.getAttribute('aria-expanded')!=='true';
+},true);
+
+const processOf=window.exampleProcess;
+window.exampleProcess=(m,thread)=>{
+ if(m._bare&&!m.steps&&!m.usedTools?.length)return '';
+ if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>{const [n,d]=line.split('|');return {k:i?'exec':'ctx',n,d}})};
+ if(!m.cot)processOf(m,thread);
+ // 看完整回答时过程默认收起，每段对话都一样；用户点开过的保持点开。
+ if(m.cot&&!m.cot.set){m.cot.set=1;m.cot.open=false;}
+ const html=processOf(m,thread);
+ if(m.cot&&m._bare)m._bare=false;
+ return html;
+};
+
+/* ---- 发送 ---- */
+const acceptPlain=acceptMessage;
+acceptMessage=function(text){
+ const refs=[...(runState.refs[sid()]||[])],files=[...(S.askFiles||[])];
+ naming=text;acceptPlain(text);naming='';
+ const m=convOf().at(-1);m.asked=text;
+ if(refs.length)m.refs=refs;if(files.length)m.files=files;
+};
+// 对话标题：示例用自己的短名；其他取第一句，去掉「请、帮我」和句末标点。放不下由界面省略，不硬切。
+let naming='';
+const allPrompts=()=>[...Object.values(startPrompts),...Object.values(moreStartPrompts),...Object.values(extraPrompts)];
+const threadTitle=text=>{
+ const known=allPrompts().find(([,ask])=>ask===text);if(known)return known[0];
+ const clean=text.replace(/^>\s*(\S+)[\s\S]*/,'$1').split(/\n|(?<=[。？！?!])/)[0].trim().replace(/^(?:请问|请你?帮我|请帮忙|麻烦你?|帮我|请)\s*/,'').replace(/[\s。，；、.!！?？:：…]+$/,'');
+ return clean.slice(0,80)||'未命名对话';
+};
+const nameThread=ensureThread;
+ensureThread=function(title){return nameThread(naming?threadTitle(naming):title);};
+
+// 没有模型时的回答：说清楚不能做什么，给出马上能运行的示例。
+const plainText='体验版没有接入大模型，还不能回答自由提问。下面这些示例带有完整数据，点一下就会运行。';
+window.plainReply=text=>{
+ const own=mActive();
+ if(own.sid!=='proxy'&&window.DUANYAN_CONFIG?.directModel)return false;
+ push({role:'ai',text:plainText,tryIds:window.tryQuestions(text)});
+ save();keepNow();render();return true;
+};
+// 上传的表格真的读一遍再说结果；读不了的格式照实写，不算完成。
+const mostBytes=5*1024*1024;
+function tableFacts(rows){
+ const head=rows[0]||[],body=rows.slice(1),seen=new Set();let missing=0,repeat=0,uneven=0;
+ for(const row of body){
+  if(row.length!==head.length)uneven++;
+  for(let i=0;i<head.length;i++)if(!String(row[i]??'').trim()||/^(na|n\/a|nan|null)$/i.test(row[i].trim()))missing++;
+  const key=row.join('\u0001');if(seen.has(key))repeat++;else seen.add(key);
+ }
+ const columns=head.map((name,i)=>{
+  const all=body.map(row=>String(row[i]??'').trim()).filter(v=>v&&!/^(na|n\/a|nan|null)$/i.test(v)),list=all.map(Number);
+  if(!list.length||list.some(v=>!Number.isFinite(v)))return null;
+  return {name:name||'第 '+(i+1)+' 列',n:list.length,min:list.reduce((a,b)=>Math.min(a,b)),max:list.reduce((a,b)=>Math.max(a,b)),mean:+(list.reduce((a,b)=>a+b,0)/list.length).toPrecision(6)};
+ }).filter(Boolean);
+ return {rows:body.length,cols:head.length,missing,repeat,uneven,columns};
+}
+// 没有自己的文件时，用三份内置的小表走一遍同样的检查。
+const sampleFiles={
+ '示例_基因表达.csv':'gene,control_1,control_2,treated_1,treated_2\nTP53,12.4,11.9,18.2,17.6\nMYC,8.1,8.4,,15.3\nEGFR,22.7,21.8,20.9,21.4\nGAPDH,101.2,99.8,100.4,100.9\nGAPDH,101.2,99.8,100.4,100.9\nCDK4,6.3,6.1,9.7,9.2\n',
+ '示例_样本信息.tsv':'sample\tgroup\tage\ncontrol_1\tcontrol\t8\ncontrol_2\tcontrol\t8\ntreated_1\ttreated\tNA\ntreated_2\ttreated\t9\n',
+ '示例_Ct值.csv':'well,target,ct\nA1,RdRp,24.8\nA2,RdRp,25.1\nA3,GAPDH,18.3\nA4,GAPDH,18.2\n'
+};
+async function checkSamples(){
+ const refs=[];
+ for(const [name,body] of Object.entries(sampleFiles)){
+  const id=uid('upload'),blob=new Blob([body]);await window.desktopUploads.put(id,blob);
+  refs.push({id,name,local:true,source:'sample:'+name,version:'示例 · '+blob.size+' B',at:Date.now(),session:sid()});
+ }
+ runState.refs[sid()]=refs;
+ checkUploads('用示例文件检查质量',refs);
+}
+async function checkUploads(text,refs){
+ const thread=sid(),summary=/汇总/.test(text)&&!/质量|检查/.test(text),more=/报告|图表|画图/.test(text);
+ acceptMessage(text);S.useTools=[];convOf().at(-1).again=true;render();scrollEnd();
+ const entries=[];
+ for(const ref of refs){
+  const e={name:ref.name,version:'v1',status:'输入有误',records:null};entries.push(e);
+  if(!/\.(csv|tsv|txt)$/i.test(ref.name)){e.reason='只能检查 CSV、TSV 和 TXT';continue;}
+  try{
+   const blob=await window.desktopUploads.get(ref.id);
+   if(!blob)throw 0;
+   if(blob.size>mostBytes){e.reason='超过 5 MB，体验版不检查';continue;}
+   const body=await blob.text(),line=body.slice(0,body.indexOf('\n')+1||undefined);
+   const rows=parseSeparated(body,line.includes('\t')?'\t':line.includes(';')&&!line.includes(',')?';':',');
+   if(!rows.length){e.reason='文件是空的';continue;}
+   e.facts=tableFacts(rows);e.status='完成';e.records=e.facts.rows;
+  }catch{e.reason='文件读取失败，请重新添加';}
+ }
+ if(!CONV[thread]?.length)return;
+ const good=entries.filter(e=>e.facts),bad=entries.filter(e=>!e.facts);
+ const describe=e=>{const f=e.facts,issues=[f.missing&&'缺失值 '+f.missing+' 处',f.repeat&&'重复 '+f.repeat+' 行',f.uneven&&'列数不一致 '+f.uneven+' 行'].filter(Boolean);
+  return e.name+'\n'+f.rows+' 行，'+f.cols+' 列。'+(summary?(f.columns.length?f.columns.slice(0,6).map(c=>c.name+'：平均 '+c.mean+'，范围 '+c.min+' 到 '+c.max).join('；')+'。':'没有数值列。'):issues.length?issues.join('，')+'。':'没有发现缺失、重复或列数不一致。');};
+ const parts=[...(more?['体验版暂时不能生成报告和图表，先做了质量检查。']:[]),...good.map(describe),...bad.map(e=>e.name+'\n没有检查：'+e.reason+'。')];
+ const reply={role:'ai',text:parts.join('\n\n'),cards:[],steps:[
+  '读取文件|'+entries.length+' 个，读到 '+good.length+' 个。',
+  ...(good.length?[summary?'统计数值列|有效值个数、最小值、最大值、平均值。':'逐行检查|缺失值、重复行、列数是否一致。']:[])]};
+ if(good.length){
+  const table=summary?[['文件','列','有效值','最小值','最大值','平均值'],...good.flatMap(e=>e.facts.columns.map(c=>[e.name,c.name,c.n,c.min,c.max,c.mean]))]:
+   [['文件','结果','行数','列数','缺失值','重复行','列数不一致的行'],...entries.map(e=>e.facts?[e.name,'已检查',e.facts.rows,e.facts.cols,e.facts.missing,e.facts.repeat,e.facts.uneven]:[e.name,e.reason,'','','','',''])];
+  const run=record({name:summary?'数据汇总':'文件质量检查',source:'对话分析',session:thread,entries:entries.map(({facts,...e})=>e),state:bad.length?'部分成功':'已完成',scope:refs.map(x=>x.name).join('、')});
+  run.tool='文件质量检查';run.artifact={id:run.id,file:summary?'数据汇总.csv':'文件质量检查.csv',body:csvText(table)};
+  if(table.length>1)reply.cards.push({t:'reviewRun',id:uid('card'),run:run.id});
+ }
+ const away=sid();
+ if(away!==thread){CONV[thread].push(reply);setHistoryUpdate(thread,true);save();keepNow();researchHistoryList();return;}
+ push(reply);save();keepNow();playReply(convOf().at(-1));if(!convOf().at(-1)._live)render();
+}
+const needsFile=/文件|数据|表|矩阵|结果|批量|两次|运行|\.(?:csv|tsv|xlsx|txt)/i;
+let answered=null;
+const pushTracked=push;
+push=function(message){
+ if(message.role==='me'&&!naming)naming=message.text||'';
+ const r=pushTracked.apply(this,arguments);naming='';
+ if(message.role==='ai')answered=convOf().at(-1);
+ return r;
+};
+const sendRouted=agentSend;
+agentSend=function(){
+ const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
+ finishNow();answered=null;
+ const bare=!runState.refs[sid()]?.length&&!S.askFiles?.length&&!S.useTools?.some(n=>n.startsWith?.('skill:'));
+ let result;
+ const onFiles=/检查|质量|汇总|生成报告|生成图表|画图/.test(text)&&!/比较/.test(text)&&!exampleReplies.some(e=>e[1]===text);
+ const mine=runState.refs[sid()]||[];
+ if(onFiles&&mine.length&&mine.every(x=>x.local)&&!S.askFiles?.length){checkUploads(text,[...mine]);return;}
+ if(bare&&onFiles){
+  acceptMessage(text);
+  // 说的是文件，就请他添加文件；说的不是文件，按自由提问处理。
+  if(needsFile.test(text)){push({role:'ai',text:'需要先添加文件，才能检查或汇总。支持 CSV、TSV 和 TXT。',needFile:true});save();render();}
+  else window.plainReply(text);
+ }
+ else result=sendRouted.apply(this,arguments);
+ const list=convOf(),m=answered;
+ if(m&&list.at(-1)===m&&!m._live){
+  const mine=list.at(-2);if(mine?.role==='me'){mine.asked||=text;mine.again=true;}
+  S.useTools=[];playReply(m);
+ if(!m._live)render();
+ }
+ return result;
+};
+// 重新生成只对最后一条回答开放：撤回这一问一答，用原来的问题和文件再发一次，输入框里没发出的草稿不动。
+function askAgain(index){
+ const list=convOf(),mine=list[index-1];if(mine?.role!=='me'||index!==list.length-1)return;
+ const draft=document.getElementById('ask')?.value||'',held=runState.refs[sid()]||[],files=S.askFiles||[];
+ dropRuns(list[index]);list.splice(index-1);
+ const key=sid();runState.refs[key]=[...(mine.refs||[])];S.askFiles=[...(mine.files||[])];
+ S.ask=mine.asked||mine.text;const box=document.getElementById('ask');if(box)box.value=S.ask;
+ agentSend();
+ runState.refs[key]=held;S.askFiles=files;setDraft(draft);save();
+ if(draft||held.length||files.length)render();
+}
+document.addEventListener('click',event=>{
+ const go=event.target.closest('[data-try]');
+ if(go){
+  finishNow();S.ask=promptFor(go.dataset.try)[1];
+  const box=document.getElementById('ask'),draft=box?.value||'';if(box)box.value=S.ask;
+  agentSend();if(draft){setDraft(draft);const now=document.getElementById('ask');if(now)now.value=draft;}
+  return;
+ }
+ const need=event.target.closest('[data-need]');
+ if(need){
+  if(need.dataset.need==='sample'){checkSamples();return;}
+  event.stopPropagation();document.querySelector('.chat-ask [data-act=askfile]')?.click();return;
+ }
+ const again=event.target.closest('[data-again]');if(again){askAgain(+again.dataset.again);return;}
+ const edit=event.target.closest('[data-user-edit]');
+ if(edit){
+  const m=convOf()[+edit.dataset.userEdit],box=document.getElementById('ask');if(!m||!box)return;
+  const text=m.asked||m.text;
+  if(box.value.trim()&&box.value!==text){toast('输入框里还有没发出的内容，请先发送或清空');box.focus();return;}
+  if(m.refs?.length){runState.refs[sid()]=[...m.refs];save();}
+  setDraft(text);render();
+  const now=document.getElementById('ask');now.value=text;now.dispatchEvent(new Event('input',{bubbles:true}));now.focus();now.setSelectionRange(text.length,text.length);
+  return;
+ }
+ const more=event.target.closest('[data-user-more]');
+ if(more){
+  const m=convOf()[+more.dataset.userMore];if(!m)return;
+  m.open=!m.open;more.previousElementSibling.classList.toggle('is-cut',!m.open);
+  more.textContent=m.open?'收起':'展开全文';more.setAttribute('aria-expanded',!!m.open);
+  if(!m.open)more.closest('.turn-me').scrollIntoView({block:'nearest'});
+ }
+});
+
+/* ---- 消息下面的操作 ---- */
+const icons={
+ go:'<path d="m9 6 6 6-6 6"/>',
+ again:'<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+ file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z M14 3v4h4"/>',
+ note:'<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>'
+};
+const glyph=name=>'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
+const plainToolbar=replyToolbar;
+replyToolbar=function(m,index){
+ const last=index===convOf().length-1;
+ // 还在等用户填内容或做选择，没有回答可以评价。
+ if(m.cards?.some(c=>['batchPlan','choosePurpose','teachingConfirm','missingProtein'].includes(c.t)))return '';
+ if(m.needFile)return last?'<div class="card-actions"><button type="button" class="rw-btn primary" data-need="add">添加文件</button><button type="button" class="rw-btn" data-need="sample">用示例文件试一次</button></div>':'';
+ if(m.tryIds)return last?'<div class="try-list" role="group" aria-label="可以运行的示例">'+m.tryIds.map(id=>'<button type="button" data-try="'+id+'"><span>'+esc(promptFor(id)[0])+'</span>'+glyph('go')+'</button>').join('')+'</div>':'';
+ const redo=last&&convOf()[index-1]?.again;
+ if(m.stopped)return '<div class="reply-stopped"><span>已停止</span>'+(redo?'<button type="button" data-again="'+index+'">'+glyph('again')+'重新生成</button>':'')+'</div>';
+ const html=plainToolbar(m,index).replace(/<button[^>]*data-reply-action="more"[\s\S]*?<\/button>/,'<button type="button" data-reply-action="note" aria-label="提交反馈" title="提交反馈">'+glyph('note')+'</button>');
+ return redo?html.replace(/(<button[^>]*data-reply-action="up")/,'<button type="button" data-again="'+index+'" aria-label="重新生成" title="重新生成">'+glyph('again')+'</button>$1'):html;
+};
+document.addEventListener('click',event=>{
+ const b=event.target.closest('[data-reply-action=note]');if(!b)return;
+ openReplyFeedback(b,convOf()[+b.closest('.reply-actions').dataset.replyIndex]);
+});
+const plainCopy=userCopyButton;
+userCopyButton=(index,session)=>'<div class="user-actions">'+plainCopy(index,session)+
+ '<button type="button" class="user-copy" data-user-edit="'+index+'" aria-label="重新编辑" title="重新编辑">'+glyph('edit')+'</button></div>';
+// 很长的输入先收起，不把回答推到几屏以外。
+const plainBody=userMessageBody;
+const sentFiles=m=>{
+ const names=m.sources?.length&&/\n引用：/.test(m.text||'')?m.sources:m.files||[];
+ return names.length?'<div class="sent-files">'+names.map(n=>'<span title="'+esc(n)+'">'+glyph('file')+'<b>'+esc(n)+'</b></span>').join('')+'</div>':'';
+};
+userMessageBody=m=>{
+ const files=sentFiles(m),html=files+plainBody(files?{...m,text:m.text.split('\n引用：')[0]}:m),long=(m.text||'').length>600||(m.text||'').split('\n').length>14;
+ return long?'<div class="long-text'+(m.open?'':' is-cut')+'">'+html+'</div><button type="button" class="long-more" data-user-more="'+convOf().indexOf(m)+'" aria-expanded="'+!!m.open+'">'+(m.open?'收起':'展开全文')+'</button>':html;
+};
+
+/* ---- 回到最新、记住每段对话看到哪里 ---- */
+const places=new Map();
+const chatBox=()=>S.route==='chat'?view.querySelector('.page.chat>.page-scroll'):null;
+const nearEnd=el=>el.scrollHeight-el.clientHeight-el.scrollTop<200;
+const drawJump=()=>{const el=chatBox(),b=view.querySelector('.to-end');if(el&&b)b.hidden=nearEnd(el);};
+const chatView=V.chat;
+V.chat=()=>chatView().replace('<div class="chat-ask">','<div class="chat-ask"><button type="button" class="to-end" hidden aria-label="回到最新消息" title="回到最新消息"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>');
+view.addEventListener('scroll',event=>{
+ const el=chatBox();if(!el||event.target!==el)return;
+ places.set(S.sid,nearEnd(el)?-1:el.scrollTop);drawJump();
+},true);
+view.addEventListener('click',event=>{
+ if(!event.target.closest('.to-end'))return;
+ const el=chatBox();window.followLatest();
+ el.scrollTo({top:el.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+});
+// 换到另一段对话：回到上次看的位置；第一次打开时，多轮对话从最后一个问题看起。
+window.openPlace=()=>{
+ const el=chatBox();if(!el)return;
+ const at=places.get(S.sid);
+ if(at===-1){el.scrollTop=el.scrollHeight;return;}
+ if(at!=null){el.scrollTop=at;return;}
+ const asks=view.querySelectorAll('.turn-me');
+ if(asks.length>1)el.scrollTop=Math.max(0,asks[asks.length-1].getBoundingClientRect().top-el.getBoundingClientRect().top-24);
+};
+// Esc 收起右侧面板，焦点回到打开它的那张文件卡片。菜单、弹窗、选词面板开着时，Esc 先归它们。
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!threadDock.open||S.route!=='chat')return;
+ if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
+ const key=threadDock.active;threadDock.open=false;paintThreadDock();
+ (document.querySelector('.art-open[data-artifact="'+CSS.escape(key||'')+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
+});
+let watched=null;const sized=new ResizeObserver(drawJump);
+window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};
 
 }
 /* PDF 阅读器：连续滚动，上下翻页，缩放以当前看到的位置为中心。100% 等于适合面板宽度。 */
@@ -42430,4 +42823,4 @@ bindScroll();
 if(!VW.struct)loadStruct(builtinPdb(),'1BRS 链 A · barnase','内置 Cα 轨迹','pdb');
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=747cacebf0"><link rel="stylesheet" href="v3.css?v=84665c0288"></body></html>
+<link rel="stylesheet" href="workspace.css?v=230020642b"><link rel="stylesheet" href="home.css?v=adca25d8b1"><link rel="stylesheet" href="v3.css?v=9f20af02a0"></body></html>
