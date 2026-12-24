@@ -8141,13 +8141,7 @@ body.thread-split #main{container:split-chat / inline-size}
 .dock-grip:hover,.dock-grip:focus-visible,#threadDock.resizing .dock-grip{background:linear-gradient(to right,transparent 3px,var(--dry) 3px,var(--dry) 5px,transparent 5px)}
 #threadDock.resizing{user-select:none}
 .dock-bar{display:flex;align-items:center;min-height:44px;padding:0 8px 0 6px;gap:6px;background:var(--surface-2);border-bottom:1px solid var(--line)}
-.dock-tabs{display:flex;align-items:stretch;min-width:0;flex:1;gap:2px;overflow-x:auto;scrollbar-width:thin}
-.dock-tabs button,.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
-.dock-tabs button{padding:0 10px;display:flex;align-items:center;gap:7px;max-width:215px;min-height:34px;flex:none;border-radius:6px;font:inherit;font-size:12px}
-.dock-tabs button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dock-tabs button svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
-.dock-tabs button:hover,.dock-close:hover{background:var(--surface-3)}
-.dock-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.dock-close{border:0;background:transparent;color:var(--ink-3);cursor:pointer}
 .dock-close{flex:none;width:30px;height:30px;border-radius:5px;font-size:20px;line-height:1}
 .dock-page{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(16px,2.2vw,36px);scrollbar-gutter:stable}
 .dock-page h2{margin:0 0 20px;font-size:19px;line-height:1.4;overflow-wrap:anywhere}
@@ -8299,14 +8293,6 @@ body[data-route="chat"] #threadDock { background: var(--surface); }
 body[data-route="chat"] .dock-bar {
   min-height: 64px; padding-inline: 16px 12px;
   background: var(--surface); border-bottom: 1px solid var(--line-2);
-}
-body[data-route="chat"] .dock-tabs { align-self: stretch; gap: 8px; }
-body[data-route="chat"] .dock-tabs button {
-  font: var(--type-control); padding-inline: 8px;
-  border-radius: 0; border-bottom: 2px solid transparent;
-}
-body[data-route="chat"] .dock-tabs button[aria-selected="true"] {
-  background: transparent; box-shadow: none; border-bottom-color: var(--dry); color: var(--dry-ink); font-weight: 600;
 }
 body[data-route="chat"] .dock-close { border-radius: 50%; }
 body[data-route="chat"] .dock-page { padding: 32px var(--chat-gutter); }
@@ -8590,13 +8576,6 @@ html dialog[open] {border:1px solid var(--line);border-radius:14px;color:var(--i
 html .menu {border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px}
 html .menu .menu-i {border-radius:6px;font:var(--type-control)}
 html .menu .menu-i:is(:focus-visible,:hover) {background:var(--surface-2);color:var(--ink)}
-.dock-tab-group {display:flex;align-items:center;flex:none;min-width:0}
-body[data-route="chat"] .dock-tab-group > [role=tab] {align-self:stretch}
-body[data-route="chat"] .dock-tabs .dock-tab-close {
-  display:grid;place-items:center;padding:0;margin:0 4px 0 2px;min-height:24px;width:24px;height:24px;
-  font-size:16px;border:0;border-radius:50%;color:var(--ink-3)
-}
-body[data-route="chat"] .dock-tabs .dock-tab-close:hover {background:var(--surface-3);color:var(--ink)}
 html [hidden] {display:none!important}
 html .ui-temporal-trigger {display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:5px 10px;cursor:pointer;font:var(--type-control);font-variant-numeric:tabular-nums}
 .ui-temporal-trigger::after {content:"";border:solid var(--ink-3);border-width:0 1.5px 1.5px 0;width:5px;height:5px;transform:rotate(45deg)}
@@ -8640,7 +8619,7 @@ html #view .rd-stat-link b {color:var(--alert-ink)}
 html #side .history-open .history-update-dot {background:var(--alert-ink)}
 html body :is(#app,dialog,.menu) :is(.is-danger,.danger,.delete-action,.rw-btn.is-danger) {color:var(--attention)!important}
 html body :is(#app,dialog,.menu) button.btn.btn-danger {background:var(--attention)!important;border-color:var(--attention)!important;color:light-dark(white,#231513)!important}
-html body :is(#app,dialog,.menu) :is(button,[role=tab],.menu-i):not([role=switch],.ctl-go,.rd-switch,.dock-close,.dock-tab-close,.rd-stat,.rw-tool-card):hover {border-radius:var(--action-radius)}
+html body :is(#app,dialog,.menu) :is(button,[role=tab],.menu-i):not([role=switch],.ctl-go,.rd-switch,.dock-close,.rd-stat,.rw-tool-card):hover {border-radius:var(--action-radius)}
 html #view .rw-tool-foot {align-items:center;gap:8px;flex-wrap:wrap}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn {display:inline-flex;align-items:center;justify-content:center;height:28px;min-height:28px;box-sizing:border-box;line-height:1;padding:0 10px!important}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot .rw-btn.tool-detail-button {background:var(--surface)!important;border-color:var(--dry)!important;color:var(--dry-ink)!important}
@@ -8699,7 +8678,6 @@ html body #conversation-preview footer {border-color:var(--tooltip-border)}
     border:1px solid var(--action-edge)!important;height:36px!important;min-width:64px!important;
     padding:0 var(--s3)!important;font:var(--type-control)!important;cursor:pointer;
   }
-  #threadDock .dock-tabs [role=tab],#threadDock .dock-file-row {border-radius:0!important}
   :where(button,[role=button],a[data-button],input[type=button],input[type=submit]):not([role=switch],.rd-switch,.task-switch,.st-switch,[class*="toggle-switch"]) {
     border-radius:var(--action-radius)!important;
   }
@@ -13003,7 +12981,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.2.1</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.3.0</span>　Desktop</small><small data-update-status role="status" hidden></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -32340,10 +32318,10 @@ if(MVP){
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[['researchdesk','工作台','M5.8 3.5L8.2 3.5A2.3 2.3 0 0 1 10.5 5.8L10.5 10.7A2.3 2.3 0 0 1 8.2 13L5.8 13A2.3 2.3 0 0 1 3.5 10.7L3.5 5.8A2.3 2.3 0 0 1 5.8 3.5zM15.8 3.5L18.2 3.5A2.3 2.3 0 0 1 20.5 5.8L20.5 6.2A2.3 2.3 0 0 1 18.2 8.5L15.8 8.5A2.3 2.3 0 0 1 13.5 6.2L13.5 5.8A2.3 2.3 0 0 1 15.8 3.5A2.3 2.3 0 0 0 13.5 5.8L13.5 6.2A2.3 2.3 0 0 0 15.8 8.5L18.2 8.5A2.3 2.3 0 0 0 20.5 6.2L20.5 5.8A2.3 2.3 0 0 0 18.2 3.5L15.8 3.5zM15.8 11L18.2 11A2.3 2.3 0 0 1 20.5 13.3L20.5 18.2A2.3 2.3 0 0 1 18.2 20.5L15.8 20.5A2.3 2.3 0 0 1 13.5 18.2L13.5 13.3A2.3 2.3 0 0 1 15.8 11zM5.8 15.5L8.2 15.5A2.3 2.3 0 0 1 10.5 17.8L10.5 18.2A2.3 2.3 0 0 1 8.2 20.5L5.8 20.5A2.3 2.3 0 0 1 3.5 18.2L3.5 17.8A2.3 2.3 0 0 1 5.8 15.5A2.3 2.3 0 0 0 3.5 17.8L3.5 18.2A2.3 2.3 0 0 0 5.8 20.5L8.2 20.5A2.3 2.3 0 0 0 10.5 18.2L10.5 17.8A2.3 2.3 0 0 0 8.2 15.5L5.8 15.5z','工作台'],pick('chat','新建对话'),['tasklist','批量任务',MV_IC.batch,'批量任务']].filter(Boolean);
+  const A=[['researchdesk','工作台','M5.8 3.5L8.2 3.5A2.3 2.3 0 0 1 10.5 5.8L10.5 10.7A2.3 2.3 0 0 1 8.2 13L5.8 13A2.3 2.3 0 0 1 3.5 10.7L3.5 5.8A2.3 2.3 0 0 1 5.8 3.5zM15.8 3.5L18.2 3.5A2.3 2.3 0 0 1 20.5 5.8L20.5 6.2A2.3 2.3 0 0 1 18.2 8.5L15.8 8.5A2.3 2.3 0 0 1 13.5 6.2L13.5 5.8A2.3 2.3 0 0 1 15.8 3.5A2.3 2.3 0 0 0 13.5 5.8L13.5 6.2A2.3 2.3 0 0 0 15.8 8.5L18.2 8.5A2.3 2.3 0 0 0 20.5 6.2L20.5 5.8A2.3 2.3 0 0 0 18.2 3.5L15.8 3.5zM15.8 11L18.2 11A2.3 2.3 0 0 1 20.5 13.3L20.5 18.2A2.3 2.3 0 0 1 18.2 20.5L15.8 20.5A2.3 2.3 0 0 1 13.5 18.2L13.5 13.3A2.3 2.3 0 0 1 15.8 11zM5.8 15.5L8.2 15.5A2.3 2.3 0 0 1 10.5 17.8L10.5 18.2A2.3 2.3 0 0 1 8.2 20.5L5.8 20.5A2.3 2.3 0 0 1 3.5 18.2L3.5 17.8A2.3 2.3 0 0 1 5.8 15.5A2.3 2.3 0 0 0 3.5 17.8L3.5 18.2A2.3 2.3 0 0 0 5.8 20.5L8.2 20.5A2.3 2.3 0 0 0 10.5 18.2L10.5 17.8A2.3 2.3 0 0 0 8.2 15.5L5.8 15.5z','工作台'],pick('chat','新建对话'),['tasklist','任务管理',MV_IC.batch,'任务管理']].filter(Boolean);
   GS_FEATURES.splice(GS_FEATURES.findIndex(f=>f.id==='workbench'),1);
-  Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务',where:'研究',alias:['定时任务','批量任务','计划'],go:()=>go('tasklist')});
-  NAVNAME.tasklist='任务';NAV_ROUTE.tasklist=1;
+  Object.assign(GS_FEATURES.find(f=>f.id==='schedules'),{id:'tasklist',name:'任务管理',where:'研究',alias:['任务','定时任务','批量任务','计划'],go:()=>go('tasklist')});
+  NAVNAME.tasklist='任务管理';NAV_ROUTE.tasklist=1;
   const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
@@ -33610,7 +33588,7 @@ V.schedules=()=>{
  </div>`;
 };
 V.scheduledetail=()=>MVP
- ? '<div class="page"><button type="button" class="lnk pg-back" data-mvgo="tasklist">← 返回批量任务</button>'+scDetail(scCur())+'</div>'
+ ? '<div class="page"><button type="button" class="lnk pg-back" data-mvgo="tasklist">← 返回任务管理</button>'+scDetail(scCur())+'</div>'
  : V.schedules();
 
 /* ── 新建 / 编辑：一个输入框加时间 ──────────────────────────
@@ -33810,7 +33788,7 @@ if(ui.tab==='运行记录')ui.tab='执行记录';
 ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.source]||(['批量任务','定时任务'].includes(ui.source)?ui.source:'全部');
 if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 if(ui.tab==='执行记录')ui.tab='批量任务';
-if(!Array.isArray(ui.statuses))ui.statuses=ui.status==='异常待处理'?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
+if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -34036,8 +34014,13 @@ function batchState(r){
 }
 // 内置示例的编号是 b1、nb1733…，显示时统一成 BATCH- 开头；搜索两种写法都认。
 const batchCode=id=>/^n?b\d+$/i.test(id)?'BATCH-'+id.replace(/\D/g,'').slice(-8).padStart(4,'0'):String(id);
+// 任务名称后面跟一个回到来源对话的入口，平时不显示，移到这一行或用键盘选中时出现。
+function taskName(label,action,id,session){
+  const back=!session?'':liveThread(session)?btn('返回来源对话','thread',session,'link task-source'):'<span class="task-source is-gone">来源对话已删除</span>';
+  return '<span class="task-name" title="'+esc(label)+'">'+btn(label,action,id,'link')+back+'</span>';
+}
 function batchTaskTable(batches){
-  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',btn(r.name,'batch',r.batch,'link'),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
+  return table(['任务编号','任务名称','总数','完成','失败','状态','操作'],batches.map(r=>tr(['<span class="batch-code">'+esc(batchCode(r.batch))+'</span>',taskName(r.name,'batch',r.batch,r.session),r.entries.length,count(r,'完成'),count(r,'失败'),batchState(r),batchActions(r)]))).replace('class="rw-table"','class="rw-table batch-table"');
 }
 function taskContent(){
   if(ui.tab==='定时任务')return watchListContent();
@@ -34050,23 +34033,23 @@ function taskPage(){
   const states=ui.tab==='定时任务'?['已启用','已暂停']:['排队中','运行中','已完成','部分成功','失败','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
-  return page(title('批量任务')+
-    '<nav class="rw-tabs">'+['定时任务','批量任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
+  return page(title('任务管理')+
+    '<nav class="rw-tabs">'+['批量任务','定时任务'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
     '<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
     (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):'')+
     '</div><div id="rw-task-body">'+taskContent()+'</div>');
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('返回批量任务','list')+hint('找不到该批次。'));
-  return page(detailHeader(btn('← 返回批量任务','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
+  if(!r)return page(btn('返回任务管理','list')+hint('找不到该批次。'));
+  return page(detailHeader(btn('← 返回任务管理','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 function runBackLabel(){
-  const names={tasklist:'批量任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
-  return '← 返回'+(names[ui.origin]||NAVNAME[ui.origin]||'批量任务');
+  const names={tasklist:'任务管理',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
+  return '← 返回'+(names[ui.origin]||NAVNAME[ui.origin]||'任务管理');
 }
 function runDetail(){
-  const r=getRun(ui.run);if(!r)return page(btn('返回批量任务','list')+hint('该运行在当前浏览器中不可用。'));
+  const r=getRun(ui.run);if(!r)return page(btn('返回任务管理','list')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
   const next=r.state==='待补充'?btn('补充示例文件','supply',r.id,'primary'):r.state==='排队中'?btn('运行示例','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余示例条目','finish',r.id,'primary'):'';
@@ -34313,23 +34296,149 @@ window.replyToolLabels=function(message){
   return '<div class="reply-tool-labels">'+tags.join('')+'</div>';
 };
 
+// 一步可以只写一行（名称|说明），也可以带上这一步留下的记录。
+window.stepOf=line=>typeof line==='string'?{n:line.split('|')[0],d:line.split('|')[1]}:{...line};
 const exampleTraceSteps={
-  'example-scanpy-pbmc':['打开数据文件|读取细胞索引与基因索引。','核对坐标|检查已有 UMAP 坐标是否与 700 个细胞逐行对应。','汇总细胞类型|按 bulk_labels 分组计数，计算各组占总数的比例。','绘制分布|按细胞类型着色并关联图例。'],
-  'example-skill-install':['定位技能目录|读取本地目录中的 SKILL.md。','检查技能信息|核对 paper-notes 名称与技能说明。','登记技能|更新本地技能列表与启用状态。'],
-  'example-hemoglobin':['解析 UniProt 链接|从链接提取 P69905，定位人血红蛋白 α 亚基条目。','读取功能注释|核对蛋白名称、血红素结合与氧运输注释。','整理功能解读|分别说明单条 α 链和完整血红蛋白的作用。'],
-  'example-pasted-protein':['读取粘贴序列|清理空白并确认氨基酸序列边界。','比对参考条目|与人血红蛋白 α 链记录核对，保留序列匹配依据。','整理注释|结合匹配结果解释氧结合功能。'],
-  'example-linker':['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],
-  'example-seq-score':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均，−1.4002 nats/base。'],
-  'example-seq-read':['读取序列文件|gene_fragment_840bp.fasta，1 条记录，840 bp。','计算逐位预测|为第 2–840 位给出四种碱基的概率。','换算两项指标|得到负对数似然和信息量。','写出结果|生成 PDF 报告和 CSV 表格。'],
-  'example-seq-variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基为 G，与提问一致。','分别评分|参考序列和 G6A 使用相同设置。','计算分差|−1.199935 减 −1.195333，得 −0.004602。'],
-  'example-seq-continue':['读取输入序列|hbb-seed-300nt.fasta，300 bp。','生成候选|续写 3 条，每条新增 180 bp。','拼接完整序列|输入加新增，每条 480 bp。'],
-  'example-seq-continue#3':['读取 3 条完整序列|沿用上一步的续写结果。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个氨基酸。','预测三维结构|为 3 条蛋白序列给出结构和 pLDDT。'],
-  'example-continuation':['读取输入片段|校验粘贴序列的字符与长度。','读取续写结果|区分原始输入和示例返回的 100 bp。','生成 FASTA|核对输出记录和下载文件。'],
-  'example-batch-score':['核对批量输入|读取三个 FASTA 文件的名称和大小，合计 518 MB。','提交评分任务|为每个文件建立评分条目并加入同一任务。','返回执行进度|关联任务详情，显示已提交文件的处理状态。'],
-  'example-completed-fasta':['读取任务产物|核对三个文件的完成状态和评分记录。','汇总评分|按材料对齐各项评分与总分。','生成结果排名|按总分降序排列，关联原始文件和任务记录。'],
-  'example-virtual-cell-drug':['读取对照数据|从数据库引用的 H5AD 读取表达矩阵和细胞亚型。','执行扰动预测|将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。','比较组内表达|在相同尺度上统计 IL7R 平均表达和各表达区间的占比。','写出预测文件|返回 H5AD，关联矩阵预览及细胞分布图。'],
-
-  'example-weekly-literature':['确认检索范围|记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。','登记每周计划|采用北京时间每周一 09:00，首期回看七天。','整理首期周报|按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。']
+  'example-scanpy-pbmc':[
+    {n:'打开数据文件',d:'读取细胞索引与基因索引。',k:'ctx',det:{
+      args:'文件  10x_pbmc68k_reduced.h5ad\n读取方式  只读',
+      code:'import scanpy as sc\n\nadata = sc.read_h5ad("10x_pbmc68k_reduced.h5ad")\nprint(adata.shape)',
+      out:'(700, 765)'}},
+    {n:'核对坐标',d:'检查已有 UMAP 坐标是否与 700 个细胞逐行对应。',k:'calc',det:{
+      code:'xy = adata.obsm["X_umap"]\nprint(xy.shape, xy.shape[0] == adata.n_obs)',
+      out:'(700, 2) True'}},
+    {n:'汇总细胞类型',d:'按 bulk_labels 分组计数，计算各组占总数的比例。',k:'calc',det:{
+      code:'counts = adata.obs["bulk_labels"].value_counts()\nprint(len(counts), counts.sum())\nprint(counts.head(3))\nprint((counts / counts.sum()).round(3).head(1))',
+      out:'10 700\nDendritic         240\nCD14+ Monocyte    129\nCD19+ B            95\nDendritic    0.343'}},
+    {n:'绘制分布',d:'按细胞类型着色并关联图例。',k:'out',det:{
+      path:'plots/umap.py',
+      diff:'--- a/plots/umap.py\n+++ b/plots/umap.py\n@@ -1,2 +1,6 @@\n import scanpy as sc\n-sc.pl.umap(data)\n+sc.pl.umap(\n+    adata,\n+    color="bulk_labels",\n+    legend_loc="right margin",\n+)',
+      out:'已更新 plots/umap.py · +5 −1'}}],
+  'example-skill-install':[
+    {n:'定位技能目录',d:'读取本地目录中的 SKILL.md。',k:'ctx',det:{
+      args:'目录  D:\\Research\\Skills\\paper-notes',
+      out:'找到 SKILL.md'}},
+    {n:'检查技能信息',d:'核对 paper-notes 名称与技能说明。',k:'check',det:{
+      args:'名称  paper-notes\n入口  SKILL.md'}},
+    {n:'登记技能',d:'更新本地技能列表与启用状态。',k:'out',det:{
+      out:'已登记 paper-notes · 状态 已启用'}}],
+  'example-hemoglobin':[
+    {n:'解析 UniProt 链接',d:'从链接提取 P69905，定位人血红蛋白 α 亚基条目。',k:'ctx',det:{
+      args:'链接  https://www.uniprot.org/uniprotkb/P69905/entry\n登录号  P69905'}},
+    {n:'读取功能注释',d:'核对蛋白名称、血红素结合与氧运输注释。',k:'search',det:{
+      out:'蛋白名称  Hemoglobin subunit alpha\n基因  HBA1、HBA2\n长度  142 aa\n配体  heme（每条链 1 个）\n功能注释  oxygen transport、oxygen binding'}},
+    {n:'整理功能解读',d:'分别说明单条 α 链和完整血红蛋白的作用。',k:'out',det:{
+      think:'问的是「这条蛋白质」的功能。单条 α 链结合一个血红素，但协同结合氧、缓冲 pH 这些性质属于 α₂β₂ 四聚体。两层要分开讲，不能混成一句。'}}],
+  'example-pasted-protein':[
+    {n:'读取粘贴序列',d:'清理空白并确认氨基酸序列边界。',k:'ctx',det:{
+      code:'seq = "".join(pasted.split())\nprint(len(seq), seq[:10], seq[-5:])',
+      out:'142 MVLSPADKTN VSTVLTSKYR'}},
+    {n:'比对参考条目',d:'与人血红蛋白 α 链记录核对，保留序列匹配依据。',k:'search',det:{
+      out:'最佳匹配  P69905 · Hemoglobin subunit alpha\n一致度  142 / 142（100%）\n差异位点  无'}},
+    {n:'整理注释',d:'结合匹配结果解释氧结合功能。',k:'out',det:{
+      think:'序列完全匹配，功能可以直接引用该条目；成熟链为 141 aa，粘贴的 142 aa 含起始甲硫氨酸，这一点要写明。'}}],
+  'example-linker':[
+    {n:'整理设计要求',d:'从提问提取长度、用途和交付格式。',k:'ctx',det:{
+      args:'长度  65–85 aa\n条件  70°C · pH 6.0–8.0\n结合位点  两个类 EF-hand\n禁用残基  Met\n交付  一维序列 + 位点标注'}},
+    {n:'读取候选结果',d:'核对示例候选的序列长度与组成。',k:'calc',det:{
+      code:'print(len(seq))\nprint(sorted(set(seq)))\nprint("M" in seq)',
+      out:'72\n[\'A\', \'G\', \'L\', \'N\', \'Q\', \'S\', \'T\', \'V\']\nFalse'}},
+    {n:'整理交付文件',d:'将候选记录与对应的 FASTA 文件关联。',k:'out',det:{
+      out:'模拟蛋白质序列.fasta · 1 条 · 72 aa\nCa²⁺ 位点标注  19–24、49–54',
+      think:'这条序列是用来示范输出格式的，折叠、钙结合和 70°C 稳定性都没有验证过，回答里要说清楚。'}}],
+  'example-seq-score':[
+    {n:'读取序列文件',d:'gene_fragment_840bp.fasta，1 条记录，840 bp。',k:'ctx',det:{
+      args:'文件  gene_fragment_840bp.fasta\n记录数  1\n长度  840 bp'}},
+    {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{
+      code:'print(set(seq) <= set("ACGT"), len(seq))',
+      out:'True 840'}},
+    {n:'计算整体评分',d:'第 2–840 位取平均，−1.4002 nats/base。',k:'calc',det:{
+      code:'# 第 1 位没有前文，不参与评分\nnll = [-math.log(p[i][seq[i]]) for i in range(1, len(seq))]\nprint(len(nll), -sum(nll) / len(nll))',
+      out:'839 -1.4002'}}],
+  'example-seq-read':[
+    {n:'读取序列文件',d:'gene_fragment_840bp.fasta，1 条记录，840 bp。',k:'ctx',det:{
+      code:'print(len(seq))\nprint(round((seq.count("G") + seq.count("C")) / len(seq) * 100, 2))',
+      out:'840\n50.48'}},
+    {n:'计算逐位预测',d:'为第 2–840 位给出四种碱基的概率。',k:'calc',det:{
+      out:'参与位数  839\n每位输出  P(A)、P(C)、P(G)、P(T)\n最高负对数似然  第 10 位 A · 2.7905 nats'}},
+    {n:'换算两项指标',d:'得到负对数似然和信息量。',k:'calc',det:{
+      code:'nll  = -math.log(q[base])\ninfo = 2 - entropy(q)   # bits，四种碱基等概率时为 0',
+      out:'整体评分  -1.4002 nats/base\n四种碱基等概率时  -1.3863 nats/base'}},
+    {n:'写出结果',d:'生成 PDF 报告和 CSV 表格。',k:'out',det:{
+      out:'逐位解读报告.pdf · 3 页\n逐位解读_840bp.csv · 840 行 × 8 列'}}],
+  'example-seq-variant':[
+    {n:'读取参考序列',d:'reference_dna_444nt.fasta，444 bp。',k:'ctx',det:{
+      args:'文件  reference_dna_444nt.fasta\n长度  444 bp'}},
+    {n:'核对替换位置',d:'第 6 位原碱基为 G，与提问一致。',k:'check',det:{
+      code:'print(seq[5])\nalt = seq[:5] + "A" + seq[6:]\nprint(sum(a != b for a, b in zip(seq, alt)))',
+      out:'G\n1'}},
+    {n:'分别评分',d:'参考序列和 G6A 使用相同设置。',k:'calc',det:{
+      out:'参考序列  -1.195333 nats/base\nG6A       -1.199935 nats/base'}},
+    {n:'计算分差',d:'−1.199935 减 −1.195333，得 −0.004602。',k:'calc',det:{
+      code:'print(round(-1.199935 - (-1.195333), 6))',
+      out:'-0.004602'}}],
+  'example-seq-continue':[
+    {n:'读取输入序列',d:'hbb-seed-300nt.fasta，300 bp。',k:'ctx',det:{
+      args:'文件  hbb-seed-300nt.fasta\n长度  300 bp\n要求  续写 3 条，每条新增 180 bp'}},
+    {n:'生成候选',d:'续写 3 条，每条新增 180 bp。',k:'calc',det:{
+      out:'候选 1  新增 180 bp\n候选 2  新增 180 bp\n候选 3  新增 180 bp'}},
+    {n:'拼接完整序列',d:'输入加新增，每条 480 bp。',k:'out',det:{
+      code:'for k, tail in enumerate(generated, 1):\n    full = seed + tail\n    print(k, len(full), full[:300] == seed)',
+      out:'1 480 True\n2 480 True\n3 480 True'}}],
+  'example-seq-continue#3':[
+    {n:'读取 3 条完整序列',d:'沿用上一步的续写结果。',k:'ctx',det:{
+      args:'来源  上一轮的续写结果\n条数  3\n长度  各 480 bp'}},
+    {n:'翻译氨基酸',d:'从第 51 位的 ATG 起，每条 143 个氨基酸。',k:'calc',det:{
+      code:'start = full.index("ATG", 40) + 1\nprint(start)\naa = translate(full[start - 1:])\nprint(len(aa), aa[:20])',
+      out:'51\n143 MVHLTPEEKSAVTALWGKVN'}},
+    {n:'预测三维结构',d:'为 3 条蛋白序列给出结构和 pLDDT。',k:'out',det:{
+      out:'候选 1  平均 pLDDT 86.4\n候选 2  平均 pLDDT 91.0\n候选 3  平均 pLDDT 89.2\n第 84 位 D  对应核酸第 300–302 位'}}],
+  'example-continuation':[
+    {n:'读取输入片段',d:'校验粘贴序列的字符与长度。',k:'ctx',det:{
+      code:'print(len(seq), set(seq) <= set("ACGT"))',
+      out:'100 True'}},
+    {n:'读取续写结果',d:'区分原始输入和示例返回的 100 bp。',k:'calc',det:{
+      code:'motif = seq[:20]\nprint(motif, seq == motif * 5)',
+      out:'AGTCCGATCACTGATAGCCT True',
+      think:'输入是 20 bp 串联重复。按这个规律外推只是规律外推，不是测到的下游序列，回答里要说明。'}},
+    {n:'生成 FASTA',d:'核对输出记录和下载文件。',k:'out',det:{
+      out:'DNA_continuation_100bp.fasta · 1 条 · 100 bp'}}],
+  'example-batch-score':[
+    {n:'核对批量输入',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
+      args:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'}},
+    {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
+      out:'批次条目  3\n状态  运行中'}},
+    {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
+      out:'进度可在对话里的任务卡片或「任务管理」查看。'}}],
+  'example-completed-fasta':[
+    {n:'读取任务产物',d:'核对三个文件的完成状态和评分记录。',k:'ctx',det:{
+      out:'作物材料_A.fasta  完成\n作物材料_B.fasta  完成\n作物材料_C.fasta  完成'}},
+    {n:'汇总评分',d:'按材料对齐各项评分与总分。',k:'calc',det:{
+      code:'weights = [40, 30, 20, 10]   # 四项指标的权重（%）\nfor name, s in scores.items():\n    print(name, s, round(sum(v * w for v, w in zip(s, weights)) / 100, 1))',
+      out:'作物材料_A [85, 80, 75, 90] 82.0\n作物材料_B [95, 90, 88, 84] 91.0\n作物材料_C [70, 78, 80, 86] 76.0'}},
+    {n:'生成结果排名',d:'按总分降序排列，关联原始文件和任务记录。',k:'out',det:{
+      out:'1  材料 B  91\n2  材料 A  82\n3  材料 C  76\n第一名领先第二名 9 分',
+      think:'分值来自模拟评分，实际抗病效果要靠表型数据确认，结论里要留这句。'}}],
+  'example-virtual-cell-drug':[
+    {n:'读取对照数据',d:'从数据库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
+      args:'输入  T_cells_control.h5ad · 数据库 · v1',
+      code:'adata = read_h5ad("T_cells_control.h5ad")\nprint(adata.shape)\nprint(adata.obs["cell_type"].value_counts().to_dict())',
+      out:"(256, 8)\n{'CD4 memory': 100, 'CD4 naive': 88, 'CD8 effector': 68}"}},
+    {n:'执行扰动预测',d:'将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。',k:'calc',det:{
+      args:'扰动条件  drug_A1\n细胞数  256\n基因  CD3D、CD3E、IL7R、CCR7、CD8A、NKG7、GZMK、LTB'}},
+    {n:'比较组内表达',d:'在相同尺度上统计 IL7R 平均表达和各表达区间的占比。',k:'calc',det:{
+      code:'sub = lambda d: d[d.obs["cell_type"] == "CD4 memory"][:, "IL7R"].X\nprint(round(sub(control).mean(), 1), round(sub(pred).mean(), 1))',
+      out:'1.5 2.7'}},
+    {n:'写出预测文件',d:'返回 H5AD，关联矩阵预览及细胞分布图。',k:'out',det:{
+      out:'T_cells_drug_A1_predicted.h5ad · 256 × 8 · 66.8 KB'}}],
+  'example-weekly-literature':[
+    {n:'确认检索范围',d:'记录单细胞多组学、空间定位和肿瘤免疫微环境，排除纯算法评测。',k:'ctx',det:{
+      args:'核心主题  单细胞多组学在肿瘤免疫微环境中的应用\n重点关注  空间定位与细胞互作\n排除内容  纯算法评测\n用途  方法跟踪'}},
+    {n:'登记每周计划',d:'采用北京时间每周一 09:00，首期回看七天。',k:'out',det:{
+      args:'执行周期  每周一 09:00\n时区  Asia/Shanghai\n首期窗口  过去 7 天\n之后窗口  上次成功截止时间往前重叠 1 天'}},
+    {n:'整理首期周报',d:'按示例摘要快照核对日期和历史收录情况，标明来源覆盖限制。',k:'out',det:{
+      out:'窗口  2026-12-14 至 2026-12-21（北京时间）\n本周新研究  0 条\n更新研究  0 条\n补充发现  1 条',
+      think:'这一期用的是本地摘要快照，没有逐库检索，也没有往期周报可比。覆盖缺口要写进周报，不能让人误以为是全网检索的结果。'}}]
 };
 window.exampleProcess=function(message,thread){
   const names=replyToolNames(message);
@@ -34339,9 +34448,8 @@ window.exampleProcess=function(message,thread){
     const clarification=id==='example-weekly-literature'&&thread.indexOf(message)===1;
     if(!clarification&&!names.size&&!example)return '';
     const lines=clarification?['检查检索模板|核心主题、重点关注和排除项仍含占位符。','请求补充范围|等待用户确认主题和运行时间。']:(exampleTraceSteps[id+'#'+thread.indexOf(message)]||exampleTraceSteps[id]||[]);
-    message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>{
-      const [n,d]=line.split('|');return {k:i===0?'ctx':i===lines.length-1?'out':'exec',n,d};
-    })};
+    message.cot={t:'cot',id:uid('cot'),open:!!lines.length,steps:lines.map((line,i)=>
+      ({k:i===0?'ctx':i===lines.length-1?'out':'exec',...stepOf(line)}))};
   }
   // Merge recorded calls at render time. Reopening a thread must not grow its stored trace.
   const trace=message.cot,steps=trace.steps||[];
@@ -34350,14 +34458,18 @@ window.exampleProcess=function(message,thread){
   const first=steps.findIndex(step=>step.k!=='ctx'&&step.k!=='think');
   const at=first<0?steps.length:first;
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
+  const model=steps.find(s=>s.det&&!s.det.code&&['calc','exec','tool'].includes(s.k))||steps.find((s,i)=>i&&s.det);
+  if(calls.length&&model){
+    const line='插件  '+calls.map(c=>c.n).join('、');
+    records=steps.map(s=>s===model&&!s.det.args?.startsWith('插件  ')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
+  }
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
-    records=[...calls,...exampleTraceSteps[example.id].map(line=>{const [n,d]=line.split('|');return {n,d}})];
+    records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];
   }else if(example&&steps.length===0){
     records=[{n:'读取输入',d:example.title},...calls,{n:'整理结果',d:message.text?.slice(0,160)}];
   }
   if(!example&&!records.some(s=>s.code||s.diff||s.command))return cardHTML({...trace,steps:records,running:!!message._live});
   const operations=[];
-  const exampleAction=records.findLastIndex((s,i)=>i<records.length-1&&['calc','exec','tool','skill'].includes(s.k));
   const displaySteps=records.map((step,i)=>{
     if(Array.isArray(step))return step;
     const n=step.n||step[0]||'处理',ms=step.ms??null;
@@ -34365,29 +34477,18 @@ window.exampleProcess=function(message,thread){
     const io=(step.io||[]).filter(Array.isArray).map(pair=>pair.join('：'));
     const desc=step.d||step[1]||'';
     const last=i===records.length-1;
+    const det=step.det||{};
     let op;
     if(step.command||step.code||step.diff){
       op={kind:step.diff?'文件修改':'终端执行',title:step.path||n,code:step.diff||step.code||step.command,output:step.output||io.join('\n'),diff:!!step.diff,exit:step.exitCode};
-    }else if(example&&step.st!=='skip'&&(i===exampleAction||last&&records.length>2)){
+    }else if(det.diff){
+      op={kind:'文件修改',title:det.path||n,code:det.diff,output:det.out||'',diff:true};
+    }else if(example&&step.st!=='skip'&&last&&records.length>2&&!records.some(s=>s.det&&s.det.diff)){
+      // 这一轮没有写出别的文件时，把回答本身记进分析记录。
       const file='reports/'+example.id.replace(/^example-/,'')+'.md';
-      const lines=[n,...io,...(desc?[desc]:[])];
-      if(example.id==='example-scanpy-pbmc'&&i<5){
-        const scripts=[
-          ['from pathlib import Path','source = Path("10x_pbmc68k_reduced.h5ad")','print(source.name)'],
-          ['import scanpy as sc','data = sc.read_h5ad(source)','print(data.shape)'],
-          ['xy = data.obsm["X_umap"]','assert len(xy) == data.n_obs','print(xy.shape)'],
-          ['labels = data.obs["bulk_labels"]','counts = labels.value_counts()','print(len(counts), counts.sum())'],
-          ['--- a/plots/umap.py','+++ b/plots/umap.py','@@ -1,2 +1,6 @@',' import scanpy as sc','-sc.pl.umap(data)','+sc.pl.umap(','+    data,','+    color="bulk_labels",','+    legend_loc="right margin",','+)']
-        ];
-        op={kind:last?'文件修改':'终端执行',title:last?'plots/umap.py':n,code:scripts[i].join('\n'),diff:last,exit:last?null:0,output:['10x_pbmc68k_reduced.h5ad','(700, 765)','(700, 2)','10 700','已更新 plots/umap.py · +5 −1'][i]};
-      }else if(last&&i>0){
-        const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
-        const patch=['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n');
-        op={kind:'文件修改',title:file,code:patch,output:'已更新 '+file+' · +'+summary.length+' −1',diff:true};
-      }else{
-        const code=['from pathlib import Path','', 'report = Path('+JSON.stringify(file)+')','entries = '+JSON.stringify(lines,null,2),'for entry in entries:', '    print(entry)'];
-        op={kind:'终端执行',title:n,code:code.join('\n'),output:lines.join('\n'),exit:step.st==='err'?1:0};
-      }
+      const summary=String(message.text||desc||n).split('\n').filter(Boolean).flatMap(x=>['',x]);
+      op={kind:'文件修改',title:file,diff:true,output:'已更新 '+file+' · +'+summary.length+' −1',
+        code:['--- a/'+file,'+++ b/'+file,'@@ -1,2 +1,'+(summary.length+1)+' @@',' # '+example.title,'-状态：整理中',...summary.map(x=>'+'+x)].join('\n')};
     }
     if(!op)return ms==null?step:{...step,ms};
     operations.push({...op,status});
@@ -35618,7 +35719,10 @@ CARD.miniDesign=()=>{
     '<small>色带表示示例标注位置。实际钙结合能力尚未验证。</small></section>';
   return '<div class="mini-fig"><section><h3>蛋白质序列</h3><div class="mini-stats"><span>Length <b>'+miniSequence.length+'</b></span><span>Mass (Da) <b>'+mass.toLocaleString('en-US')+'</b></span></div><div class="mini-residues">'+groups+'</div><small>Ca²⁺ 位点标注示例 · 19–24、49–54</small></section>'+features+'<section><h3>三维结构</h3><mini-protein-structure></mini-protein-structure></section></div>';
 };
-function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:['整理设计要求|从提问提取长度、用途和交付格式。','读取候选结果|核对示例候选的序列长度与组成。','整理交付文件|将候选记录与对应的 FASTA 文件关联。'],cards:[{t:'miniDesign',id:uid('card')}]};}
+function miniReply(){return {role:'ai',text:miniAnswer,usedTools:[proteinTool.name],steps:[
+  {n:'整理设计要求',d:'从提问提取长度、用途和交付格式。',k:'ctx',det:{args:'长度  65–85 aa\n条件  70°C · pH 6.0–8.0\n结合位点  两个类 EF-hand\n禁用残基  Met\n交付  一维序列 + 位点标注'}},
+  {n:'读取候选结果',d:'核对示例候选的序列长度与组成。',k:'calc',det:{code:'print(len(seq))\nprint(sorted(set(seq)))\nprint("M" in seq)',out:"72\n['A', 'G', 'L', 'N', 'Q', 'S', 'T', 'V']\nFalse"}},
+  {n:'整理交付文件',d:'将候选记录与对应的 FASTA 文件关联。',k:'out',det:{out:'模拟蛋白质序列.fasta · 1 条 · 72 aa\nCa²⁺ 位点标注  19–24、49–54',think:'这条序列用来示范输出格式，折叠、钙结合和 70°C 稳定性都没有验证过，回答里要说清楚。'}}],cards:[{t:'miniDesign',id:uid('card')}]};}
 const sendProteinExample=agentSend;
 agentSend=function(){
   const input=(document.querySelector('#ask')?.value||S.ask||'').trim();
@@ -36400,46 +36504,8 @@ actions.startPrompt=id=>{
   const input=document.getElementById('ask');if(input){input.value=S.ask;input.focus();input.setSelectionRange(input.value.length,input.value.length);}
 };
 
-// Prototype bundle metadata. Scene indices refer to detailScenarios or vcTasks.
-const pluginParts={
- protein:[
-  ['技能','蛋白质解读','区分单链和复合物的功能，标明注释依据。','本机','1.2.0',[0,3]],
-  ['连接器','蛋白质资料库','按条目编号读取功能注释与结构出处。','云端','1.1.0',[0,3]],
-  ['工具','候选对照','展示已有候选的约束、差异与排名。','云端','1.0.2',[1,2]],
-  ['工具','FASTA 预览','展示文件中的记录名称、长度与格式提示。','本机','1.0.1',[1,3]]
- ],
- resist:[
-  ['技能','序列报告解读','说明报告的计分口径和适用范围。','本机','1.1.0',[1,2,3]],
-  ['工具','序列文件预览','展示输入与返回文件的记录和边界。','本机','1.0.1',[0,4]],
-  ['工具','评分汇总','按材料汇总已有分项成绩、权重与排名。','云端','1.2.0',[1,2,3]],
-  ['工具','索引查看','按记录编号定位结果文件中的特征条目。','本机','1.0.0',[4]]
- ],
- darkvirome:[
-  ['技能','样本报告复核','区分报告中的已有结论和待核实事项。','本机','1.0.2',[0,1]],
-  ['工具','报告校验','检查 JSON 字段完整性、重复记录与样本编号。','本机','1.1.0',[0]],
-  ['工具','版本对照','并排展示历史报告的注释来源和复核备注。','本机','1.0.1',[1]]
- ],
- vcell:[
-  ['技能','扰动结果解读','说明预测结果与实测对照的比较范围。','本机','1.2.0',[0,1]],
-  ['工具','H5AD 预览','读取矩阵尺寸、细胞亚型与基因标识。','本机','1.1.0',[0,1]],
-  ['工具','表达分布统计','按组汇总表达区间、细胞数和占比。','云端','1.0.2',[1]],
+// 详情页按提供方的 README 展示，这里只留对话里用得到的示例问题。
 
-
- ],
- sleep:[
-  ['技能','行为记录解读','梳理实验分组、观测时间和统计口径。','本机','1.0.0',[0,1,2]],
-  ['工具','试次汇总','按个体和刺激条件汇总试次表。','云端','1.1.0',[0]],
-  ['工具','事件对齐','将信号与行为事件关联到同一时间轴。','云端','1.0.1',[1]],
-  ['工具','分期统计','汇总各睡眠阶段的时长与有效记录数。','云端','1.0.0',[2]]
- ],
- lit:[
-  ['子智能体','文献比较助手','按指定指标整理跨论文对照，并返回引用位置。','云端','1.0.0',[1]],
-  ['技能','文献筛选','根据研究范围与纳入条件整理入选理由。','本机','1.1.0',[0]],
-  ['连接器','文献索引','检索题录、摘要和原文链接。','云端','1.2.0',[0,1]],
-  ['工具','引用核对','将比较结论对应到论文段落或图表。','本机','1.0.1',[1]]
- ],
-
-};
 const pluginQuestions={
  protein:['这条蛋白质有什么功能？','哪些候选符合给定要求？','候选与原始记录有哪些差异？','哪些记录需要单独复核？'],
  resist:['如何区分原始片段与新增部分？','不同记录的评分能否直接比较？','评分和已有注释是否一致？','总分由哪些分项构成？','如何按编号找到特征记录？'],
@@ -36449,29 +36515,6 @@ const pluginQuestions={
  lit:['哪些论文符合纳入条件？','比较结论在原文哪里？'],
 
 };
-function pluginComponents(key){
- const parts=pluginParts[key];
- if(!parts?.length)return '';
-
- const types=['智能体','子智能体','技能','工具','连接器'].filter(type=>parts.some(p=>p[0]===type));
- const filters=['全部',...types].map(type=>{
-   const count=type==='全部'?parts.length:parts.filter(p=>p[0]===type).length;
-   return '<button type="button" data-part-filter="'+type+'" aria-pressed="'+(type==='全部')+'">'+type+' <span class="num">'+count+'</span></button>';
- }).join('');
- const rows=parts.map(([type,name,description,location,version,indices])=>{
-   const links=indices.map(i=>btn(detailScenarios[key][i].name,'detailExample',String(i),'link')).join('');
-   return '<details data-part-type="'+esc(type)+'"><summary><span class="part-name">'+esc(name)+'</span><span class="part-type">'+esc(type)+'</span><span class="part-desc">'+esc(description)+'</span><span class="part-location">'+esc(location)+'</span><span class="num">v'+esc(version)+'</span></summary>'+
-    '<div class="part-scenes"><span>关联场景</span>'+links+'</div></details>';
- }).join('');
- return '<section class="plugin-components"><header><h2>所含组件</h2><div class="detail-switch" role="group" aria-label="按组件类型筛选">'+filters+'</div></header><div class="part-list">'+rows+'</div></section>';
-}
-document.addEventListener('click',e=>{
- const filter=e.target.closest('[data-part-filter]');
- if(!filter)return;
- const section=filter.closest('.plugin-components'),type=filter.dataset.partFilter;
- for(const b of section.querySelectorAll('[data-part-filter]'))b.setAttribute('aria-pressed',String(b===filter));
- for(const row of section.querySelectorAll('[data-part-type]'))row.hidden=type!=='全部'&&row.dataset.partType!==type;
-});
 
 const detailImages={"p1.jpg": {"author": "Rohit Sharma", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Lysozyme_Protein_Crystal_in_Hanging-Drop_Crystallization.jpg", "title": "Lysozyme Protein Crystal in Hanging-Drop Crystallization.jpg"}, "d1.jpg": {"author": "National Institute of Allergy and Infectious Diseases (NIAID", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Colorized_transmission_electron_micrograph_of_monkeypox_virus_particles_(green).jpg", "title": "Colorized transmission electron micrograph of monkeypox virus particles (green).jpg"}, "v2.jpg": {"author": "DrBib", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:DAPI-stained_nuclei_of_HeLa_cells.jpg", "title": "DAPI-stained nuclei of HeLa cells.jpg"}, "s3.jpg": {"author": "Laurens R. Krol", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Brain-computer_interface_experiment.jpg", "title": "Brain-computer interface experiment.jpg"}, "r1.jpg": {"author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Kirchspiel,_Dernekamp,_Getreide_bei_Sonnenaufgang_--_2021_--_8812.jpg", "title": "Dülmen, Kirchspiel, Dernekamp, Getreide bei Sonnenaufgang -- 2021 -- 8812.jpg"}};
 const toolDetailContent={
@@ -36628,57 +36671,68 @@ const detailScenarios={
   ],
 
 };
+// 代码着色：只认注释、字符串、数字和少量关键词，够读就行。README 和执行过程的脚本共用。
+const codeWords={py:'and as assert break class continue def del elif else except finally for from global if import in is lambda none not or pass raise return true false try while with yield print len range round sum set sorted',
+ sh:'cd echo export for do done if then fi ls cat grep awk sed python pip npm node',
+ json:'true false null'};
+window.hiCode=function(text,lang){
+  const kind=/^(py|python)$/.test(lang||'')?'py':/^(sh|bash|zsh|shell)$/.test(lang||'')?'sh':/^json$/.test(lang||'')?'json':'';
+  const words=new Set((codeWords[kind]||'').split(' '));
+  const out=[];let i=0;
+  const push=(cls,s)=>out.push(cls?'<span class="hi-'+cls+'">'+esc(s)+'</span>':esc(s));
+  while(i<text.length){
+    const rest=text.slice(i);
+    let m;
+    if(kind&&(m=/^#[^\n]*/.exec(rest))&&kind!=='json'){push('cm',m[0]);i+=m[0].length;continue;}
+    if((m=/^("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/.exec(rest))){push('st',m[0]);i+=m[0].length;continue;}
+    if((m=/^\d[\d_.]*(e-?\d+)?/i.exec(rest))){push('nu',m[0]);i+=m[0].length;continue;}
+    if((m=/^[A-Za-z_][\w]*/.exec(rest))){push(words.has(m[0].toLowerCase())?'kw':'',m[0]);i+=m[0].length;continue;}
+    push('',rest[0]);i+=1;
+  }
+  return out.join('');
+};
+// 插件详情只保留一份说明：提供方写的 README。没有单独写的，就按已登记的信息排出来。
+function pluginReadme(t,d){
+  if(d.readme)return d.readme;
+  const scenes=detailScenarios[t.key]||[],questions=pluginQuestions[t.key]||[];
+  // 标题和英文名已经在页头，README 从正文写起。
+  const lines=[d.overview,''];
+  if(d.photo)lines.push('!['+(d.alt||t.zh)+'](assets/cases/'+d.photo+')','');
+  if(d.facts)lines.push('**'+d.facts[0]+'**：'+d.facts[1],'');
+  if(scenes.length){
+    lines.push('## 能做什么','','| 场景 | 适合解决的问题 | 需要你提供 | 返回 |','| --- | --- | --- | --- |',
+      ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'');
+  }
+  lines.push('## 使用说明','','- 在对话输入框的「工具」里选中本插件后提问，或在这一页点「添加到对话」。',
+    '- 产出的文件在对话右侧的产出文件面板里查看和下载。',
+    '- 结果中的数值以本次运行的输入为准，示例数据会在界面上标明。');
+  return lines.join('\n');
+}
+function readmeHtml(md){
+  if(!window.markdownit)return '<pre>'+esc(md)+'</pre>';
+  const base=location.pathname.includes('/mvp/')?'../':'';
+  const html=window.markdownit({html:false,linkify:true,typographer:false}).render(md)
+    .replace(/src="assets\//g,'src="'+base+'assets/');
+  // 代码块按语言着色
+  return html.replace(/<pre><code( class="language-([\w+-]+)")?>([\s\S]*?)<\/code><\/pre>/g,(all,attr,lang,body)=>{
+    const text=body.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+    return '<pre class="md-code"><code>'+window.hiCode(text,lang||'')+'</code></pre>';
+  });
+}
 let currentDetailTool=sessionStorage.getItem('tool-detail-key')||'protein';
 if(!sceneTools.some(t=>t.key===currentDetailTool))currentDetailTool='protein';
 let detailSceneIndex=0;
 actions.toolDetail=key=>{currentDetailTool=key;detailSceneIndex=0;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>go('shelf');
-function detailVisual(d){
-  if(!d.photo)return '';
-  const photo=detailImages[d.photo];
-  return '<figure class="td-photo"><img src="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/'+d.photo+'" alt="'+esc(d.alt)+'"><figcaption><a target="_blank" rel="noopener" href="'+esc(photo.page)+'" title="'+esc(photo.author+' · '+photo.license)+'">'+esc(photo.author.replace('&amp;','&'))+' · '+esc(photo.license)+'</a></figcaption></figure>';
-}
-function detailTranscript(scene,pluginKey=currentDetailTool){
-  const indexInPlugin=detailScenarios[pluginKey]?.indexOf(scene);
-  const components=(pluginParts[pluginKey]||[]).filter(part=>part[5].includes(indexInPlugin));
-  const componentNames=components.map(part=>part[1]).join('、');
-  return scene.turns.map((m,index)=>{
-    if(m.role==='me')return '<div class="turn turn-me" aria-label="用户"><div class="turn-b">'+
-      (m.source?'<span class="td-chat-source">'+esc(m.source)+'</span>':'')+esc(m.text)+'</div></div>';
-    return '<div class="turn turn-ai" aria-label="助手回复"><div class="turn-b">'+
-      '<details class="cot"><summary class="cot-t"><svg class="cot-car" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><svg class="cot-ok" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/></svg><span class="cot-h">执行过程</span><span class="cot-sum">3 步</span></summary><div class="cot-b">'+
-      cotRow({k:'ctx',n:'核对输入',d:scene.turns[index-1]?.source||scene.input})+
-      cotRow({k:'exec',n:scene.name,d:componentNames||scene.turns[index-1]?.text})+
-      cotRow({k:'out',n:'整理结果',d:m.headers.length?'按'+m.headers.join('、')+'整理 '+m.rows.length+' 条记录。':scene.output})+'</div></details>'+
-      m.text.split('\n').map(line=>'<p class="turn-p">'+esc(line)+'</p>').join('')+
-      (m.headers.length?table(m.headers.map(esc),m.rows.map(row=>tr(row.map(esc)))):'')+'</div></div>';
-  }).join('');
-}
-actions.detailExample=(id,button)=>{
-  const panel=document.getElementById('td-transcript'),index=Number(id);
-  const scene=detailScenarios[panel?.dataset.tool]?.[index];
-  if(!scene)return;
-  detailSceneIndex=index;
-  panel.innerHTML=detailTranscript(scene);
-  panel.setAttribute('aria-label',scene.name+'示例对话');
-  for(const item of document.querySelectorAll('.td-scene-switch button'))item.setAttribute('aria-pressed',String(item.dataset.id===id));
-  if(!button.closest('.td-scene-switch')){
-    document.querySelector('.td-scene-switch button[aria-pressed="true"]').focus({preventScroll:true});
-    revealSection(document.querySelector('.td-examples'));
-  }
-};
 V.tooldetail=()=>{
-  const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0],d=toolDetailContent[t.key];
-  const scenes=detailScenarios[t.key],scene=scenes[detailSceneIndex]||scenes[0];
+  const t=sceneTools.find(tool=>tool.key===currentDetailTool)||sceneTools[0];
+  const d=toolDetailContent[t.key]||{overview:t.summary||''};
   return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,
     t.en+' · '+(toolTaxonomy[t.key]?.group||'通用工具'),pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+
-    '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(d.overview)+'</p>'+(d.facts?'<dl><dt>'+d.facts[0]+'</dt><dd>'+d.facts[1]+'</dd></dl>':'')+'</div>'+detailVisual(d)+'</div></section>'+
-    pluginComponents(t.key)+
-    '<section><h2>使用场景与输入输出</h2>'+table(['使用场景','适合解决的问题','用户提供','返回结果与文件'],scenes.map((s,i)=>tr([btn(s.name,'detailExample',String(i),'link'),esc(pluginQuestions[t.key]?.[i]||s.name),esc(s.input),esc(s.output)])))+'</section>'+
-    '<section class="td-examples"><header><h2>场景示例对话</h2>'+
-    '<div class="td-scene-switch detail-switch" role="group" aria-label="选择场景示例">'+scenes.map((s,i)=>'<button type="button" data-rw="detailExample" data-id="'+i+'" aria-controls="td-transcript" aria-pressed="'+(s===scene)+'">'+esc(s.name)+'</button>').join('')+'</div>'+
-    '</header><div class="chat-flow td-card td-chat" id="td-transcript" role="region" aria-label="'+esc(scene.name)+'示例对话" data-tool="'+t.key+'">'+detailTranscript(scene)+'</div></section></article>');
+    '<section class="td-intro"><h2>概述</h2><div class="td-card td-readme md-view">'+readmeHtml(pluginReadme(t,d))+
+    (d.photo?'<p class="td-credit">图片：<a target="_blank" rel="noopener" href="'+esc(detailImages[d.photo].page)+'">'+esc(detailImages[d.photo].author.replace('&amp;','&'))+' · '+esc(detailImages[d.photo].license)+'</a></p>':'')+
+    '</div></section></article>');
 };
 NAV_PARENT.tooldetail='shelf';NAVNAME.tooldetail='工具详情';NAV_ROUTE.tooldetail=1;
 
@@ -37391,12 +37445,12 @@ function sbTurnMessages(){
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'先把问题写成可检验的对照',ms:120,d:'「转向偏好」要落成一个能算的量：按试次判左右转，取每尾鱼的左转比例，比两组的分布'},
-      {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']]},
-      {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']]},
-      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']]},
-      {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']]},
-      {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']]},
-      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过'},
+      {k:'ctx',n:'读取已引用的数据',ms:340,io:[['行为记录','zebrafish_larvae_behavior.nwb'],['分组表','trial_events.csv']],det:{code:'nwb = NWBHDF5IO("zebrafish_larvae_behavior.nwb").read()\nevents = pd.read_csv("trial_events.csv")\nprint(events["group"].value_counts().to_dict(), len(events))',out:"{'treated': 30, 'control': 30} 60" }},
+      {k:'tool',n:'SeekBrain · 取数',ms:1180,d:'从 /acquisition 读 60 尾幼鱼、每尾 30 个试次的轨迹，按 trial_events 的 group 列分组',io:[['个体','60（30 / 30）'],['总试次','1,800'],['有效试次','1,729']],det:{out:'个体      60（处理组 30 / 对照组 30）\n总试次    1,800\n有效试次  1,729\n无反应    71'}},
+      {k:'calc',n:'逐试次判转向方向',ms:860,d:'用朝向角在刺激后 2 s 内的净变化定左右。±15° 是这次设定的判定线，不是通用标准；换一个值，结论可能不同',io:[['判转向阈值','±15°（本次设定）'],['判为转向','1,729'],['无反应','71']],det:{code:'d = heading(onset + 2.0) - heading(onset)        # 刺激后 2 s 的净变化\nturn = np.where(d > 15, "left", np.where(d < -15, "right", None))\nprint((turn != None).sum(), (turn == None).sum())',out:'1729 71',think:'±15° 是这次定的判定线，不是通用标准。换一个值左转比例会变，所以阈值要写在结论旁边。'}},
+      {k:'calc',n:'两组比左转比例',ms:210,io:[['处理组','0.62'],['对照组','0.49']],det:{out:'处理组  0.62\n对照组  0.49\n差      +0.13'}},
+      {k:'calc',n:'非参数检验',ms:150,d:'个体数 30/30，不假设正态',io:[['Mann-Whitney U','231'],['P','0.004']],det:{code:'# n 按个体数算，不按试次数：同一尾鱼的多次转向不是独立样本\nu, p = mannwhitneyu(left_ratio[treated], left_ratio[control])\nprint(u, round(p, 3), round(cliffs_delta(treated, control), 2))',out:'231 0.004 0.41'}},
+      {k:'exec',n:'自检四项',ms:420,d:'数据完整性、统计前提、多重比较、可复现，四项全部通过',det:{out:'数据完整性  通过\n统计前提  通过 · 非参数检验，不假设正态\n多重比较  通过\n可复现  通过'}},
       {k:'out',n:'成稿',ms:90,d:'结论、图、统计量、代码一起给出'}]},
     text:'处理组的左转比例是 0.62，对照组 0.49，高出 0.13（Mann-Whitney U = 231，P = 0.004，Cliff\'s δ = 0.41）。\n\n'+
       '差异来自转向角分布整体右移，不是少数几尾鱼造成的：处理组在 0°–90° 两个区间上都比对照高，而 −45° 以下的区间都比对照低。\n\n'+
@@ -37412,12 +37466,12 @@ function sbPsgMessages(){
    {role:'me',text:'这一夜的 PSG 自动分期，N1 的一致率为什么这么低？把混淆矩阵拉出来。'},
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%'},
-      {k:'ctx',n:'读取记录与人工分期',ms:410,d:'AASM 标准 30 s 一个 epoch，两名评分者各自独立分期',io:[['记录','psg_night_01.edf'],['epoch','985（30 s/epoch）'],['评分者','2 名 · AASM'],['两人一致的 epoch','912']]},
-      {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']]},
-      {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']]},
-      {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']]},
-      {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限'},
+      {k:'think',n:'先确认跟谁比',ms:95,d:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%',det:{think:'「低」要有参照。分期任务的参照是人类评分者之间的一致性，不是 100%，所以先把两人一致的那批 epoch 取出来当基准。'}},
+      {k:'ctx',n:'读取记录与人工分期',ms:410,d:'AASM 标准 30 s 一个 epoch，两名评分者各自独立分期',io:[['记录','psg_night_01.edf'],['epoch','985（30 s/epoch）'],['评分者','2 名 · AASM'],['两人一致的 epoch','912']],det:{code:'raw = mne.io.read_raw_edf("psg_night_01.edf")\nprint(len(raw.ch_names), round(raw.times[-1] / 30))\nagree = scorer_a == scorer_b\nprint(agree.sum(), (~agree).sum())',out:'8 985\n912 73'}},
+      {k:'tool',n:'SeekBrain · 逐 epoch 比对',ms:1520,d:'参照取两名评分者一致的那 912 个 epoch；两人本就分歧的 73 个单独留出，不算进一致率',io:[['比对 epoch','912'],['总体一致率','82.6%'],['Cohen κ','0.76']],det:{code:'mask = scorer_a == scorer_b\nprint(round((model[mask] == scorer_a[mask]).mean() * 100, 1))\nprint(round(cohen_kappa_score(model[mask], scorer_a[mask]), 2))',out:'82.6\n0.76'}},
+      {k:'calc',n:'按分期拆开算',ms:260,d:'五期各自算一致率，再做行归一化的混淆矩阵',io:[['最低','N1 63.0%'],['最高','REM 90.5%']],det:{out:'W    84.1%\nN1   63.0%\nN2   85.2%\nN3   67.4%\nREM  90.5%'}},
+      {k:'calc',n:'看 N1 错到哪儿去了',ms:180,io:[['N1 → N2','21%'],['N1 → W','11%']],det:{out:'人工判 N1 的 epoch，模型判成：\nN1   63%\nN2   21%\nW    11%\nREM   4%\nN3    1%'}},
+      {k:'exec',n:'自检四项',ms:380,d:'第 3 项记了一条：只有一夜、一个中心，外推范围要写进局限',det:{out:'第 3 项  记一条 · 只有一夜、一个中心，外推范围要写进局限'}},
       {k:'out',n:'成稿',ms:70}]},
     text:'N1 的一致率是 63.0%，在五期里最低。人工评分时，N1 也是分歧最大的一期。\n\n'+
       'N1 的误判很集中：21% 被判成 N2，11% 被判成 W，合起来接近九成。N1 是清醒到浅睡的过渡阶段，和前后两期都相近。\n\n'+
@@ -37626,13 +37680,13 @@ function dvMineMessages(){
    {role:'me',text:'这批宏转录组挖出多少 vOTU？有几个是科级新的？'},
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种'},
-      {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']]},
-      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']]},
-      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']]},
-      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']]},
-      {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']]},
-      {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读'},
+      {k:'think',n:'先确认「新」是跟谁比',ms:110,d:'新颖度不是一个绝对量，要有参照系。这里用 ICTV MSL40 的已批准种',det:{think:'新颖度要有参照系。这里取 ICTV MSL40 的已批准种，分层口径随参照版本变，换成 MSL38 结果会不同。'}},
+      {k:'ctx',n:'读取已引用的数据',ms:290,io:[['组装','assembly_contigs.fasta'],['聚类表','votu_clusters.tsv'],['参考','ICTV_MSL40.xlsx']],det:{code:'cols = ["votu_id","representative","members","rdrp_model","ictv_nearest","aai","novelty"]\nvotu = pd.read_csv("votu_clusters.tsv", sep="\\t", usecols=cols)\nmsl  = normalize_columns(pd.read_excel("ICTV_MSL40.xlsx"))\nprint(len(votu), len(msl))',out:'63938 14690'}},
+      {k:'tool',n:'NexoMiner · 识别 RdRp',ms:4820,d:'先用 HMM009 的 7 个模型做序列筛，再用结构比对补发散序列',io:[['序列筛命中','1,806'],['结构比对补回','512'],['合计','2,318']],det:{args:'模型  HMM009 · 7 个',out:'序列筛命中  1,806\n结构比对补回  512\n合计        2,318'}},
+      {k:'tool',n:'NexoMiner · 聚类定种',ms:3140,d:'按 90% aa identity 聚类',io:[['vOTU','63,938']],det:{args:'聚类阈值  90% aa identity（种级）',out:'vOTU  63,938'}},
+      {k:'calc',n:'比 ICTV 定新颖度',ms:2260,d:'算每个 vOTU 与 ICTV MSL40 最近参考的平均氨基酸一致度（AAI），按 AAI 截断分层：<50% 记科级及以上新，<30% 记目级及以上新',io:[['AAI 截断','50% / 30%'],['科级新','4,128'],['目级及以上新','311']],det:{code:'tier = lambda aai: "目级及以上新" if aai < 0.30 else "科级新" if aai < 0.50 else "属级及以下"\nvotu["novelty"] = votu["aai"].map(tier)\nprint(votu["novelty"].value_counts().to_dict())',out:"{'属级及以下': 59499, '科级新': 4128, '目级及以上新': 311}" }},
+      {k:'calc',n:'和最强基线比召回率',ms:410,io:[['本次','71.2%'],['基线','59.4%']],det:{out:'本次          71.2%\n只做序列筛    52.8%\n最强基线      59.4%\n差            +11.8 个百分点'}},
+      {k:'exec',n:'自检',ms:520,d:'列名归一化这一步记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读',det:{think:'列名归一化记了一条：MSL40 的列名和 MSL38 有三处不同，已按归一化表读。科级及以上的 4,439 个没有自动定稿，要人工复核。'}},
       {k:'out',n:'成稿',ms:80}]},
     text:'这批数据聚出 63,938 个 vOTU。按 ICTV MSL40 分层，科级新 4,128 个（6.5%），目级及以上新 311 个（0.5%）。\n\n'+
       '召回率 71.2%，比最强基线 59.4% 高 11.8 个百分点。这个差主要来自结构比对那一步：只做序列筛是 52.8%，补上结构比对补回的 512 条发散序列后才上到 71.2%。\n\n'+
@@ -37649,11 +37703,11 @@ function dvStructMessages(){
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
       {k:'think',n:'序列比不出来，换结构这条路',ms:130,d:'No-hit 指的是序列层面没有同源。结构保守的时间尺度比序列长，所以还有机会'},
-      {k:'ctx',n:'取结构预测模型',ms:380,io:[['模型','vOTU_00417_rdrp_model.pdb'],['平均 pLDDT','81.4']]},
-      {k:'calc',n:'先看置信度能不能用',ms:240,d:'两端低置信区剔掉，只拿核心区比',io:[['核心区','残基 201–468'],['核心区 pLDDT','89.2']]},
-      {k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',ms:5610,io:[['命中','4'],['TM-score ≥ 0.5','3']]},
-      {k:'calc',n:'定保守基序',ms:320,d:'在核心区上找 RdRp 的三个标志基序',io:[['motif A','231–241'],['motif B','298–312'],['motif C','376–384 · GDD']]},
-      {k:'exec',n:'自检',ms:410,d:'第 4 条命中 TM-score 0.41，低于 0.5，不写进结论'},
+      {k:'ctx',n:'取结构预测模型',ms:380,io:[['模型','vOTU_00417_rdrp_model.pdb'],['平均 pLDDT','81.4']],det:{args:'模型  vOTU_00417_rdrp_model.pdb\n链    A · 604 残基\n平均 pLDDT  81.4\n低置信区    N 端 1–46、C 端 571–604'}},
+      {k:'calc',n:'先看置信度能不能用',ms:240,d:'两端低置信区剔掉，只拿核心区比',io:[['核心区','残基 201–468'],['核心区 pLDDT','89.2']],det:{out:'核心区      残基 201–468\n核心区 pLDDT  89.2\n剔除        N 端 1–46、C 端 571–604'}},
+      {k:'tool',n:'结构比对 · 比 PDB 与 AFDB 代表集',ms:5610,io:[['命中','4'],['TM-score ≥ 0.5','3']],det:{out:'7XKQ_A  RdRp · Picornaviridae  TM-score 0.71  RMSD 2.1\n6I2H_A  RdRp · Narnaviridae    TM-score 0.64  RMSD 2.8\n5A22_B  RdRp · Totiviridae     TM-score 0.58  RMSD 3.4\n3OL6_A  反转录酶               TM-score 0.41  RMSD 5.2'}},
+      {k:'calc',n:'定保守基序',ms:320,d:'在核心区上找 RdRp 的三个标志基序',io:[['motif A','231–241'],['motif B','298–312'],['motif C','376–384 · GDD']],det:{out:'motif A  231–241  DX(4,5)D\nmotif B  298–312  QG\nmotif C  376–384  GDD'}},
+      {k:'exec',n:'自检',ms:410,d:'第 4 条命中 TM-score 0.41，低于 0.5，不写进结论',det:{think:'0.5 是这次设定的采信线。第 4 条 0.41 只在 motif A 附近局部相似，写进结论会让「推定 RdRp」显得比证据更确定。'}},
       {k:'out',n:'成稿',ms:70}]},
     text:'可以。核心区（残基 201–468，pLDDT 89.2）和三个 RdRp 结构都比上了，最高一条 TM-score 0.71。\n\n'+
       '更关键的是 motif C：在 376–384 位找到 GDD，这是 RdRp 的催化基序，位置和 Picornaviridae 的参考结构对得上。序列层面找不到同源，但这个基序在结构上保住了。\n\n'+
@@ -37666,13 +37720,13 @@ function dvReconMessages(){
    {role:'me',text:'qPCR 的结果回来了，和送检清单对一下账。'},
    {role:'ai',
     cot:{t:'cot',id:uid('cot'),open:true,steps:[
-      {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']]},
-      {k:'calc',n:'逐条对编号',ms:180,d:'按 votu_id 对齐，查漏和重复',io:[['对上','195'],['漏回','0'],['重复','0']]},
-      {k:'calc',n:'按判读分组',ms:140,io:[['阳性','163'],['阴性','32']]},
+      {k:'ctx',n:'取送检清单与回传表',ms:300,io:[['送检','195 条'],['回传','195 行']],det:{args:'送检  送检清单\n回传  qpcr_ct_results.csv',out:'送检条数  195\n回传行数  195\n回传表的列  votu_id、primer、ct、call、recheck、final'}},
+      {k:'calc',n:'逐条对编号',ms:180,d:'按 votu_id 对齐，查漏和重复',io:[['对上','195'],['漏回','0'],['重复','0']],det:{code:'merged = sent.merge(back, on="votu_id", how="outer", indicator=True)\nprint(merged["_merge"].value_counts().to_dict())\nprint(back["votu_id"].duplicated().sum())',out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n0" }},
+      {k:'calc',n:'按判读分组',ms:140,io:[['阳性','163'],['阴性','32']],det:{code:'print(back["call"].value_counts().to_dict())',out:"{'阳性': 163, '阴性': 32}" }},
       {k:'think',n:'阴性要不要直接认',ms:220,d:'阴性有两种来源：真的不存在，或者引物没覆盖到。先看引物覆盖度再下结论'},
-      {k:'tool',n:'NexoMiner · 引物覆盖度复核',ms:2740,io:[['复核','32 条'],['覆盖度 < 0.6','32 条']]},
-      {k:'calc',n:'重设计引物后复测',ms:160,io:[['改判为阳性','32'],['仍阴性','0']]},
-      {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开'},
+      {k:'tool',n:'NexoMiner · 引物覆盖度复核',ms:2740,io:[['复核','32 条'],['覆盖度 < 0.6','32 条']],det:{out:'复核条数      32\n覆盖度 < 0.6  32 条\n示例  vOTU_01902  引物错配 3 处\n      vOTU_07311  覆盖度 0.42'}},
+      {k:'calc',n:'重设计引物后复测',ms:160,io:[['改判为阳性','32'],['仍阴性','0']],det:{out:'重测出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性   0 条\n改判后最终阳性  195 条'}},
+      {k:'exec',n:'自检',ms:390,d:'改判是最贵的一次判断，依据必须逐条留痕，这一项记为必须可点开',det:{think:'改判把 32 条阴性翻成阳性，阳性率从 83.6% 变成 100%。这一步最容易被当成结论直接引用，所以每条的错配位置、覆盖度和重测 Ct 都要留在表里可查。'}},
       {k:'out',n:'成稿',ms:60}]},
     text:'195 条全部对上，没有漏回也没有重复。首轮 163 条阳性（83.6%）、32 条阴性。\n\n'+
       '另外 32 条阴性做了复核：引物覆盖度都低于 0.6，重设计引物后复测全部出 Ct（31.4 – 33.9），所以是假阴性，改判为阳性。改判后精确率 100%。\n\n'+
@@ -38534,7 +38588,7 @@ function planCard(p){
     btn(p.name,'watchOpen',p.id,'rd-title')+toggle+'</header><p class="rd-scope">'+esc(p.scope)+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div></dl>'+(p.until?hint('有效至 '+p.until):'')+
-    '<footer class="rd-card-foot"><span>最近执行</span>'+(latest?btn(stamp(latest.at),'run',latest.id,'link'):'<span>暂无记录</span>')+'</footer></article>';
+    '<footer class="rd-card-foot"><span>最近执行</span>'+(latest?btn(stamp(latest.at),'run',latest.id,'link'):'<span>暂无记录</span>')+(liveThread(p.session)?btn('返回来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
   return items.length?'<div class="rd-plan-grid">'+items.map(planCard).join('')+'</div>':hint(empty);
@@ -38606,10 +38660,10 @@ actions.watchRemove=id=>{
 actions.watchNow=id=>showRun(watchExecute(runState.plans[id],'手动运行').id);
 V.watchdetail=()=>{
   const p=runState.plans[ui.watchId];
-  if(!p)return page(detailHeader(btn('← 返回定时任务','watchList','','back'),'定时任务已删除',''));
+  if(!p)return page(detailHeader(btn('← 返回任务管理','watchList','','back'),'定时任务已删除',''));
   const records=watchRuns(p);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id)+btn('立即运行','watchNow',p.id,'primary');
-  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
+  return page(detailHeader(btn('← 返回任务管理','watchList','','back'),p.name,'定时任务',actions,tag(p.enabled?'已启用':'已暂停'))+
     '<section class="detail-summary detail-columns"><div><h2>研究任务</h2><p>'+esc(p.scope)+'</p>'+
     '<details class="watch-instructions"><summary>完整执行指令</summary><p>'+esc(p.content)+'</p></details>'+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
@@ -38621,10 +38675,10 @@ V.watchdetail=()=>{
 const regularReview=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);if(!r?.watchReport)return regularReview();
-  return page(detailHeader((runState.plans[r.plan]?btn('← 返回定时任务详情','watchOpen',r.plan,'back'):btn('← 返回定时任务','watchList','','back')),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
+  return page(detailHeader((runState.plans[r.plan]?btn('← 返回定时任务详情','watchOpen',r.plan,'back'):btn('← 返回任务管理','watchList','','back')),r.name,stamp(r.at)+' · '+r.trigger,btn('下载 Markdown','download',r.id))+
     '<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>');
 };
-const deskPages={plans:0,active:0,exceptions:0};
+const deskPages={plans:0,active:0};
 actions.deskPage=id=>{
   const [key,n]=id.split('/');
   if(!Object.hasOwn(deskPages,key))return;
@@ -38644,12 +38698,30 @@ actions.deskAttention=()=>{
   section.querySelector('h2').focus({preventScroll:true});
   revealSection(section);
 };
+// 异常任务：按状态筛选，最多露出 5 行，更多的在框里滚动。
+let deskIssue='';
+actions.deskIssue=id=>{
+  const view=document.getElementById('view'),top=view.scrollTop;
+  deskIssue=id;render();view.scrollTop=top;
+  document.querySelector('#desk-exceptions [data-rw=deskIssue][aria-pressed=true]')?.focus({preventScroll:true});
+};
+function issueSection(items){
+  if(deskIssue&&!items.some(r=>r.state===deskIssue))deskIssue='';
+  const filters=[['','全部'],...attentionStates.map(s=>[s,s])].map(([id,label])=>{
+    const n=id?items.filter(r=>r.state===id).length:items.length;
+    return '<button type="button" data-rw="deskIssue" data-id="'+id+'" aria-pressed="'+(deskIssue===id)+'"'+(n?'':' disabled')+'>'+label+' <span class="num">'+n+'</span></button>';
+  }).join('');
+  const rows=items.filter(r=>!deskIssue||r.state===deskIssue).sort((a,b)=>b.at-a.at);
+  return '<section id="desk-exceptions" aria-labelledby="desk-exception-title"><header class="rd-heading"><h2 id="desk-exception-title" tabindex="-1">'+
+    rhIcon('bell')+'异常任务 <small>'+items.length+'</small></h2>'+(items.length?'<div class="detail-switch" role="group" aria-label="按状态筛选异常任务">'+filters+'</div>':'')+'</header>'+
+    (rows.length?'<div class="desk-issues'+(rows.length>5?' is-long':'')+'">'+batchTaskTable(rows)+'</div>':hint('暂无异常任务。'))+'</section>';
+}
 function deskSection(key,icon,label,items,extra=''){
   const size=key==='plans'?4:5;
   const pages=Math.ceil(items.length/size);
   const index=deskPages[key]=Math.max(0,Math.min(deskPages[key],pages-1));
   const rows=items.slice(index*size,(index+1)*size);
-  const heading=key==='exceptions'?'desk-exception-title':'desk-'+key+'-title';
+  const heading='desk-'+key+'-title';
   function turn(name,delta,glyph){
     const target=index+delta;
     return '<button type="button" data-rw="deskPage" data-id="'+key+'/'+target+'" aria-label="'+label+name+'"'+
@@ -38658,7 +38730,7 @@ function deskSection(key,icon,label,items,extra=''){
   const pager=pages>1?'<nav class="rd-pager" aria-label="'+label+'翻页">'+turn('上一页',-1,'‹')+
     '<span aria-live="polite">'+(index+1)+' / '+pages+'</span>'+turn('下一页',1,'›')+'</nav>':'';
   const body=key==='plans'?planCards(rows):rows.length?batchTaskTable(rows):
-    hint(key==='active'?'暂无进行中的任务。':'暂无待处理的异常任务。');
+    hint('暂无进行中的任务。');
   return '<section id="desk-'+key+'" aria-labelledby="'+heading+'"><header class="rd-heading"><h2 id="'+heading+'" tabindex="-1">'+
     rhIcon(icon)+label+' <small>'+items.length+'</small></h2>'+pager+extra+'</header>'+body+'</section>';
 }
@@ -38668,13 +38740,13 @@ V.researchdesk=()=>{
   const attention=batches.filter(r=>needsAttention(r.state));
   const plans=watchPlans().sort((a,b)=>Number(b.enabled)-Number(a.enabled)||a.next-b.next);
   const metrics=[['calendar','已启用计划',plans.filter(p=>p.enabled).length],['play','进行中任务',active.length],
-    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常待处理',attention.length]];
+    ['check','已完成任务',batches.filter(r=>r.state==='已完成').length],['bell','异常任务',attention.length]];
   const summary='<div class="rd-summary">'+metrics.map(([icon,label,value])=>{
     const content=rhIcon(icon)+'<span><span>'+label+'</span><b>'+value+'</b></span>';
-    return label==='异常待处理'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
+    return label==='异常任务'?'<button type="button" class="rd-stat rd-stat-link'+(attention.length?' is-alert':'')+'" data-rw="deskAttention" aria-controls="desk-exceptions">'+content+'</button>':'<div class="rd-stat">'+content+'</div>';
   }).join('')+'</div>';
   // 需要处理的排最前；没有异常时让位给进行中的任务。
-  const issues=deskSection('exceptions','bell','异常待处理',attention);
+  const issues=issueSection(attention);
   return page('<div class="research-desk">'+title('工作台')+summary+
     (attention.length?issues:'')+
     deskSection('active','layers','进行中的任务',active,btn('全部任务','tab','批量任务','link'))+
@@ -39115,17 +39187,22 @@ function cellField(first='page'){
    get:id=>objectRequest('readonly',store=>store.get(id)),
    remove:id=>objectRequest('readwrite',store=>store.delete(id))
  };
- const authKey='desktop_login_v1';
+ const authKey='desktop_login_v1',loginPage='https://okrabing.github.io/duanyan-desktop-ui/#login';
+ let returned=()=>{};
+ window.desktopAPI?.onLogin?.(()=>returned());
  function signIn(){
    const dialog=document.createElement('dialog');
    dialog.id='desktop-login';dialog.setAttribute('aria-label','登录端砚');
    dialog.oncancel=e=>e.preventDefault();
+   // 用户还没操作过页面时，浏览器会忽略上面这句，按 Esc 就能关掉登录。没登录就重新打开。
+   dialog.onkeydown=e=>{if(e.key==='Escape')e.preventDefault()};
+   dialog.onclose=()=>{if(dialog.isConnected&&!LS.get(authKey,false))dialog.showModal()};
    const mark=document.querySelector('.brand-mark svg')?.outerHTML||'';
    const icon=path=>'<svg width="18" height="18" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.2.1</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.3.0</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
@@ -39133,14 +39210,25 @@ function cellField(first='page'){
      main.querySelector('button').onclick=authorize;
      main.focus({preventScroll:true});
    }
+   // 授权在下载页完成：客户端打开网页并等待，网页授权后用 duanyan://login 唤起客户端，再由用户确认账号。
+   const openSite=()=>window.desktopAPI?.request?window.desktopAPI.request('login','','',''):window.open(loginPage,'_blank','noopener');
    function authorize(){
-     main.innerHTML='<h1 class="login-auth">上海人工智能实验室<wbr>统一身份认证</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">确认登录'+arrow+'</button><button class="login-back">返回</button>';
+     openSite();
+     main.innerHTML=head+'<h1 class="login-auth">在浏览器中完成登录</h1><p class="login-tip">登录页已在浏览器打开。授权后会自动回到这里，没有跳转时点「我已完成授权」。</p><button class="primary">我已完成授权'+arrow+'</button><div class="login-links"><button class="login-back" data-reopen>重新打开登录页</button><button class="login-back" data-back>返回</button></div>';
+     main.querySelector('.primary').onclick=confirm;
+     main.querySelector('[data-reopen]').onclick=openSite;
+     main.querySelector('[data-back]').onclick=start;
      main.querySelector('.primary').focus();
-     dialog.querySelector('.primary').onclick=()=>{
+   }
+   function confirm(){
+     main.innerHTML=head+'<h1 class="login-auth">确认登录</h1><div class="login-account"><span>Z</span><div><b>ZHANG</b><small>zhang@example.com</small></div></div><button class="primary">进入端砚'+arrow+'</button><div class="login-links"><button class="login-back">换一个账号</button></div>';
+     main.querySelector('.primary').onclick=()=>{
        LS.set(authKey,true);dialog.close();dialog.remove();go('chat');
      };
-     main.querySelector('.login-back').onclick=start;
+     main.querySelector('.login-back').onclick=authorize;
+     main.querySelector('.primary').focus();
    }
+   returned=()=>{if(dialog.open)confirm()};
    start();document.body.append(dialog);dialog.showModal();dialog.scrollTop=0;
  }
  if(!LS.get(authKey,navigator.webdriver&&localStorage.getItem('dy_keepTest')==='1'))signIn();
@@ -39635,7 +39723,7 @@ function addSkillExample(){
   const at=nowStamp();
   SESSIONS.unshift({id:exampleId,title:'安装本地技能 · 示例',at,example:true});
   CONV[exampleId]=[{role:'me',at,text:'请帮我安装 D:\\Research\\Skills\\paper-notes 这个 skill。'},
-   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「专家工具 → 技能 → 我的技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
+   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「专家工具 → 技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
   keepSoon();
  }
 }
@@ -39687,7 +39775,7 @@ if(!LS.get('skill_example_added',false)){addSkillExample();LS.set('skill_example
 }
 
 const disabled=new Set(LS.get('disabled_skills',[]));
-let local=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
+let local=[],invalid=[],root='',error='',snapshot='',tab='plugins',query='',inFlight=null;
 const all=()=>[...local,...systemSkills];
 const get=key=>all().find(s=>s.key===key);
 const enabled=s=>!!s&&!disabled.has(s.key);
@@ -39723,14 +39811,15 @@ function skillRow(s){
  '<div class="skill-actions">'+action('detail','详情',s)+(s.id?action('open','打开',s)+action('remove','卸载',s,'link danger'):'')+
  availabilitySwitch(s.key,s.name,enabled(s))+'</div></li>';
 }
-function section(mine){
- const list=(mine?local:systemSkills).filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
- const tools=mine?'<div class="skill-actions"><button type="button" data-sk="refresh" class="skill-refresh" data-button="icon" aria-label="刷新本地技能" data-tooltip="重新扫描技能目录">'+ic('refresh')+'</button>'+action('directory',ic('folder')+'技能目录',null,'skill-folder')+'</div>':'';
- const note=mine?'<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录后，技能会自动安装到「我的技能」中。</p>':'';
- return '<section class="skill-section"><header><h2>'+(mine?'我的技能':'系统技能')+'</h2><span>'+list.length+'</span>'+tools+'</header>'+
- (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(mine&&error?error:query?'暂无匹配的技能':'暂无技能')+'</div>')+note+'</section>';
+// 技能不分来源，放在一个列表里。自己放进目录的排前面，可以打开和卸载。
+function skillBody(){
+ const list=all().filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
+ return '<section class="skill-section"><header><h2>全部技能</h2><span>'+list.length+'</span><div class="skill-actions">'+
+  action('directory',ic('folder')+'技能目录',null,'skill-folder')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
+ (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(query?'暂无匹配的技能':'暂无技能')+'</div>')+
+ (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
+ '<p class="skill-note">把含有 SKILL.md 的文件夹放进技能目录，点「更新」后自动检查并安装。</p></section>';
 }
-const skillBody=()=>section(true)+section(false);
 let pluginQuery='';
 function clearDisabledPlugin(){
  S.useTools=(S.useTools||[]).filter(name=>pluginEnabled(resolveSceneTool(name)?.key));
@@ -39917,7 +40006,7 @@ function refreshSkills(){
   data.items.sort((a,b)=>a.id.localeCompare(b.id,'zh'));
   const next=JSON.stringify(data);
   if(snapshot===next)return;
-  snapshot=next;root=data.root;error='';
+  snapshot=next;root=data.root;error='';invalid=data.invalid||[];
   local=data.items.map(e=>localInfo(e,root));paint();
  }).catch(e=>{
   if(error===e.message)return;
@@ -39975,7 +40064,7 @@ function showDialog(title,body,confirm=false,setup=null){
 }
 async function removeSkill(s){
  const before=root;
- if(!s?.id)throw Error('只能卸载「我的技能」中的技能。');
+ if(!s?.id)throw Error('这个技能随端砚提供，不能卸载，可以停用。');
  const ok=await showDialog('卸载「'+s.name+'」？','<p>将技能移至 Skills 目录下的 .removed 文件夹，已有对话不受影响。</p><code>'+esc(shortPath(s))+'</code>',true);
  if(!ok)return '已取消卸载。';
  if(!get(s.key)||before!==root)throw Error('技能目录已变更，请重试。');
@@ -39987,15 +40076,16 @@ async function operate(button){
  const {sk:cmd,key}=button.dataset,s=get(key);
  if(cmd==='tab'){tab=key;render();refreshSkills();return}
  if(cmd==='refresh'){
-  if(!native)return toast('请在桌面客户端中刷新本地技能。');
+  if(!native)return toast('请在桌面客户端中更新技能。');
   if(button.disabled)return;
   button.disabled=true;button.setAttribute('aria-busy','true');
   const previous=new Map(local.map(s=>[s.key,s.stamp]));
   try{
    await syncAfterWrite();
    const counts=[local.filter(s=>!previous.has(s.key)).length,local.filter(s=>previous.has(s.key)&&previous.get(s.key)!==s.stamp).length,[...previous.keys()].filter(k=>!get(k)).length];
-   const changes=counts.map((n,i)=>n?['新增','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
-   toast(error||(changes.length?changes.join('，'):'已刷新，共 '+local.length+' 个本地技能'));
+   const changes=counts.map((n,i)=>n?['安装','更新','移除'][i]+' '+n+' 个':'').filter(Boolean);
+   const failed=invalid.map(x=>'「'+x.id+'」'+x.reason).join('；');
+   toast(error||[changes.length?'已'+changes.join('，'):failed?'':'技能都是最新的',failed?'没有安装：'+failed:''].filter(Boolean).join('。'));
   }finally{button.disabled=false;button.removeAttribute('aria-busy')}
   return;
  }
@@ -40010,7 +40100,7 @@ async function operate(button){
  }
  if(cmd==='detail'){
   const body=s.id?await call('skillRead',s.id):s.body;
-  return showDialog(s.name,'<div class="skill-meta">'+(s.id?'我的技能':'系统技能')+' · '+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
+  return showDialog(s.name,'<div class="skill-meta">'+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
  }
  if(cmd==='open')return call('skillOpen',s.id);
  if(cmd==='remove')return toast(await removeSkill(s));
@@ -40190,7 +40280,7 @@ feedback.type='button';feedback.className='rail-action app-feedback';
 feedback.setAttribute('aria-label','提交反馈');feedback.dataset.tooltip='提交反馈';
 feedback.setAttribute('aria-haspopup','dialog');
 feedback.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="chat"><path d="M7.2 4L16.8 4A3.7 3.7 0 0 1 20.5 7.7L20.5 13.3A3.7 3.7 0 0 1 16.8 17L12 17L7.7 20.3L7.7 17L7.2 17A3.7 3.7 0 0 1 3.5 13.3L3.5 7.7A3.7 3.7 0 0 1 7.2 4zM8.3 9L15.7 9M8.3 12.2L12.5 12.2"/><path d="M12 8v3.5m0 3v.1"/></svg>';
-feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.2.1'});
+feedback.onclick=()=>openFeedbackForm(feedback,{scope:'application',route:S.route,version:'1.3.0'});
 side.querySelector('.acct-row').append(feedback);
 const skip=document.querySelector('.skip-link');
 if(skip){side.before(skip);skip.addEventListener('click',e=>{e.preventDefault();const target=document.querySelector('#ask')||document.querySelector('#view');if(!target.matches('textarea,input'))target.tabIndex=-1;target.focus()})}
@@ -40225,6 +40315,8 @@ composer=function(){
  const t=document.createElement('template');t.innerHTML=markup;
  const q=s=>t.content.querySelector(s),bar=q('.ask-bar'),strip=q('.desk-strip');
  if(!bar||!strip)return markup;
+ // 项目决定这次对话归在哪里，放在输入区上方；底部只留附件、工具、模型和发送。
+ q('.ask-b').prepend(strip);
  const tools=q('.rw-picker-toggle');
  if(tools&&!convOf().length){
   tools.title='选择工具';
@@ -40240,7 +40332,6 @@ composer=function(){
   attach.innerHTML=clipIcon;
   attach.title=attach.ariaLabel='添加文件';
   attach.setAttribute('aria-haspopup','menu');
-  bar.insertBefore(strip,attach);
  }
  const send=q('[data-act=chatsend]');
  if(send){
@@ -40545,17 +40636,52 @@ matchMedia('(min-width:861px)').addEventListener('change',()=>requestAnimationFr
 document.addEventListener('click',e=>{
  if(e.target.closest('.side-toggle')){auto=false;manualWidth=innerWidth;requestAnimationFrame(fit)}
 },true);
-// 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件在回答下方的卡片里。
+// 执行过程：一行标题加纯文本步骤，只展示，不带文件入口；文件从回答下方的「产出文件」打开。
 const cotIcon=(cls,path)=>'<svg class="'+cls+'" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const cotState=(steps,running)=>running?cotIcon('cot-ok is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):
  steps.some(x=>x.st==='err')?cotIcon('cot-ok is-err','<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/>'):
  cotIcon('cot-ok','<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16 9.6"/>');
+// 执行过程的七类步骤。类别只做标注，不配图标。
+const stepKinds={think:'思考',ctx:'读取',search:'检索',tool:'工具',skill:'工具',calc:'脚本',exec:'脚本',out:'写入',check:'确认'};
+// 没有脚本的计算是插件算的，不标成「脚本」。
+const stepKind=x=>x.t||(/^自检/.test(x.n||'')?'确认':/^(calc|exec)$/.test(x.k)?(x.det&&!x.det.code&&!x.code?'工具':'脚本'):stepKinds[x.k]||'');
+// 每行都是「名称  值」的记录排成两列；其余内容（代码、表格、整段文字）按原样等宽显示。
+const recordRows=text=>{const rows=text.split('\n').map(l=>l.match(/^(\S(?:.*?\S)?) {2,}(.+)$/));return rows.every(m=>m&&!/ {2,}/.test(m[2]))?rows.map(m=>[m[1],m[2]]):null;};
+const copyGlyph='<svg data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.9 8.5L17.1 8.5A3.4 3.4 0 0 1 20.5 11.9L20.5 17.1A3.4 3.4 0 0 1 17.1 20.5L11.9 20.5A3.4 3.4 0 0 1 8.5 17.1L8.5 11.9A3.4 3.4 0 0 1 11.9 8.5zM5 15.6A3.2 3.2 0 0 1 3.5 12.9L3.5 7.1A3.6 3.6 0 0 1 7.1 3.5L12.9 3.5A3.2 3.2 0 0 1 15.6 5A3.2 3.2 0 0 0 12.9 3.5L7.1 3.5A3.6 3.6 0 0 0 3.5 7.1L3.5 12.9A3.2 3.2 0 0 0 5 15.6"/></svg>';
+// 一步一行：名称、说明，右边一个小字写它属于哪一类。有记录可看的步骤才能展开。
+cotRow=function(x){
+ if(Array.isArray(x))x={n:x[0],d:x[1]};
+ const io=(x.io||[]).filter(p=>p&&p[1]!=null&&p[1]!=='').map(p=>p[0]+' '+p[1]).join(' · ');
+ const state=x.st==='err'?'失败':x.st==='skip'?'跳过':'';
+ const d=x.det||{};
+ // 收起时只写一句话，数值和条件在展开后看，不写两遍。
+ const detail=(x.det?x.d||io:[x.d,io].filter(Boolean).join(' ')).replace(/。$/,'');
+ const blocks=[['思考',d.think],['参数',d.args],['脚本',d.code],['输出',d.out],['报错',d.err],['改动',d.diff]].filter(p=>p[1]);
+ const label=stepKind(x);
+ const cls=x.st==='err'?' is-err':x.st==='skip'?' is-skip':'';
+ const head='<span class="cot-n">'+esc(x.n)+'</span>'+(state?'<span class="cot-st">'+state+'</span>':'')+
+  (detail?'<span class="cot-d">'+esc(detail)+'</span>':'')+(label?'<span class="cot-k">'+label+'</span>':'');
+ if(!blocks.length)return '<div class="cot-s'+cls+'"><span class="cot-rw">'+head+'</span></div>';
+ return '<div class="cot-s is-fold'+cls+(x.open?' is-on':'')+'"><button class="cot-rw cot-r" type="button" data-step-open aria-expanded="'+!!x.open+'">'+
+  cotIcon('cot-car2','<path d="m9 6 6 6-6 6"/>')+head+'</button><div class="cot-x"><div class="cot-xb">'+
+  blocks.map(([name,text])=>{
+   const body=String(text).replace(/\n+$/,'');
+   const rows=/^(参数|输出)$/.test(name)&&recordRows(body);
+   if(rows)return '<section class="cot-blk"><h4>'+name+'</h4><dl class="cot-kv">'+rows.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl></section>';
+   if(name==='思考')return '<section class="cot-blk"><h4>思考</h4><p class="cot-note">'+esc(body)+'</p></section>';
+   const shown=name==='脚本'&&window.hiCode?window.hiCode(body,/^\s*(pip|npm|cd|ls|cat|grep|python)\s/.test(body)?'sh':'py'):esc(body);
+   return '<section class="cot-blk"><h4>'+name+'</h4><div class="cot-pre"><pre>'+shown+'</pre>'+
+   '<button type="button" class="cot-copy" data-step-copy aria-label="复制'+name+'">'+copyGlyph+'</button></div></section>';}).join('')+
+  '</div></div></div>';
+};
 CARD.cot=c=>{
+ // 只有「成稿」两个字、没有内容的收尾步骤不列出来。
+ const shown=c.steps.filter(x=>Array.isArray(x)||x.d||x.det||x.io||x.n!=='成稿');
  return '<div class="cot'+(c.open?' is-open':'')+'"><button class="cot-t" type="button" data-act="cottoggle" data-id="'+c.id+'" aria-expanded="'+!!c.open+'">'+
   cotIcon('cot-car','<path d="m9 6 6 6-6 6"/>')+cotState(c.steps,c.running)+
-  '<span class="cot-h">执行过程</span><span class="cot-sum">'+c.steps.length+' 步</span>'+
+  '<span class="cot-h">执行过程</span><span class="cot-sum">'+shown.length+' 步</span>'+
   '</button>'+
-  '<div class="cot-fold"><div class="cot-b">'+c.steps.map(cotRow).join('')+'</div></div></div>';
+  '<div class="cot-fold"><div class="cot-b">'+shown.map(cotRow).join('')+'</div></div></div>';
 };
 const view=document.getElementById('view');
 // 按钮自己绑了点击事件，所以在捕获阶段先接管。
@@ -40568,6 +40694,24 @@ view.addEventListener('click',event=>{
   card.open=!card.open;
   toggle.setAttribute('aria-expanded',String(card.open));toggle.closest('.cot').classList.toggle('is-open',card.open);
  }
+},true);
+// 展开一步的记录：原地展开，不重画，焦点和滚动位置都不变。
+view.addEventListener('click',event=>{
+ const row=event.target.closest('.cot-r');
+ if(row&&!event.target.closest('[data-step-copy]')){
+  event.stopPropagation();
+  const box=row.closest('.cot-s'),open=row.getAttribute('aria-expanded')!=='true';
+  row.setAttribute('aria-expanded',String(open));box.classList.toggle('is-on',open);
+  const card=cardById(row.closest('.cot')?.querySelector('.cot-t')?.dataset.id);
+  const step=card?.steps?.find(x=>x.n===box.querySelector('.cot-n').textContent);
+  if(step)step.open=open;
+  return;
+ }
+ const copy=event.target.closest('[data-step-copy]');
+ if(!copy)return;
+ event.stopPropagation();
+ const text=copy.previousElementSibling.textContent;
+ navigator.clipboard?.writeText(text).then(()=>toast('已复制'),()=>toast('没有复制成功'));
 },true);
 // 只有本来就停在底部时才跟着新内容往下滚；往上翻看时不打断。
 let followEnd=true;
@@ -41365,18 +41509,55 @@ const doi=p=>'https://doi.org/'+p.doi;
 const seqTurn=(id,n)=>seqExamples.find(e=>e.id===id).turns[n];
 // 每一步写的都是回答里能对上的内容。
 const stepsOf={
- resist:['读取评分记录|三份作物材料，每份四项指标。','计算加权总分|权重 40%、30%、20%、10%。','按总分排序|材料 B 91，材料 A 82，材料 C 76。'],
- 'resist/more':['读取评分细则|四项指标，每项满分 100。','核对算例|材料 A 按权重相加得 82。'],
- darkvirome:['读取样本报告|三张表：新颖度分层、结构比对、qPCR 回传。','逐项核对来源|每项注释对应一张来源表。','整理结论|只写能查到出处的内容。'],
- 'darkvirome/more':['读取两份记录|送检清单 195 条，qPCR 回传 195 条。','按 votu_id 对照|全部对得上，没有遗漏或重复。','核对改判依据|32 条首轮阴性，引物覆盖度都低于 0.6。'],
- sleep:['读取分期记录|985 个 epoch，两名评分者一致的有 912 个。','计算各阶段一致率|REM 90.5% 最高，N1 63.0% 最低。','查看误判去向|N1 有 21% 判成 N2，11% 判成 W。'],
- lit:['打开保存的检索结果|PubMed，2026-12-23 保存。','筛选相关论文|3 篇，都研究虚拟细胞扰动预测。','提取信息|研究问题、数据和出处。'],
- 'lit/more':['打开保存的检索结果|PubMed，2026-12-23 保存。','按研究方法分组|隐空间模型 2 篇，知识图谱模型 1 篇。'],
- protein:['定位条目|UniProt P69905，人血红蛋白 α 链。','读取功能注释|血红素结合、氧运输。','核对序列特征|142 个氨基酸，标出铁配位的组氨酸。'],
- 'protein/continue':['读取序列文件|hbb-seed-300nt.fasta，300 bp。','续写序列|3 条，每条新增 180 bp。','翻译氨基酸|从第 51 位的 ATG 起，每条 143 个。','给出三维结构|每条附 pLDDT。'],
- 'resist/read':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','计算逐位预测|第 2–840 位，四种碱基的概率。','换算指标|负对数似然和信息量。'],
- 'resist/variant':['读取参考序列|reference_dna_444nt.fasta，444 bp。','核对替换位置|第 6 位原碱基是 G。','分别评分并相减|−1.199935 减 −1.195333，得 −0.004602。'],
- 'resist/score':['读取序列文件|gene_fragment_840bp.fasta，840 bp。','校验碱基|只含 A、C、G、T。','计算整体评分|第 2–840 位取平均。']
+ resist:[
+  {n:'读取评分记录',d:'三份作物材料，每份四项指标。',k:'ctx',det:{out:'作物材料_A.fasta  [85, 80, 75, 90]\n作物材料_B.fasta  [95, 90, 88, 84]\n作物材料_C.fasta  [70, 78, 80, 86]'}},
+  {n:'计算加权总分',d:'权重 40%、30%、20%、10%。',k:'calc',det:{
+   code:'weights = [40, 30, 20, 10]\nfor name, s in scores.items():\n    print(name, round(sum(v * w for v, w in zip(s, weights)) / 100, 1))',
+   out:'作物材料_A 82.0\n作物材料_B 91.0\n作物材料_C 76.0'}},
+  {n:'按总分排序',d:'材料 B 91，材料 A 82，材料 C 76。',k:'out',det:{think:'分值来自模拟评分，实际抗病效果要靠表型试验确认，这句要留在结论里。'}}],
+ 'resist/more':[
+  {n:'读取评分细则',d:'四项指标，每项满分 100。',k:'ctx',det:{out:'抗病表型匹配度  40%\n参考证据支持度  30%\n预测一致性      20%\n输入数据质量    10%'}},
+  {n:'核对算例',d:'材料 A 按权重相加得 82。',k:'calc',det:{code:'print(85*0.40 + 80*0.30 + 75*0.20 + 90*0.10)',out:'82.0'}}],
+ darkvirome:[
+  {n:'读取样本报告',d:'三张表：新颖度分层、结构比对、qPCR 回传。',k:'ctx',det:{out:'votu_clusters.tsv        63,938 行\nvOTU_00417_rdrp_model.pdb  604 残基\nqpcr_ct_results.csv      195 行'}},
+  {n:'逐项核对来源',d:'每项注释对应一张来源表。',k:'check',det:{out:'新颖度分层  来源 votu_clusters.tsv + ICTV MSL40\n功能注释    来源 结构比对命中表\n检出结果    来源 qPCR 回传表 + 引物覆盖度复核'}},
+  {n:'整理结论',d:'只写能查到出处的内容。',k:'out',det:{think:'三项注释来自三份不同的表。没有出处的推断不写进回答，读的人要能顺着每一句找到那张表。'}}],
+ 'darkvirome/more':[
+  {n:'读取两份记录',d:'送检清单 195 条，qPCR 回传 195 条。',k:'ctx',det:{code:'print(len(sent), len(back))',out:'195 195'}},
+  {n:'按 votu_id 对照',d:'全部对得上，没有遗漏或重复。',k:'calc',det:{out:"{'both': 195, 'left_only': 0, 'right_only': 0}\n重复 0 条"}},
+  {n:'核对改判依据',d:'32 条首轮阴性，引物覆盖度都低于 0.6。',k:'check',det:{out:'覆盖度 < 0.6  32 条\n重设计后出 Ct  32 条 · Ct 31.4 – 33.9\n仍为阴性      0 条'}}],
+ sleep:[
+  {n:'读取分期记录',d:'985 个 epoch，两名评分者一致的有 912 个。',k:'ctx',det:{out:'记录    psg_night_01.edf\nepoch   985（30 s/epoch）\n两人一致  912\n两人分歧  73（单独留出）'}},
+  {n:'计算各阶段一致率',d:'REM 90.5% 最高，N1 63.0% 最低。',k:'calc',det:{out:'W    84.1%\nN1   63.0%\nN2   85.2%\nN3   67.4%\nREM  90.5%\n总体  82.6% · κ 0.76'}},
+  {n:'查看误判去向',d:'N1 有 21% 判成 N2，11% 判成 W。',k:'out',det:{out:'人工判 N1 的 epoch，模型判成：\nN1 63% · N2 21% · W 11% · REM 4% · N3 1%'}}],
+ lit:[
+  {n:'打开保存的检索结果',d:'PubMed，2026-12-23 保存。',k:'ctx',det:{out:'来源  PubMed 摘要快照\n保存时间  2026-12-23\n条数  3'}},
+  {n:'筛选相关论文',d:'3 篇，都研究虚拟细胞扰动预测。',k:'search',det:{think:'这是本地快照，不是这次去各库检索的结果。回答里要说明覆盖范围，不能让人当成全网检索。'}},
+  {n:'提取信息',d:'研究问题、数据和出处。',k:'out',det:{out:'每篇提取：研究问题、使用数据、作者与出处、DOI'}}],
+ 'lit/more':[
+  {n:'打开保存的检索结果',d:'PubMed，2026-12-23 保存。',k:'ctx',det:{out:'来源  PubMed 摘要快照 · 3 条'}},
+  {n:'按研究方法分组',d:'隐空间模型 2 篇，知识图谱模型 1 篇。',k:'calc',det:{out:'隐空间模型    2 篇\n知识图谱模型  1 篇'}}],
+ protein:[
+  {n:'定位条目',d:'UniProt P69905，人血红蛋白 α 链。',k:'ctx',det:{args:'登录号  P69905\n基因  HBA1、HBA2'}},
+  {n:'读取功能注释',d:'血红素结合、氧运输。',k:'search',det:{out:'蛋白名称  Hemoglobin subunit alpha\n配体  heme（每条链 1 个）\n功能  oxygen transport、oxygen binding'}},
+  {n:'核对序列特征',d:'142 个氨基酸，标出铁配位的组氨酸。',k:'calc',det:{out:'长度  142 aa（含起始甲硫氨酸）\n成熟链  141 aa\n配位铁的组氨酸  His87（成熟链编号，对应条目 His88）'}}],
+ 'protein/continue':[
+  {n:'读取序列文件',d:'hbb-seed-300nt.fasta，300 bp。',k:'ctx',det:{args:'文件  hbb-seed-300nt.fasta\n长度  300 bp'}},
+  {n:'续写序列',d:'3 条，每条新增 180 bp。',k:'calc',det:{out:'候选 1/2/3  各新增 180 bp，拼接后各 480 bp'}},
+  {n:'翻译氨基酸',d:'从第 51 位的 ATG 起，每条 143 个。',k:'calc',det:{code:'start = full.index("ATG", 40) + 1\naa = translate(full[start - 1:])\nprint(start, len(aa))',out:'51 143'}},
+  {n:'给出三维结构',d:'每条附 pLDDT。',k:'out',det:{out:'候选 1  平均 pLDDT 86.4\n候选 2  平均 pLDDT 91.0\n候选 3  平均 pLDDT 89.2'}}],
+ 'resist/read':[
+  {n:'读取序列文件',d:'gene_fragment_840bp.fasta，840 bp。',k:'ctx',det:{code:'print(len(seq), round((seq.count("G") + seq.count("C")) / len(seq) * 100, 2))',out:'840 50.48'}},
+  {n:'计算逐位预测',d:'第 2–840 位，四种碱基的概率。',k:'calc',det:{out:'参与位数  839\n最高负对数似然  第 10 位 A · 2.7905 nats'}},
+  {n:'换算指标',d:'负对数似然和信息量。',k:'out',det:{code:'nll  = -math.log(q[base])\ninfo = 2 - entropy(q)   # bits',out:'整体评分  -1.4002 nats/base'}}],
+ 'resist/variant':[
+  {n:'读取参考序列',d:'reference_dna_444nt.fasta，444 bp。',k:'ctx',det:{args:'文件  reference_dna_444nt.fasta\n长度  444 bp'}},
+  {n:'核对替换位置',d:'第 6 位原碱基是 G。',k:'check',det:{code:'print(seq[5])',out:'G'}},
+  {n:'分别评分并相减',d:'−1.199935 减 −1.195333，得 −0.004602。',k:'calc',det:{out:'参考序列  -1.195333\nG6A       -1.199935\n分差      -0.004602'}}],
+ 'resist/score':[
+  {n:'读取序列文件',d:'gene_fragment_840bp.fasta，840 bp。',k:'ctx',det:{args:'文件  gene_fragment_840bp.fasta\n长度  840 bp'}},
+  {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{code:'print(set(seq) <= set("ACGT"))',out:'True'}},
+  {n:'计算整体评分',d:'第 2–840 位取平均。',k:'calc',det:{out:'参与位数  839\n整体评分  -1.4002 nats/base'}}]
 };
 const exampleReplies=[
  ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
@@ -41420,6 +41601,49 @@ modelErr=function(error){
  return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂时不能回答这个问题。':describeModelError(error);
 };
 
+// 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
+for(const [id,tool,project,title,ask,scope,call] of [
+ ['b1','protein','蛋白质序列研究','R5 候选 ΔTm 打分','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
+ ['b2','protein','蛋白质序列研究','Barnase 界面残基扫描','请对 Barnase 界面上的 96 个位点各做一次结构预测。','界面位点清单，96 个。','结构预测'],
+ ['b3','protein','蛋白质序列研究','同源序列批量检索','请给这 48 条序列各查一次同源。','序列清单，48 条。','同源检索'],
+ ['b5','vcell','虚拟细胞','K562 扰动预测对基线','请预测这 320 条 K562 扰动，并和基线比较。','K562 扰动清单，320 条。','扰动预测'],
+ ['score','resist','基因序列分析','候选评分','请给这 3 条候选评分。','候选清单，3 条。','候选评分']
+]){
+ const r=runs().find(r=>r.batch&&!r.parent&&(id==='score'?r.teachingMethod==='score'&&(!r.session||r.session==='example-task-score'):r.batch===id));
+ const thread='example-task-'+id;
+ if(!r||runState.removedThreads?.includes(thread)||r.session&&r.session!==thread)continue;
+ if(!SESSIONS.some(s=>s.id===thread)){
+  const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+  SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+   steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
+    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+r.batch+'\n条数  '+r.entries.length+'\n状态  '+r.state+'\n进度和结果在「任务管理」里查看。'}}]}];
+  const group=chatGroups.find(g=>g.name===project);
+  if(group)group.members.push(thread);
+ }
+ r.session=thread;
+}
+save();keepChatGroups();
+// 旧版本存下来的示例对话没有每一步的记录，换成新的；用户自己的对话不动。
+const freshSteps={'example-nexominer-mine':()=>dvMineMessages()[1],'example-nexominer-struct':()=>dvStructMessages()[1],'example-nexominer-recon':()=>dvReconMessages()[1],
+ 'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};
+for(const s of SESSIONS.filter(s=>s.example))for(const m of CONV[s.id]||[]){
+ if(m.role!=='ai'||m.cot?.steps?.some(x=>x.det)||m.steps?.some(x=>x.det))continue;
+ const fresh=freshSteps[s.id]?.();
+ // 用户在示例里继续追问得到的回答，不是示例本身，保持原样。
+ if(fresh?m.text===fresh.text:exampleTraceSteps[s.id]&&CONV[s.id].indexOf(m)<=(exampleTraceSteps[s.id+'#3']||s.id==='example-weekly-literature'?3:1)){
+  delete m.cot;delete m.steps;
+  if(fresh?.cot)m.cot={...fresh.cot,open:false,set:1};else if(fresh?.steps)m.steps=fresh.steps;
+ }
+}
+// 扰动预测跑完以后，回答要给出结论，不能停在「已提交」。
+for(const m of CONV['example-virtual-cell-drug']||[]){
+ const r=m.role==='ai'&&m.cards?.find(c=>c.t==='virtualCell')&&runs().find(r=>r.id===m.cards.find(c=>c.t==='virtualCell').run);
+ if(r?.state!=='已完成'||!m.text.startsWith('我已引用'))continue;
+ const mean=(d,group)=>cellStats(d,'IL7R',group).mean.toFixed(1),pair=group=>mean(tcellData,group)+' → '+mean(predictedTcells,group);
+ m.text='预测完成。药物 A1 处理后，变化最明显的是 CD4 记忆 T 细胞里的 IL7R：平均表达 '+pair('CD4 memory')+'。\n\n另外两个亚型里，IL7R 基本不变：CD4 初始 T 细胞 '+pair('CD4 naive')+'，CD8 效应 T 细胞 '+pair('CD8 effector')+'。\n\n预测的 H5AD 文件包含 256 份表达谱和 8 个基因，和对照用同一套归一化尺度。数值为示意，不能代替实验验证。';
+}
+save();keepNow();
 // 用户删掉的示例对话，启动时补建的这一份也去掉。
 for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forgetThread(id);
 
@@ -41521,7 +41745,7 @@ view.addEventListener('click',event=>{
 const processOf=window.exampleProcess;
 window.exampleProcess=(m,thread)=>{
  if(m._bare&&!m.steps&&!m.usedTools?.length)return '';
- if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>{const [n,d]=line.split('|');return {k:i?'exec':'ctx',n,d}})};
+ if(!m.cot&&m.steps)m.cot={t:'cot',id:uid('cot'),open:false,steps:m.steps.map((line,i)=>({k:i?'exec':'ctx',...stepOf(line)}))};
  if(!m.cot)processOf(m,thread);
  // 看完整回答时过程默认收起，每段对话都一样；用户点开过的保持点开。
  if(m.cot&&!m.cot.set){m.cot.set=1;m.cot.open=false;}
@@ -41765,12 +41989,12 @@ window.openPlace=()=>{
  const asks=view.querySelectorAll('.turn-me');
  if(asks.length>1)el.scrollTop=Math.max(0,asks[asks.length-1].getBoundingClientRect().top-el.getBoundingClientRect().top-24);
 };
-// Esc 收起右侧面板，焦点回到打开它的那张文件卡片。菜单、弹窗、选词面板开着时，Esc 先归它们。
+// Esc 收起右侧面板，焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!threadDock.open||S.route!=='chat')return;
  if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
- const key=threadDock.active;threadDock.open=false;paintThreadDock();
- (document.querySelector('.art-open[data-artifact="'+CSS.escape(key||'')+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
+ const turn=threadDock.cards.find(c=>c.key===threadDock.active)?.turn;threadDock.open=false;paintThreadDock();
+ (document.querySelector('.art-open[data-turn="'+turn+'"]')||document.getElementById('ask'))?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};
@@ -41854,7 +42078,7 @@ function pdfView(box,pages,key){
  new ResizeObserver(([entry])=>{const w=entry.contentRect.width;if(w&&w!==width){width=w;place();track()}}).observe(scroller);
 }
 
-// 产出文件：文件类型、导出内容、对话里的文件卡片、右侧预览。
+// 产出文件：文件类型、导出内容、对话里的入口、右侧预览。
 // 图片、PDF、CSV、Excel 都是真实可打开的文件，内容取自对话里已有的数据。
 const artifactTypes={
  png:['图片','image'],svg:['图片','image'],jpg:['图片','image'],
@@ -41870,12 +42094,11 @@ function artifactIcon(name){
  return '<span class="art-icon" data-kind="'+kind+'" aria-hidden="true"><svg viewBox="0 0 36 44"><path class="art-page" d="M5 1h18l12 12v26a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z"/><path class="art-fold" d="M23 1v8a4 4 0 0 0 4 4h8"/></svg><b>'+esc(ext.slice(0,5).toUpperCase()||'FILE')+'</b></span>';
 }
 const artifactDown='<svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg>';
-function artifactCards(cards){
- return '<header><strong>产出文件</strong><span>'+cards.length+'</span>'+
-  (cards.length>1?'<button type="button" class="art-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>':'')+'</header><ul>'+
-  cards.map(card=>'<li class="art-card" data-card-key="'+esc(card.key)+'"><button type="button" class="art-open" data-artifact="'+esc(card.key)+'" aria-expanded="false" aria-controls="threadDock" title="'+esc(card.name)+'">'+
-   artifactIcon(card.name)+'<span class="art-text"><span class="art-name"><span>'+esc(card.name.replace(/\.[a-z0-9]+$/i,''))+'</span></span><small>'+(card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件')+'</small></span></button>'+
-   '<button type="button" class="art-down" data-artifact-down="'+esc(card.key)+'" aria-label="下载 '+esc(card.name)+'">'+artifactDown+'</button></li>').join('')+'</ul>';
+// 对话里只留一行入口，文件清单和预览都在右侧面板。
+function artifactEntry(cards){
+ return '<button type="button" class="art-open" data-artifact="'+esc(cards[0].key)+'" data-turn="'+cards[0].turn+'" aria-expanded="false" aria-controls="threadDock">'+
+  '<svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5"/></svg>'+
+  '<span>产出 '+cards.length+' 个文件</span><svg class="art-go" data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
 }
 
 /* ---- 表格 ---- */
@@ -42119,23 +42342,21 @@ window.artifactPreview=async(f,box)=>{
  box.innerHTML=sheetView(parseSeparated(text,ext==='csv'?',':'\t'));return true;
 };
 document.addEventListener('click',event=>{
- const open=event.target.closest('[data-artifact]'),down=event.target.closest('[data-artifact-down]'),all=event.target.closest('[data-artifact-all]');
- const find=key=>threadDock.cards.find(c=>c.key===key);
+ const open=event.target.closest('[data-artifact]'),all=event.target.closest('[data-artifact-all]');
  if(open)toggleArtifact(open.dataset.artifact);
- else if(down){const card=find(down.dataset.artifactDown);if(card)artifactDownload(card)}
- else if(all)artifactDownloadAll([...all.closest('.reply-files').querySelectorAll('[data-artifact]')].map(b=>find(b.dataset.artifact)).filter(Boolean),all);
+ else if(all)artifactDownloadAll(threadDock.cards,all);
 });
 
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, figures:[], files:[], cards:[], fileTabs:[], seen:new Set(), closedFigures:new Set(),
-  active:'files', sourceViews:new Set(), open:false, width:Number(LS.get('thread_dock_width',0))||0
+  session:null, files:[], cards:[], active:'', picked:false, sourceViews:new Set(), open:false, width:Number(LS.get('thread_dock_width',0))||0
 };
 function dockBounds(){
   const side=document.getElementById('side').getBoundingClientRect();
   const available=innerWidth-(side.height>innerHeight*.7?side.width:0);
   const max=Math.max(260,available-(innerWidth>870?Math.min(420,available*.52):310));
-  return {min:Math.min(320,max),max,defaultWidth:Math.min(max,Math.max(368,available*.48))};
+    // 够宽时留给面板多一些，列表和预览才并排；窄的时候对话不能被挤没。
+  return {min:Math.min(360,max),max,defaultWidth:Math.min(max,Math.max(368,available*(available>=1120?.58:.5)))};
 }
 function sizeThreadDock(width){
   const {min,max,defaultWidth}=dockBounds(),w=Math.round(Math.max(min,Math.min(max,width||defaultWidth)));
@@ -42148,7 +42369,7 @@ function sizeThreadDock(width){
 function createThreadDock(){
   const el=document.createElement('aside');
   el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','对话产出');
-  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><div class="dock-tabs" role="tablist" aria-label="对话产出标签页"></div><button class="dock-close" type="button" title="收起分栏" aria-label="收起分栏"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4L15 20"/></svg></button></header><section class="dock-page" role="tabpanel" tabindex="0"></section>';
+  el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整产出面板宽度" tabindex="0"></div><header class="dock-bar"><strong>产出文件</strong><span class="dock-count"></span><button type="button" class="dock-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button><button class="dock-close" type="button" title="收起分栏" aria-label="收起分栏"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4L15 20"/></svg></button></header><div class="dock-body"><section class="dock-list" aria-label="文件列表"><div class="dock-cols" aria-hidden="true"><span>名称</span><span>类型</span><span>产出时间</span></div><ul></ul></section><section class="dock-page" aria-label="文件预览" tabindex="0"></section></div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -42171,39 +42392,35 @@ function createThreadDock(){
     threadDock.open=false;paintThreadDock();
     document.querySelector('[data-thread-ui="files"],.outbar-b')?.focus({preventScroll:true});
   };
-  el.querySelector('.dock-tabs').onwheel=e=>{
-    if(!e.deltaX&&e.currentTarget.scrollWidth>e.currentTarget.clientWidth){
-      e.preventDefault();e.currentTarget.scrollLeft+=e.deltaY;
-    }
-  };
-  el.querySelector('.dock-tabs').onkeydown=e=>{
-    const tabs=[...el.querySelectorAll('[role=tab]')],i=tabs.indexOf(e.target);
-    if(i<0||!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;
-    e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length;
-    tabs[next].click();el.querySelector('[aria-selected=true]').focus();
+  // 上下方向键在文件之间移动，预览跟着换。
+  el.querySelector('.dock-list').onkeydown=e=>{
+    const rows=[...el.querySelectorAll('.dock-row')],i=rows.indexOf(e.target);
+    if(i<0||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const next=rows[e.key==='Home'?0:e.key==='End'?rows.length-1:Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowUp'?-1:1)))];
+    next.focus();next.click();
   };
   window.addEventListener('resize',()=>{if(threadDock.open)sizeThreadDock(threadDock.width)});
   return el;
 }
-function openThreadWorkspace(fileId){
+// 打开右侧面板。给了文件就选中它；没给就停在上次看的那份，没看过就是最新的一份。
+function openThreadWorkspace(key){
   const d=threadDock;
-  const file=d.files.find(f=>f.id===fileId);
-  if(file&&!d.fileTabs.includes(file.id))d.fileTabs.push(file.id);
-  if(file)d.active='file:'+file.id;
+  if(d.cards.some(c=>c.key===key)){d.active=key;d.picked=true;}
   d.open=true;paintThreadDock();
 }
-function openDockFigure(key){
-  threadDock.closedFigures.delete(key);threadDock.active=key;threadDock.open=true;paintThreadDock();
-}
-// 点文件卡片：打开预览；再点一次收起。
+// 点对话里的「产出 N 个文件」：打开面板并选中这一轮的文件；面板正停在这一轮时，再点一次收起。
 function toggleArtifact(key){
   const d=threadDock,card=d.cards.find(c=>c.key===key);
   if(!card)return;
-  if(d.open&&d.active===key){d.open=false;paintThreadDock();return;}
-  // 面板打开后对话变窄会重新折行，把刚点的卡片留在原来的高度。
   const button=view.querySelector('.reply-files [data-artifact="'+CSS.escape(key)+'"]'),top=button?.getBoundingClientRect().top;
-  if(card.node)openDockFigure(key);else openThreadWorkspace(card.file.id);
-  if(button)view.scrollTop+=button.getBoundingClientRect().top-top;
+  if(d.open&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.open=false;paintThreadDock();}
+  else openThreadWorkspace(key);
+  // 对话变宽或变窄会重新折行，把刚点的这一行留在原来的高度。排版落定后再补，位置才对得上。
+  if(!button)return;
+  const box=button.closest('.page-scroll')||view;
+  const keep=()=>{const now=view.querySelector('.reply-files [data-artifact="'+CSS.escape(key)+'"]');if(now)box.scrollTop+=now.getBoundingClientRect().top-top;};
+  keep();requestAnimationFrame(()=>requestAnimationFrame(keep));
 }
 function dockDownloadButton(card){
   const button=document.createElement('button');
@@ -42284,72 +42501,69 @@ function dockFigureSources(items){
   }
   return blocks;
 }
+const pad2=n=>String(n).padStart(2,'0');
+// 今天的只写时刻，更早的带上日期。
+function dockTime(at){
+  const m=String(at||'').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d:\d\d)/);
+  if(!m)return String(at||'—');
+  const now=new Date(),today=now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
+  return m[0].startsWith(today)?m[4]:(m[1]===String(now.getFullYear())?'':m[1]+'-')+m[2]+'-'+m[3]+' '+m[4];
+}
+const cardType=card=>card.node?.matches('seq-view,hemoglobin-views,:has(canvas,seq-view)')?'交互图':artifactTypes[artifactExt(card.name)]?.[0]||'文件';
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
   if(!el)return;
   const visible=d.open&&S.route==='chat';
   document.body.classList.toggle('thread-split',visible);
   el.hidden=!visible;
-  const markExpanded=()=>view.querySelectorAll('[data-artifact]').forEach(b=>{
-    const on=visible&&d.active===b.dataset.artifact;
-    b.setAttribute('aria-expanded',String(on));b.parentElement.classList.toggle('is-open',on);
-  });
+  const rows=d.cards.slice().sort((a,b)=>b.turn-a.turn);
+  if(!rows.some(c=>c.key===d.active)){d.active=rows[0]?.key||'';d.picked=false;}
+  const card=rows.find(c=>c.key===d.active);
+  view.querySelectorAll('.art-open[data-artifact]').forEach(b=>b.setAttribute('aria-expanded',String(visible&&Number(b.dataset.turn)===card?.turn)));
   const page=el.querySelector('.dock-page');
-  if(!visible){markExpanded();page.replaceChildren();return;}
+  if(!visible){page.replaceChildren();return;}
   sizeThreadDock(d.width);
-  const tabs=[...d.figures.filter(f=>!d.closedFigures.has(f.key)),...d.fileTabs.map(id=>d.files.find(f=>f.id===id)).filter(Boolean).map(f=>({key:'file:'+f.id,label:f.name,file:true}))];
-  if(!tabs.length||d.listFiles||d.active==='files')tabs.unshift({key:'files',label:'产出文件',file:true});
-  const active=tabs.find(t=>t.key===d.active)||tabs[0];
-  d.active=active.key;markExpanded();
-  const strip=el.querySelector('.dock-tabs');
-  strip.replaceChildren(...tabs.map(t=>{
-    const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');
-    b.setAttribute('aria-selected',String(t===active));b.tabIndex=t===active?0:-1;
-    b.innerHTML=(t.file?'<svg data-dy-glyph="" viewBox="0 0 24 24"><path d="M3.5 7.2A2.7 2.7 0 0 1 6.2 4.5L9.1 4.5A2.7 2.7 0 0 1 11 5.3L12.4 6.7L17.8 6.7A2.7 2.7 0 0 1 20.5 9.4L20.5 16.8A2.7 2.7 0 0 1 17.8 19.5L6.2 19.5A2.7 2.7 0 0 1 3.5 16.8z"/></svg>':'<svg data-dy-glyph="" viewBox="0 0 24 24"><path d="M7.5 3.5L16.5 3.5A4 4 0 0 1 20.5 7.5L20.5 16.5A4 4 0 0 1 16.5 20.5L7.5 20.5A4 4 0 0 1 3.5 16.5L3.5 7.5A4 4 0 0 1 7.5 3.5A4 4 0 0 0 3.5 7.5L3.5 16.5A4 4 0 0 0 7.5 20.5L16.5 20.5A4 4 0 0 0 20.5 16.5L20.5 7.5A4 4 0 0 0 16.5 3.5L7.5 3.5zM7.5 14.5L10.5 11M10.5 11L13.2 13.2M13.2 13.2L16.5 9"/></svg>')+'<span>'+esc(t.label)+'</span>';
-    b.title=t.label;b.onclick=()=>{d.active=t.key;paintThreadDock()};
-    if(t.key==='files')return b;
-    const group=document.createElement('div');group.className='dock-tab-group';
-    const close=document.createElement('button');close.type='button';close.className='dock-tab-close';
-    close.innerHTML='<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="close"><path d="M5 5L19 19M5 19L19 5"/></svg>';close.title='关闭「'+t.label+'」';close.setAttribute('aria-label',close.title);
-    const dismiss=()=>{
-      if(t.file)d.fileTabs=d.fileTabs.filter(id=>'file:'+id!==t.key);
-      else d.closedFigures.add(t.key);
-      d.sourceViews.delete(t.key);
-      if(d.active===t.key){const i=tabs.indexOf(t);d.active=(tabs[i+1]||tabs[i-1])?.key||'files';}
-      paintThreadDock();strip.querySelector('[aria-selected=true]').focus({preventScroll:true});
-    };
-    close.onclick=dismiss;
-    b.onkeydown=e=>{if(e.key==='Delete'){e.preventDefault();dismiss();}};
-    group.append(b,close);return group;
-  }));
-  const current=strip.querySelector('[aria-selected=true]');
-  (current.closest('.dock-tab-group')||current).scrollIntoView({block:'nearest',inline:'nearest'});
-  page.setAttribute('aria-label',active.label);
+  el.querySelector('.dock-count').textContent=rows.length||'';
+  el.querySelector('.dock-all').hidden=rows.length<2;
+  el.querySelector('.dock-body').classList.toggle('is-empty',!rows.length);
+  // 列表内容没变就只改选中的那一行，焦点和滚动位置都不动。
+  const list=el.querySelector('.dock-list'),ul=list.querySelector('ul'),stamp=JSON.stringify([d.session,rows.map(c=>[c.key,c.name,c.at])]);
+  if(ul.dataset.stamp!==stamp){
+    const focused=ul.contains(document.activeElement)&&document.activeElement.dataset.row;
+    if(!ul.dataset.stamp?.startsWith('['+JSON.stringify(d.session)+','))list.scrollTop=0;
+    ul.dataset.stamp=stamp;
+    ul.innerHTML=rows.map(c=>'<li><button type="button" class="dock-row" data-row="'+esc(c.key)+'" title="'+esc(c.name)+'">'+artifactIcon(c.name)+
+      '<span class="dock-name">'+esc(c.name)+'</span><span class="dock-type">'+cardType(c)+'</span><time title="'+esc(c.at||'')+'">'+esc(dockTime(c.at))+'</time></button></li>').join('');
+    ul.querySelectorAll('.dock-row').forEach(b=>b.onclick=()=>{if(d.active!==b.dataset.row){d.active=b.dataset.row;d.picked=true;paintThreadDock();}});
+    if(focused)[...ul.querySelectorAll('.dock-row')].find(b=>b.dataset.row===focused)?.focus({preventScroll:true});
+  }
+  ul.querySelectorAll('.dock-row').forEach(b=>{
+    const on=b.dataset.row===d.active;
+    if(on===(b.getAttribute('aria-current')==='true'))return;
+    if(on){b.setAttribute('aria-current','true');const box=list.getBoundingClientRect(),r=b.getBoundingClientRect(),head=list.firstElementChild.offsetHeight;
+      if(r.top<box.top+head)list.scrollTop+=r.top-box.top-head;else if(r.bottom>box.bottom)list.scrollTop+=r.bottom-box.bottom;}
+    else b.removeAttribute('aria-current');
+  });
   const previousKey=page.dataset.content,scroll=page.scrollTop;
-  page.dataset.content=d.session+'/'+active.key;
+  page.dataset.content=d.session+'/'+d.active;
+  if(!card){page.innerHTML='<p class="dock-empty">当前对话暂无产出文件</p>';return;}
   // 同一份 PDF 已经打开时原样保留：对话刷新不该打断翻页、缩放和焦点。
   const reading=previousKey===page.dataset.content&&page.querySelector('.pdf-view');
-  if(reading){const f=d.files.find(f=>'file:'+f.id===active.key);if(f?.d?.pages&&f.d.pages()===reading.pdfSource)return;}
+  if(reading&&card.file?.d?.pages&&card.file.d.pages()===reading.pdfSource)return;
   page.replaceChildren();
-  const card=d.cards.find(c=>c.key===active.key);
-  const fileHead=()=>{const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2>'+esc(card.name)+'</h2>';header.append(dockDownloadButton(card));page.append(header);};
-  if(active.node){
-    fileHead();
-    dockView(page,active.key,active.node,()=>dockFigureSources(active.items));
-  }else if(active.key==='files'){
-    page.innerHTML='<h2>产出文件 <small>'+d.cards.length+'</small></h2>'+(d.cards.length?'':'<p class="dock-empty">当前对话暂无产出文件</p>');
-    if(d.cards.length)page.insertAdjacentHTML('beforeend','<section class="reply-files">'+artifactCards(d.cards)+'</section>');
+  const header=document.createElement('header');header.className='dock-file-head';header.innerHTML='<h2 title="'+esc(card.name)+'">'+esc(card.name)+'</h2>';header.append(dockDownloadButton(card));page.append(header);
+  if(card.node){
+    const figure={label:card.label,node:card.node,source:card.source};
+    dockView(page,card.key,card.node,()=>dockFigureSources([figure]));
   }else{
-    const f=d.files.find(f=>'file:'+f.id===active.key);
-    fileHead();
-    const box=document.createElement('article');page.append(box);
+    const f=card.file,box=document.createElement('article');page.append(box);
     // 序列在每条的标题旁复制，表格和文档用下载；代码和文本整份复制。
-    if(f.d?.make&&/\.(py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt)$/i.test(f.name))page.querySelector('.dock-file-head').lastElementChild.before(dockCopy('复制全部内容',async()=>{const data=await f.d.make();return data instanceof Blob?data.text():String(data)},()=>box));
+    if(f.d?.make&&/\.(py|js|ts|sh|json|sql|html|css|xml|yaml|r|txt)$/i.test(f.name))header.lastElementChild.before(dockCopy('复制全部内容',async()=>{const data=await f.d.make();return data instanceof Blob?data.text():String(data)},()=>box));
     (async()=>{if(window.threadWorkspaceFileBody)await window.threadWorkspaceFileBody(f,box);
       else {const pre=document.createElement('pre');pre.textContent=await f.d.make?.()||f.d.note||'暂无内容预览';box.append(pre);}
       if(box.isConnected&&f.r?.virtualCell){
         box.remove();
-        dockView(page,active.key,box,()=>[[f.name,'HTML',dockMarkup(box)]]);
+        dockView(page,card.key,box,()=>[[f.name,'HTML',dockMarkup(box)]]);
       }})().catch(()=>{box.textContent='文件预览暂不可用。'});
   }
   page.scrollTop=previousKey===page.dataset.content?scroll:0;
@@ -42368,9 +42582,9 @@ function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
 }
-// 把一段对话里的图表、代码和写出的文件整理成文件卡片；数据库用同一份清单，两处不会对不上。
+// 把一段对话里的图表、代码和写出的文件整理成一份文件清单，对话里只留一行入口；数据库用同一份清单，两处不会对不上。
 function collectThreadCards(root,files){
-  const figures=[],cards=[],taken=new Set(files.map(f=>f.name));
+  const cards=[],replies=convOf().filter(m=>m.role==='ai'),opened=SESSIONS.find(s=>s.id===S.sid)?.at||'',taken=new Set(files.map(f=>f.name));
   // 同一段对话里不出现两个同名文件，第二个起加序号。
   const unique=name=>{let next=name;for(let i=2;taken.has(next);i++)next=name.replace(/(\.[^.]+)?$/,ext=>'_'+i+ext);taken.add(next);return next;};
   root.querySelectorAll('.turn-ai').forEach((turn,ti)=>{
@@ -42433,30 +42647,28 @@ function collectThreadCards(root,files){
       const name=file?file.name:unique(first.label.replace(/[\s·/、]+/g,'_')+'.'+figureExt(node));
       if(file)own.splice(own.indexOf(file),1);
       node.remove();
-      figures.push({key,label:name,node,items:[first]});
-      cards.push({key,name,node,file});
+      cards.push({key,name,node,file,label:first.label,source:first.source});
     });
     turn.querySelectorAll('.turn-b>[data-kind]').forEach(box=>{if(!box.childNodes.length)box.remove();});
     if(!slot)return;
     for(const file of own)cards.push({key:'file:'+file.id,name:file.name,file});
-    const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;});
-    if(mine.length)slot.innerHTML=artifactCards(mine);else slot.remove();
+    const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;c.at=replies[ti]?.at||opened;});
+    if(mine.length)slot.innerHTML=artifactEntry(mine);else slot.remove();
   });
-  return {figures,cards};
+  return {cards};
 }
 function syncThreadDock(){
   const d=threadDock;
   if(S.route!=='chat'){d.session=null;d.open=false;paintThreadDock();return;}
   const session=S.sid||'new';
-  if(d.session!==session){d.session=session;d.open=false;d.listFiles=false;d.active='files';d.fileTabs=[];d.seen.clear();d.closedFigures.clear();d.sourceViews.clear();}
+  if(d.session!==session){d.session=session;d.open=false;d.active='';d.picked=false;d.sourceViews.clear();}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开产出文件面板';}
-  const {figures,cards}=collectThreadCards(view,d.files);
-  for(const {key} of figures)if(!d.seen.has(key))d.closedFigures.add(key);
-  d.figures=figures;d.cards=cards;
-  if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=cards.length;if(name)name.textContent='产出文件';}
-  d.seen=new Set(figures.map(f=>f.key));
+  d.cards=collectThreadCards(view,d.files).cards;
+  // 没有手动选过文件时，新一轮产出了文件就换到最新的一份。
+  if(!d.picked)d.active='';
+  if(trigger){const count=trigger.querySelector('.num'),name=trigger.querySelector('.outbar-t');if(count)count.textContent=d.cards.length;if(name)name.textContent='产出文件';}
   paintThreadDock();
 }
 const renderBeforeThreadDock=render;
