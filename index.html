@@ -11169,7 +11169,7 @@ function atPanel(){
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，
    把光标前的文字放进去，末尾插一个零宽字符，量它的位置。
    textarea 没有别的办法拿到这个坐标。 */
-function caretXY(ta){
+function caretXY(ta,at=ta.selectionStart){
   const st=getComputedStyle(ta);
   const d=document.createElement('div');
   ['boxSizing','width','paddingTop','paddingRight','paddingBottom','paddingLeft',
@@ -11179,7 +11179,7 @@ function caretXY(ta){
   d.style.position='absolute';d.style.left='-9999px';d.style.top='0';
   d.style.visibility='hidden';d.style.height='auto';
   d.style.whiteSpace='pre-wrap';d.style.overflowWrap='break-word';
-  d.textContent=ta.value.slice(0,ta.selectionStart);
+  d.textContent=ta.value.slice(0,at);
   const sp=document.createElement('span');sp.textContent='\u200b';d.appendChild(sp);
   document.body.appendChild(d);
   const x=sp.offsetLeft, y=sp.offsetTop;
@@ -11192,15 +11192,14 @@ function atPlace(){
   if(!box||!ta)return;
   const wrap=box.parentElement;                       // .ask-b，它是定位参照
   if(!wrap)return;
-  const c=caretXY(ta);
-  const taX=ta.offsetLeft;
-  const w=box.offsetWidth, maxX=wrap.clientWidth-w-8;
-  box.style.left=Math.max(8,Math.min(taX+c.x-12,maxX))+'px';
-  /* 面板贴着整个输入框的外沿出，朝空间大的一侧展开，不盖住正在打的字和下面的按钮。 */
-  const card=(ta.closest('.start-compose,.ask')||wrap).getBoundingClientRect(),base=wrap.getBoundingClientRect().top;
-  const above=card.top-16,below=innerHeight-card.bottom-16,down=below>above;
-  box.style.maxHeight=Math.min(360,Math.max(above,below))+'px';
-  box.style.top=(down?card.bottom-base+8:card.top-base-8)+'px';
+  /* 对齐到「/」或「@」那个字符，不跟着后面打的字走：继续输入时面板不左右移动。 */
+  const c=caretXY(ta,atToken(ta)?.start), field=ta.getBoundingClientRect(), base=wrap.getBoundingClientRect();
+  const x=field.left-base.left+c.x-14, maxX=wrap.clientWidth-box.offsetWidth-8;
+  box.style.left=Math.max(8,Math.min(x,maxX))+'px';
+  /* 贴着这一行的下沿展开；下面放不下（对话页的输入框在窗口底部）就从这一行的上沿往上展开。 */
+  const line=field.top+c.y, below=innerHeight-line-c.lh-18, above=line-18, down=below>=260||below>=above;
+  box.style.maxHeight=Math.min(360,down?below:above)+'px';
+  box.style.top=(down?line+c.lh+6:line-6)-base.top+'px';
   box.style.transform=down?'none':'translateY(-100%)';
   const active=box.querySelector('.is-on');
   if(active&&active.offsetTop+active.offsetHeight>box.clientHeight)box.scrollTop=active.offsetTop+active.offsetHeight-box.clientHeight;
@@ -33814,7 +33813,7 @@ ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.sou
 if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
 if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
 // 筛选词跟着界面一起换过，旧的选择对应过来。
-ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'需处理','失败':ui.tab==='批量任务'?'需处理':'失败'})[s]||s))];
+ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'待处理','需处理':'待处理','失败':ui.tab==='批量任务'?'待处理':'失败'})[s]||s))];
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -33966,7 +33965,7 @@ const btn=(label,action,id='',style='')=>'<button type="button" class="rw-btn '+
 // 存档里的状态不改，显示时换成用户看的词；有完成也有失败的叫「部分失败」，具体原因悬停看。
 const stateName=s=>({'运行中':'进行中','部分成功':'部分失败'})[s]||s;
 // 筛选用的归类：失败和部分失败都要人处理。
-const stateGroup=s=>['排队中','运行中'].includes(s)?'进行中':['部分成功','失败','待补充'].includes(s)?'需处理':s;
+const stateGroup=s=>['排队中','运行中'].includes(s)?'进行中':['部分成功','失败','待补充'].includes(s)?'待处理':s;
 const tone=s=>['已完成','完成','已启用'].includes(s)?'ok':s==='失败'?'error':['部分成功','待补充'].includes(s)?'warn':s==='运行中'?'run':'neutral';
 const tag=(s,why='')=>'<span class="rw-status" data-tone="'+tone(s)+'"'+(why?' tabindex="0" data-tooltip="'+esc(why).replace(/"/g,'&quot;')+'"':'')+'>'+esc(stateName(s))+(why?'<svg class="why" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.4v3.4M8 5.1v.1"/></svg>':'')+'</span>';
 // 失败原因归成几类，后面跟条数和原始说明。先认数据问题：「文件读取超时」属于读数据没成功。
@@ -33981,7 +33980,7 @@ function failureReasons(r){
   return [...groups.values()].sort((a,b)=>b.n-a.n);
 }
 function failureText(r){
-  if(!count(r,'失败')&&stateGroup(r.state)!=='需处理')return '';
+  if(!count(r,'失败')&&stateGroup(r.state)!=='待处理')return '';
   const many=r.entries.length>1,list=failureReasons(r).slice(0,3);
   return list.length?list.map(g=>g.kind+(many?' '+g.n+' 条':'')+'：'+([...g.details].slice(0,2).join('；')||'没有记录原因')).join('\n'):'没有记录失败原因';
 }
@@ -34016,7 +34015,7 @@ const td=c=>'<td>'+c+'</td>';
 const tr=c=>'<tr>'+c.map(td).join('')+'</tr>';
 const short=t=>'<span class="rw-code">'+esc(t??'—')+'</span>';
 function chartBody(r){
-  const categories=[['完成',count(r,'完成'),'#526690'],['失败',count(r,'失败'),'#a74858'],['等待',count(r,'等待'),'#788298'],['已停止',count(r,'已停止'),'#9c9fac']];
+  const categories=[['完成',count(r,'完成'),'#526690'],['失败',count(r,'失败'),'#C4604C'],['等待',count(r,'等待'),'#788298'],['已停止',count(r,'已停止'),'#9c9fac']];
   const bars=categories.map(([name,n,color],i)=>'<g transform="translate(0 '+(55+36*i)+')"><circle cx="12" cy="3" r="5" fill="'+color+'"/><text x="25" y="8">'+name+'</text><rect x="78" y="-7" width="'+(220*n/Math.max(1,r.entries.length))+'" height="17" fill="'+color+'"/><text x="310" y="8">'+n+' 份</text></g>').join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 200" role="img" aria-label="输入文件状态分布，单位为份"><title>输入文件状态分布（份）</title><g font-family="sans-serif" font-size="14" fill="#232735"><text x="8" y="22">输入文件状态分布（份）</text>'+bars+'</g></svg>';
 }
@@ -34074,9 +34073,9 @@ function shortTime(t){
   const day=dayOf(t),clock=stamp(t).slice(-5);
   return day===dayOf(Date.now())?clock:day===dayOf(Date.now()-864e5)?'昨天 '+clock:(day.slice(0,4)===dayOf(Date.now()).slice(0,4)?'':day.slice(0,4)+'/')+stamp(t).slice(0,5);
 }
-const taskOrders={need:'需处理优先',time:'最近更新',name:'任务名称'};
+const taskOrders={need:'待处理',time:'最近更新',name:'任务名称'};
 function sortTasks(list,order){
-  const rank=r=>['需处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
+  const rank=r=>['待处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
   return list.sort((a,b)=>order==='name'?a.name.localeCompare(b.name,'zh'):(order==='need'?rank(a)-rank(b):0)||time.get(b.id)-time.get(a.id)||b.at-a.at);
 }
 const batchTasks=()=>runs().filter(r=>r.batch&&!r.parent).map(batchNow);
@@ -34096,7 +34095,7 @@ function taskState(r){
 }
 // 每行一个主操作，其余收进「…」。
 function taskActs(r){
-  const group=stateGroup(r.state),[label,action]=group==='需处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
+  const group=stateGroup(r.state),[label,action]=group==='待处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
   const running=group==='进行中',ok=!running&&hasOutput(r),id='task-menu-'+r.id.replace(/[^\w-]/g,'_');
   return '<div class="task-acts">'+btn(label,action,r.batch,'link task-main')+'<span class="task-more"><button type="button" class="task-more-btn" data-rw="taskMore" aria-haspopup="true" aria-controls="'+id+'" aria-expanded="false" aria-label="'+esc(r.name)+'的更多操作">'+
     '<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>'+
@@ -34121,7 +34120,7 @@ function taskContent(){
 }
 const statusLabel=list=>list.length>1?'已选 '+list.length+' 种状态':list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','需处理','已停止'];
+  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','待处理','已停止'];
   const selected=ui.statuses;
   const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div>'+['全部状态',...states].map((v,i)=>'<label><input type="checkbox" data-task-state="'+(i?v:'')+'" '+((i?selected.includes(v):!selected.length)?'checked':'')+'>'+v+'</label>').join('')+'</div></details>';
   return page(title('任务管理')+
@@ -34174,7 +34173,7 @@ function batchRunDetail(r){
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+esc(r.source)+(liveThread(r.session)?'　'+btn('查看来源对话','thread',r.session,'link'):'')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
-    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%"></progress>'+
+    '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
     '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+
@@ -34257,7 +34256,7 @@ const toolTaxonomy={
 };
 const toolPaths={
   auto:'<path d="M10.5 4Q11.4 10.6 18 11.5Q11.4 12.4 10.5 19Q9.6 12.4 3 11.5Q9.6 10.6 10.5 4zM18.3 15.8L18.3 20.5M16 18.2L20.6 18.2"/>',
-  settings:'<path d="M3.5 7.8L10.5 7.8M16 7.8L20.5 7.8M3.5 16.2L8 16.2M13.5 16.2L20.5 16.2M10.5 7.8A2.75 2.75 0 1 1 16 7.8A2.75 2.75 0 1 1 10.5 7.8zM8 16.2A2.75 2.75 0 1 1 13.5 16.2A2.75 2.75 0 1 1 8 16.2z"/>',
+  tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
   protein:'<path d="M3.8 6.8A3.2 3.2 0 1 1 10.2 6.8A3.2 3.2 0 1 1 3.8 6.8zM14.2 10.5A3 3 0 1 1 20.2 10.5A3 3 0 1 1 14.2 10.5A3 3 0 1 0 20.2 10.5A3 3 0 1 0 14.2 10.5zM6.1 17.6A2.9 2.9 0 1 1 11.9 17.6A2.9 2.9 0 1 1 6.1 17.6zM10 7.9L14.4 9.5M14.9 12.5L11.3 15.7"/>',
   darkvirome:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7M7.6 11.9L9.6 9.1M9.6 9.1L11.8 12M11.8 12L13.8 9.3"/>',
   vcell:'<path d="M12.4 3.5C17.4 3.5 20.5 7.2 20.5 11.9C20.5 16.6 16.8 20.5 11.9 20.5C7 20.5 3.5 17.3 3.5 12.3C3.5 7.3 7.5 3.5 12.4 3.5C7.5 3.5 3.5 7.3 3.5 12.3C3.5 17.3 7 20.5 11.9 20.5C16.8 20.5 20.5 16.6 20.5 11.9C20.5 7.2 17.4 3.5 12.4 3.5zM7.4 11.2A3.2 3.2 0 1 1 13.8 11.2A3.2 3.2 0 1 1 7.4 11.2zM15.9 15.7L15.9 15.71M16.3 8.8L16.3 8.81"/>',
@@ -34290,7 +34289,7 @@ function scenePicker(){
   }).join('');
   const rows=sceneTools.filter(t=>pluginEnabled(t.key)).map(t=>
     '<button type="button" data-rw="chooseTool" data-id="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+toolIcon(t.key)+'<span>'+toolNameMarkup(t)+'</span></button>').join('');
-  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="选择工具">'+toolIcon('settings')+'</button>'+
+  return '<span class="rw-picker"><button type="button" class="rw-picker-toggle" aria-controls="rw-tool-choices" aria-expanded="false" aria-label="选择工具">'+toolIcon('tool')+'</button>'+
     '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+rows+'</span></span>'+
     (chips?'<span class="rw-chosen-tools">'+chips+'</span>':'');
 }
@@ -34620,7 +34619,7 @@ composer=function(){
     controls.prepend(details);
     for(const e of [...controls.querySelectorAll(':scope > .ctl-sel')])details.lastElementChild.append(e);
   }
-  const ta=t.content.querySelector('textarea');ta.placeholder='描述任务，或引用一份数据继续分析…';
+  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能，输入 @ 引用文件';
   ta.insertAdjacentHTML('beforebegin','<div class="rw-refs">'+referenceChips()+'</div>');
   return t.innerHTML;
 };
@@ -38878,7 +38877,7 @@ function watchOutput(r){
   const file=r.artifact?.file||(count(r,'完成')?outputName(r):'');
   return file?'<span class="watch-file" title="'+esc(file)+'">'+fileMark+'<span>'+esc(file)+'</span></span>':'<span class="watch-none">'+(r.state==='已跳过'?'未执行':'没有产出')+'</span>';
 }
-const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='需处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
+const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='待处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
 const watchName=r=>r.snapshot?.name||r.name;
 const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" aria-label="未读"></span>':'';
 const watchWhen=r=>{const late=r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过';return '<span class="watch-when"'+(late?' data-tooltip="原定 '+stamp(r.due)+'"':'')+'>'+stamp(r.at)+'</span><small>'+esc(r.trigger||'定时触发')+'</small>';};
@@ -39029,7 +39028,7 @@ actions.watchThread=id=>{
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();if(card){card.classList.add('is-target');setTimeout(()=>card.classList.remove('is-target'),1600);}}));
 };
 // 工作台：任务列表（筛选、搜索、排序、翻页）＋ 定时任务 ＋ 最新对话。
-const deskGroups=['全部','进行中','已完成','需处理'],deskSize=5;
+const deskGroups=['全部','进行中','已完成','待处理'],deskSize=5;
 const desk={group:'全部',query:'',find:false,order:'need',page:0};
 // 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
 function deskKeep(change,focus){
@@ -39064,18 +39063,18 @@ function deskFound(){
   return sortTasks(list,desk.order);
 }
 function deskPager(total){
-  const pages=Math.ceil(total/deskSize);
+  const pages=Math.max(1,Math.ceil(total/deskSize)); // 只有一页也留着，旁边的排序框不会左右移动
   const turn=(name,target,glyph)=>'<button type="button" data-rw="deskPage" data-id="'+target+'" aria-label="任务列表'+name+'"'+(target<0||target>=pages?' disabled':'')+'>'+glyph+'</button>';
-  return pages>1?turn('上一页',desk.page-1,'‹')+'<span aria-live="polite">'+(desk.page+1)+' / '+pages+'</span>'+turn('下一页',desk.page+1,'›'):'';
+  return turn('上一页',desk.page-1,'‹')+'<span aria-live="polite">'+(desk.page+1)+' / '+pages+'</span>'+turn('下一页',desk.page+1,'›');
 }
 function deskList(list){
   if(list.length)return batchTaskTable(list.slice(desk.page*deskSize,(desk.page+1)*deskSize));
-  const text=desk.query.trim()?'没有找到「'+desk.query.trim()+'」。':{全部:'还没有任务。在对话里提交多个文件，任务会出现在这里。',进行中:'没有进行中的任务。',已完成:'还没有完成的任务。',需处理:'没有需要处理的任务。'}[desk.group];
+  const text=desk.query.trim()?'没有找到「'+desk.query.trim()+'」。':{全部:'还没有任务。在对话里提交多个文件，任务会出现在这里。',进行中:'没有进行中的任务。',已完成:'还没有完成的任务。',待处理:'没有待处理的任务。'}[desk.group];
   return '<div class="desk-empty">'+hint(text)+(desk.query.trim()?btn('清除筛选','deskClear','','link'):'')+'</div>';
 }
 function deskTasks(){
   const all=batchTasks(),list=deskFound(),number=g=>g==='全部'?all.length:all.filter(r=>stateGroup(r.state)===g).length;
-  const filters=deskGroups.map(g=>'<button type="button" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='需处理'&&number(g)?' is-need':'')+'">'+number(g)+'</span></button>').join('');
+  const filters=deskGroups.map(g=>'<button type="button" data-rw="deskGroup" data-id="'+g+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='待处理'&&number(g)?' is-need':'')+'">'+number(g)+'</span></button>').join('');
   return '<section class="desk-card" id="desk-tasks" aria-labelledby="desk-tasks-title"><header class="desk-head"><h2 id="desk-tasks-title">任务列表</h2>'+
     '<div class="detail-switch" role="group" aria-label="按状态筛选任务">'+filters+'</div><div class="desk-tools">'+
     (desk.find?'<input type="search" data-desk-query value="'+esc(desk.query)+'" placeholder="名称或编号" aria-label="搜索任务">':'')+
@@ -39109,7 +39108,7 @@ function deskPlan({r,plan,fresh}){
   if(!r)return '<li class="desk-run">'+deskDate(plan.next)+'<div class="desk-run-id">'+btn(plan.name,'watchOpen',plan.id,'link')+'<small>'+esc(when)+'</small></div><span class="desk-run-state">未执行</span><p class="desk-out is-none">'+stamp(plan.next)+' 首次执行</p></li>';
   const file=r.artifact?.file||(count(r,'完成')?outputName(r):''),bad=r.state==='失败';
   const out=r.state==='运行中'?'<div class="desk-out">'+watchLive(r)+btn('查看进度','run',r.id,'link')+'</div>':
-    file||bad?'<button type="button" class="desk-out'+(bad?' is-bad':'')+'" data-rw="run" data-id="'+esc(r.id)+'">'+(bad?'':fileMark)+'<span>'+esc(bad?watchWhy(r)||'没有记录失败原因':file)+'</span><b>'+(bad?'查看原因':/\.md$/.test(file)?'查看报告':'查看结果')+deskGo+'</b></button>':
+    file||bad?'<button type="button" class="desk-out'+(bad?' is-bad':'')+'" data-rw="run" data-id="'+esc(r.id)+'">'+(bad?'<svg class="bad-mark" data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5m0 3.4v.1"/></svg>':fileMark)+'<span>'+esc(bad?watchWhy(r)||'没有记录失败原因':file)+'</span><b>'+(bad?'查看原因':/\.md$/.test(file)?'查看报告':'查看结果')+deskGo+'</b></button>':
     '<p class="desk-out is-none">'+esc(r.reason||'这次没有产出文件')+'</p>';
   return '<li class="desk-run">'+deskDate(r.at)+'<div class="desk-run-id">'+(fresh?'<span class="desk-chat-dot" aria-label="有新结果"></span>':'')+btn(watchName(r),'watchThread',r.id,'link')+'<small>'+esc(when)+'</small></div>'+
     '<span class="desk-run-state">'+tag(r.state)+'</span>'+out+'</li>';
@@ -39156,8 +39155,8 @@ function deskStamp(){
 const sinceText=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<1?'刚刚':n<60?n+' 分钟前':n<1440?Math.floor(n/60)+' 小时前':Math.floor(n/1440)+' 天前';};
 const deskClock=()=>{const t=sinceText(deskStamp());return t==='刚刚'?'刚刚更新':'更新于 '+t;};
 function deskSummary(){
-  const need=batchTasks().filter(r=>stateGroup(r.state)==='需处理').length,plans=deskPlans().fresh,{live,fresh}=deskTalks();
-  return [need&&need+' 个任务需要处理',plans&&plans+' 个定时任务有新结果',live.length&&live.length+' 段对话正在回答',fresh.length&&fresh.length+' 段对话有新回复'].filter(Boolean).join('，')||'没有需要处理的事项';
+  const need=batchTasks().filter(r=>stateGroup(r.state)==='待处理').length,plans=deskPlans().fresh,{live,fresh}=deskTalks();
+  return [need&&need+' 个任务待处理',plans&&plans+' 个定时任务有新结果',live.length&&live.length+' 段对话正在回答',fresh.length&&fresh.length+' 段对话有新回复'].filter(Boolean).join('，')||'没有待处理的事项';
 }
 V.researchdesk=()=>page('<div class="research-desk"><header class="rw-head desk-top"><div><h1>工作台</h1><p>'+deskSummary()+'</p></div><div class="desk-top-act">'+
   '<span class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</span>'+
