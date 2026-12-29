@@ -6083,7 +6083,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.6.5</span>　Desktop</small><small data-update-status role="status" hidden></small><small class="about-legal"><a href="https://sso.openxlab.org.cn/protocol/service" target="_blank" rel="noopener">用户协议</a><a href="https://sso.openxlab.org.cn/protocol/privacy" target="_blank" rel="noopener">隐私政策</a></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.6.6</span>　Desktop</small><small data-update-status role="status" hidden></small><small class="about-legal"><a href="https://sso.openxlab.org.cn/protocol/service" target="_blank" rel="noopener">用户协议</a><a href="https://sso.openxlab.org.cn/protocol/privacy" target="_blank" rel="noopener">隐私政策</a></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -13485,7 +13485,7 @@ actions.removeMyFile=key=>{
 }
 
 function rhIcon(kind){
- const paths={calendar:'M7.1 5L16.9 5A3.6 3.6 0 0 1 20.5 8.6L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L7.1 20.5A3.6 3.6 0 0 1 3.5 16.9L3.5 8.6A3.6 3.6 0 0 1 7.1 5zM3.5 10L20.5 10M8 3L8 7M16 3L16 7M8 14.3L11 14.3M8 17L14 17',layers:'M6.9 3.5L12.1 3.5A3.4 3.4 0 0 1 15.5 6.9L15.5 12.1A3.4 3.4 0 0 1 12.1 15.5L6.9 15.5A3.4 3.4 0 0 1 3.5 12.1L3.5 6.9A3.4 3.4 0 0 1 6.9 3.5zM19 8.4A3.2 3.2 0 0 1 20.5 11.1L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L11.1 20.5A3.2 3.2 0 0 1 8.4 19A3.2 3.2 0 0 0 11.1 20.5L16.9 20.5A3.6 3.6 0 0 0 20.5 16.9L20.5 11.1A3.2 3.2 0 0 0 19 8.4',goal:'M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12zM8 12A4 4 0 1 1 16 12A4 4 0 1 1 8 12zM12 12L12 12.01',chart:'M5.1 12L6.2 12A1.6 1.6 0 0 1 7.8 13.6L7.8 18.9A1.6 1.6 0 0 1 6.2 20.5L5.1 20.5A1.6 1.6 0 0 1 3.5 18.9L3.5 13.6A1.6 1.6 0 0 1 5.1 12zM11.45 3.5L12.55 3.5A1.6 1.6 0 0 1 14.15 5.1L14.15 18.9A1.6 1.6 0 0 1 12.55 20.5L11.45 20.5A1.6 1.6 0 0 1 9.85 18.9L9.85 5.1A1.6 1.6 0 0 1 11.45 3.5zM17.8 8L18.9 8A1.6 1.6 0 0 1 20.5 9.6L20.5 18.9A1.6 1.6 0 0 1 18.9 20.5L17.8 20.5A1.6 1.6 0 0 1 16.2 18.9L16.2 9.6A1.6 1.6 0 0 1 17.8 8z',search:'M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7',check:'M8 12l3 3 5-6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',play:'M10 8.5v7l5.5-3.5zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',bell:'M12 3.5A5.7 5.7 0 0 0 6.3 9.2C6.3 13.2 5.1 14.2 4.4 15.4A1 1 0 0 0 5.3 16.9L18.7 16.9A1 1 0 0 0 19.6 15.4C18.9 14.2 17.7 13.2 17.7 9.2A5.7 5.7 0 0 0 12 3.5zM9.8 20C11.1 20.9 12.9 20.9 14.2 20C12.9 20.9 11.1 20.9 9.8 20',book:'M12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6C14 18.2 16.3 17.7 18.8 17.9A1.6 1.6 0 0 0 20.5 16.3L20.5 6.1A1.6 1.6 0 0 0 19 4.5C16.4 4.3 14 4.8 12 6.3C14 4.8 16.4 4.3 19 4.5A1.6 1.6 0 0 1 20.5 6.1L20.5 16.3A1.6 1.6 0 0 1 18.8 17.9C16.3 17.7 14 18.2 12 19.6C10 18.2 7.7 17.7 5.2 17.9A1.6 1.6 0 0 1 3.5 16.3L3.5 6.1A1.6 1.6 0 0 1 5 4.5C7.6 4.3 10 4.8 12 6.3zM12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6z',message:'M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',protein:'M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z'};
+ const paths={calendar:'M7.1 5L16.9 5A3.6 3.6 0 0 1 20.5 8.6L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L7.1 20.5A3.6 3.6 0 0 1 3.5 16.9L3.5 8.6A3.6 3.6 0 0 1 7.1 5zM3.5 10L20.5 10M8 3L8 7M16 3L16 7M8 14.3L11 14.3M8 17L14 17',layers:'M6.9 3.5L12.1 3.5A3.4 3.4 0 0 1 15.5 6.9L15.5 12.1A3.4 3.4 0 0 1 12.1 15.5L6.9 15.5A3.4 3.4 0 0 1 3.5 12.1L3.5 6.9A3.4 3.4 0 0 1 6.9 3.5zM19 8.4A3.2 3.2 0 0 1 20.5 11.1L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L11.1 20.5A3.2 3.2 0 0 1 8.4 19A3.2 3.2 0 0 0 11.1 20.5L16.9 20.5A3.6 3.6 0 0 0 20.5 16.9L20.5 11.1A3.2 3.2 0 0 0 19 8.4',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',goal:'M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12zM8 12A4 4 0 1 1 16 12A4 4 0 1 1 8 12zM12 12L12 12.01',chart:'M5.1 12L6.2 12A1.6 1.6 0 0 1 7.8 13.6L7.8 18.9A1.6 1.6 0 0 1 6.2 20.5L5.1 20.5A1.6 1.6 0 0 1 3.5 18.9L3.5 13.6A1.6 1.6 0 0 1 5.1 12zM11.45 3.5L12.55 3.5A1.6 1.6 0 0 1 14.15 5.1L14.15 18.9A1.6 1.6 0 0 1 12.55 20.5L11.45 20.5A1.6 1.6 0 0 1 9.85 18.9L9.85 5.1A1.6 1.6 0 0 1 11.45 3.5zM17.8 8L18.9 8A1.6 1.6 0 0 1 20.5 9.6L20.5 18.9A1.6 1.6 0 0 1 18.9 20.5L17.8 20.5A1.6 1.6 0 0 1 16.2 18.9L16.2 9.6A1.6 1.6 0 0 1 17.8 8z',search:'M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7',check:'M8 12l3 3 5-6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',play:'M10 8.5v7l5.5-3.5zM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',bell:'M12 3.5A5.7 5.7 0 0 0 6.3 9.2C6.3 13.2 5.1 14.2 4.4 15.4A1 1 0 0 0 5.3 16.9L18.7 16.9A1 1 0 0 0 19.6 15.4C18.9 14.2 17.7 13.2 17.7 9.2A5.7 5.7 0 0 0 12 3.5zM9.8 20C11.1 20.9 12.9 20.9 14.2 20C12.9 20.9 11.1 20.9 9.8 20',book:'M12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6C14 18.2 16.3 17.7 18.8 17.9A1.6 1.6 0 0 0 20.5 16.3L20.5 6.1A1.6 1.6 0 0 0 19 4.5C16.4 4.3 14 4.8 12 6.3C14 4.8 16.4 4.3 19 4.5A1.6 1.6 0 0 1 20.5 6.1L20.5 16.3A1.6 1.6 0 0 1 18.8 17.9C16.3 17.7 14 18.2 12 19.6C10 18.2 7.7 17.7 5.2 17.9A1.6 1.6 0 0 1 3.5 16.3L3.5 6.1A1.6 1.6 0 0 1 5 4.5C7.6 4.3 10 4.8 12 6.3zM12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6z',message:'M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',protein:'M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z'};
  return paths[kind]?'<svg class="rh-icon" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[kind]+'"/></svg>':'';
 }
 const literatureBrief=`你是我的科研文献助理。请每周执行一次文献检索，关注指定领域的新研究，并用中文撰写周报。
@@ -13766,7 +13766,7 @@ actions.watchList=()=>changeTab('定时任务');
 actions.chatReadAll=()=>{
   const fresh=threadWork().filter(w=>w.fresh),out=fresh.filter(w=>!w.subs.length&&!w.wait&&!w.live).length;
   for(const w of fresh)readThread(w.id,false);
-  save();researchHistoryList();deskKeep(()=>{},'#desk-tasks .detail-switch [aria-pressed=true]');
+  save();researchHistoryList();deskKeep(()=>{},'#wb-tasks .wb-tabs [aria-pressed=true]');
   if(fresh.length)toast('已把 '+fresh.length+' 段对话标为已读'+(out?'，其中 '+out+' 段只有新回复，已从列表移出，在侧栏仍能找到':''));
 };
 // 所有计划的执行记录汇在一页：可以按计划筛、只看未读。
@@ -14031,30 +14031,29 @@ window.threadMarks=()=>Object.fromEntries(threadWork().filter(w=>w.id).map(w=>{
 window.threadTasks=id=>{const w=threadWork().find(w=>w.id===id);return w?[...w.subs,...w.plans]:[];};
 const atMs=at=>{const t=Date.parse(String(at||'').replace(' ','T'));return Number.isFinite(t)?t:0;};
 // 工作台：左边任务列表按对话分组，右边定时任务。要紧的任务逐条列，跑完看过的合成一行。
-const deskGroups=['全部','有更新','待处理','进行中','已完成'],deskLead=3,deskStep=20,deskMax=60;
-const desk={group:'全部',query:'',find:false,limit:deskMax,more:{},top:0,off:false,planTop:0}; // top 是列表自己的滚动位置
+const deskGroups=['全部','有更新','待处理','进行中','已完成'],deskFirst=4,deskStep=20,deskMax=60;
+const desk={group:'全部',query:'',find:false,limit:deskMax,more:{},top:0}; // top 是列表自己的滚动位置
 // 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
 function deskKeep(change,focus){
   const view=document.getElementById('view'),box=view.querySelector('.page-scroll')||view,top=box.scrollTop;
   change();render();
-  const next=document.getElementById('view').querySelector('.page-scroll')||view,desk=next.querySelector('.research-desk')||next.closest('.research-desk');
+  const next=document.getElementById('view').querySelector('.page-scroll')||view,desk=next.querySelector('.wb')||next.closest('.wb');
   const lack=top-(next.scrollHeight-next.clientHeight);
   if(lack>0&&desk)desk.style.paddingBottom=lack+'px';
   next.scrollTop=top;
   (typeof focus==='function'?focus():document.querySelector(focus))?.focus({preventScroll:true});
 }
 const deskReset=()=>{Object.assign(desk,{limit:deskMax,more:{},top:0});};
-actions.deskGroup=id=>deskKeep(()=>{desk.group=id;deskReset();},'#desk-tasks .detail-switch [data-id="'+id+'"]');
+actions.deskGroup=id=>deskKeep(()=>{desk.group=id;deskReset();},'#wb-tasks .wb-tabs [data-id="'+id+'"]');
 // 搜索平时收成一个图标；收起时清掉关键词，不留一个看不见的筛选。
-actions.deskFind=()=>deskKeep(()=>{desk.find=!desk.find;if(!desk.find&&desk.query){desk.query='';deskReset();}},()=>document.querySelector(desk.find?'[data-desk-query]':'#desk-tasks [data-rw=deskFind]'));
-actions.deskClear=()=>deskKeep(()=>{Object.assign(desk,{group:'全部',query:'',find:false});deskReset();},'#desk-tasks .detail-switch [aria-pressed=true]');
+actions.deskFind=()=>deskKeep(()=>{desk.find=!desk.find;if(!desk.find&&desk.query){desk.query='';deskReset();}},()=>document.querySelector(desk.find?'[data-desk-query]':'#wb-tasks [data-rw=deskFind]'));
+actions.deskClear=()=>deskKeep(()=>{Object.assign(desk,{group:'全部',query:'',find:false});deskReset();},'#wb-tasks .wb-tabs [aria-pressed=true]');
 actions.deskRefresh=()=>{
   tickWatch();for(const r of runs())if(r.largeFasta)fastaProgress(r);
   deskStamp();runState.deskAt=Date.now();save();
   deskKeep(()=>{},'[data-rw=deskRefresh]');
   document.querySelector('[data-rw=deskRefresh]')?.classList.add('is-spin');
 };
-const deskIcon=path=>'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
 // 一段对话在某个筛选下有没有要显示的内容。筛选上的数字和列表用同一个判断，两边不会对不上。
 const deskHas={
   全部:w=>w.wait||w.live||w.reply||w.subs.length,
@@ -14063,10 +14062,9 @@ const deskHas={
   进行中:w=>w.live||w.subs.some(s=>s.group==='进行中'),
   已完成:w=>w.subs.some(s=>s.group==='已完成')
 };
-const deskCount=(all,g)=>all.filter(w=>deskHas[g](w)).length;
 // 命中的对话和其中命中的任务。待处理排在最前，其次是有更新的、进行中的，再按更新时间。
-function deskFound(all=threadWork()){
-  const q=desk.query.trim().toLowerCase(),g=desk.group,list=[];
+function deskFound(all=threadWork(),g=desk.group){
+  const q=desk.query.trim().toLowerCase(),list=[];
   for(const w of all.filter(w=>deskHas[g](w))){
     const titled=!q||[w.title,w.session&&projectOf(w.id),w.wait?.name].join(' ').toLowerCase().includes(q);
     const subs=w.subs.filter(s=>(g==='全部'||(g==='有更新'?s.fresh:s.group===g))&&(titled||s.text.includes(q)));
@@ -14076,9 +14074,9 @@ function deskFound(all=threadWork()){
   return list.sort((a,b)=>rank(a)-rank(b)||b.at-a.at);
 }
 const projectOf=id=>chatGroups.find(g=>g.members.includes(id))?.name||'';
-actions.deskMore=id=>deskKeep(()=>{desk.more[id]=desk.more[id]?0:deskStep;},()=>document.querySelector('#desk-tasks [data-rw=deskMore][data-id="'+CSS.escape(id)+'"]'));
-actions.deskNext=id=>{const n=desk.more[id];deskKeep(()=>{desk.more[id]=n+deskStep;},()=>document.querySelectorAll('#desk-tasks .desk-conv[data-of="'+CSS.escape(id)+'"] .is-rest')[n]?.querySelector('.sub-name'));};
-actions.deskRest=()=>{const n=desk.limit;deskKeep(()=>{desk.limit=n+deskMax;},()=>document.querySelectorAll('#desk-tasks .desk-conv')[n]?.querySelector('button'));};
+actions.deskMore=id=>deskKeep(()=>{desk.more[id]=desk.more[id]?0:deskFirst;},()=>document.querySelector('#wb-tasks [data-rw=deskMore][data-id="'+CSS.escape(id)+'"]'));
+actions.deskNext=id=>{const n=desk.more[id];deskKeep(()=>{desk.more[id]=n+deskStep;},()=>document.querySelectorAll('#wb-tasks .wb-sub[data-of="'+CSS.escape(id)+'"]')[n]?.querySelector('.wb-subname'));};
+actions.deskRest=()=>{const n=desk.limit;deskKeep(()=>{desk.limit=n+deskMax;},()=>document.querySelectorAll('#wb-tasks .wb-conv')[n]?.querySelector('button'));};
 // 去确认：回到对话，停在等待确认的那张卡片。
 actions.deskConfirm=id=>{
   selectThread(id);
@@ -14088,127 +14086,121 @@ actions.deskConfirm=id=>{
     card?.querySelector('button.primary,textarea,button')?.focus({preventScroll:true});
   }));
 };
-actions.deskLater=id=>{const m=CONV[id]?.at(-1);if(!m)return;m.later=true;save();keepNow();researchHistoryList();deskKeep(()=>{},'#desk-tasks .detail-switch [aria-pressed=true]');toast('已移出待确认，仍可在对话里提交');};
+actions.deskLater=id=>{const m=CONV[id]?.at(-1);if(!m)return;m.later=true;save();keepNow();researchHistoryList();deskKeep(()=>{},'#wb-tasks .wb-tabs [aria-pressed=true]');toast('已移出待确认，仍可在对话里提交');};
 const attr=text=>esc(text).replace(/"/g,'&quot;');
-const deskBtn=(label,action,id,about,cls='')=>'<button type="button" class="rw-btn link desk-act'+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" aria-label="'+attr(label+'：'+about)+'">'+label+'</button>';
-const deskDot=(mark,why)=>'<span class="desk-mark"'+(mark?' data-mark="'+mark+'" role="img" aria-label="'+attr(why)+'" data-tooltip="'+attr(why)+'"':'')+'></span>';
-const subWhy=text=>text?'<p class="sub-why" title="'+attr(text)+'">'+esc(text)+'</p>':'';
-const deskTone=s=>({待确认:'warn',部分成功:'warn',待补充:'warn',失败:'bad'})[s]||'';
-const deskGo='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L20 12M13 5L20 12M20 12L13 19"/></svg>';
-// 工作台只有一种行：名称、一句说明、状态。整行点开；只有要动手的多一个按钮，跟在说明后面。
-const deskName=(cls,name,main,title=name)=>'<button type="button" class="rw-btn link '+cls+'" data-rw="'+main[1]+'" data-id="'+attr(main[2])+'" title="'+attr(title)+'" aria-label="'+attr(main[0]+'：'+name)+'"><span>'+esc(name)+'</span>'+deskGo+'</button>';
-const deskDo=(main,name)=>['处理异常','去确认'].includes(main[0])?deskBtn(main[0],main[1],main[2],name):'';
-const deskRow=({cls='',tone='',of='',name,say='',state='',main,also=''})=>'<li class="desk-sub '+cls+'"'+(tone?' data-tone="'+tone+'"':'')+' data-of="'+attr(of)+'" data-rw="'+main[1]+'" data-id="'+attr(main[2])+'">'+
-  deskName('sub-name',name,main)+'<div class="sub-say">'+say+also+deskDo(main,name)+'</div>'+state+'</li>';
 const saySpan=text=>'<span title="'+attr(text)+'">'+esc(text)+'</span>';
-// 任务和对话同名时写处理了多少条，不把同一句话写两遍。
-const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'批量任务 · '+s.r.entries.length+' 条':s.name;
-// 说明回答「现在怎么样了」：在跑写进度，跑完写产出，停下写停在哪。
-function taskSay(r){
-  const total=r.entries.length,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
-  if(stateGroup(r.state)==='待处理')return subWhy(failureText(r).replace(/\n/g,'；')||r.need||'没有记录原因');
-  if(r.state==='运行中')return taskRing(r)+saySpan(done+' / '+total+(bad?'，'+bad+' 条失败':''));
-  if(r.state==='排队中')return saySpan(total+' 条等待执行');
-  if(r.state==='已停止')return saySpan('停在 '+done+' / '+total+' 条');
-  return saySpan(r.artifact?.file||(done===total?total+' 条':done+' / '+total+' 条')); // 文件名只是任务名加后缀时不重复写
-}
-const taskRow=(s,w,rest)=>deskRow({cls:(s.fresh?'is-fresh':'')+(rest?' is-rest':''),tone:deskTone(s.r.state),of:w.id,name:nameOf(s,w),state:tag(s.r.state),say:taskSay(s.r),main:[...taskMain(s.r),s.r.batch]});
-const waitRow=w=>deskRow({cls:'is-wait',tone:'warn',of:w.id,name:w.wait.name,state:tag('待确认'),say:w.wait.why?saySpan(w.wait.why):'',main:['去确认','deskConfirm',w.id],also:deskBtn('暂不处理','deskLater',w.id,w.wait.name,' is-quiet')});
-const deskStage=x=>ringMark(x.total?x.step/x.total:0)+saySpan((x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+x.stage);
-const liveRow=w=>deskRow({cls:'is-live',of:w.id,name:'正在回答',state:tag('运行中'),say:'<span class="sub-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>',main:['查看进度','thread',w.id]});
-const newReply='<span class="rw-status" data-tone="run">新回复</span>';
-const replyRow=w=>{const m=(CONV[w.id]||[]).findLast(m=>m.role==='ai'),text=String(m?.text||'').replace(/[#*`>]/g,'').replace(/\s+/g,' ').trim().slice(0,120);
-  return deskRow({cls:'is-reply',of:w.id,name:text||'新回复',state:newReply,main:['查看回复','thread',w.id]});};
+const wbGo='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L20 12M13 5L20 12M20 12L13 19"/></svg>';
 const deskFold='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9L12 15M12 15L18 9"/></svg>';
 const deskChat='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H12l-4.5 3.5V17h-2a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>';
+// 工作台每一行最后都是同一个「查看详情」：对话行去对话（等确认的停在那张卡片），只有一个任务的直接进任务，任务行进任务。
+const wbDetail=(action,id,about,cls='')=>'<button type="button" class="rw-btn wb-act'+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" aria-label="'+attr('查看详情：'+about)+'">查看详情</button>';
+// 搜索命中的字标出来；没在搜索时原样输出。
+function wbHit(text){
+  const q=desk.query.trim().toLowerCase(),low=String(text).toLowerCase();
+  if(!q)return esc(text);
+  let out='',at=0,i;
+  while((i=low.indexOf(q,at))>=0){out+=esc(text.slice(at,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>';at=i+q.length;}
+  return out+esc(text.slice(at));
+}
+const wbName=(cls,name,action,id,title=name,go=wbGo)=>'<button type="button" class="rw-btn link '+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" title="'+attr(title)+'"><span>'+(cls==='wb-name'&&action!=='thread'?esc(name):wbHit(name))+'</span>'+go+'</button>';
+// 任务和对话同名时写处理了多少条，不把同一句话写两遍。
+const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'批量任务 · '+s.r.entries.length+' 条':s.name;
+// 说明回答「现在怎么样了」，只有文字：在跑写数量，跑完写产出，失败写原因，停下写停在哪。
+function taskSayText(r){
+  const total=r.entries.length,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
+  if(stateGroup(r.state)==='待处理')return failureText(r).replace(/\n/g,'；')||r.need||'没有记录原因';
+  if(r.state==='运行中')return done+' / '+total+(bad?'，'+bad+' 条失败':'');
+  if(r.state==='排队中')return total+' 条等待执行';
+  if(r.state==='已停止')return '停在 '+done+' / '+total+' 条';
+  return r.artifact?.file||(done===total?total+' 条':done+' / '+total+' 条'); // 文件名只是任务名加后缀时不重复写
+}
+const deskStage=x=>saySpan((x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+x.stage);
 // 属于项目的对话用项目图标，和侧栏同一套；没有项目的用对话图标。
 function convIcon(id){
   const g=chatGroups.find(g=>g.members.includes(id));if(!g)return deskChat;
   if(Object.hasOwn(groupIconPaths,g.icon))return projectIcon(g.icon);
   return window.projectSymbol?.(g.name)||projectIcon('文件夹');
 }
-// 合成的那一行：写清各种状态有几个，要处理的用琥珀色。
-function restText(rest,lead){
-  const states=['部分失败','失败','待补充','进行中','排队中','已停止','已完成'],n={};
-  for(const s of rest){const k=stateName(s.r.state);n[k]=(n[k]||0)+1;}
-  const kinds=Object.keys(n).sort((a,b)=>states.indexOf(a)-states.indexOf(b)),need=k=>stateGroup(k==='部分失败'?'部分成功':k)==='待处理';
-  if(kinds.length===1)return (lead?'另有 ':'')+rest.length+' 个任务'+(need(kinds[0])?'<em>'+kinds[0]+'</em>':kinds[0]);
-  return (lead?'另有 ':'')+rest.length+' 个任务：'+kinds.map(k=>need(k)?'<em>'+n[k]+' 个'+k+'</em>':n[k]+' 个'+k).join('，');
+// 一条行只写一个状态：等确认、失败、部分失败、进行中、排队中、已停止、已完成，取最要紧的那个。
+const wbOrder=['待确认','失败','部分成功','待补充','运行中','排队中','已停止','已完成'];
+// 几个任务合成一句：各种状态有几个，要紧的写在前面。
+function wbCount(subs){
+  const n={},order=['失败','部分失败','待补充','进行中','排队中','已停止','已完成'];
+  for(const s of subs){const k=stateName(s.r.state);n[k]=(n[k]||0)+1;}
+  return subs.length+' 个任务：'+Object.keys(n).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>n[k]+' 个'+k).join('、');
 }
-// 一段对话一组。等确认、待处理、正在回答、刚有变化、进行中的逐条列，最多三个；其余合成一行，点开列在它下面，这一行自己不动。
-function deskConv(w){
-  const g=desk.group,urgent=[];
-  if(w.wait&&['全部','有更新','待处理'].includes(g))urgent.push({html:()=>waitRow(w)});
-  urgent.push(...w.shown.filter(s=>s.group==='待处理').map(s=>({s})));
-  if(w.live&&['全部','进行中'].includes(g))urgent.push({html:()=>liveRow(w)});
-  urgent.push(...w.shown.filter(s=>s.group!=='待处理'&&(s.fresh||s.group==='进行中')).map(s=>({s})));
-  const lead=urgent.slice(0,deskLead),told=new Set(lead.map(x=>x.s));
-  let rest=w.shown.filter(s=>!told.has(s));
-  if(rest.length===1){lead.push({s:rest[0]});rest=[];}
-  if(!lead.length&&!rest.length)lead.push({html:()=>replyRow(w)});
-  const open=rest.length?desk.more[w.id]||0:0,left=open?rest.length-open:0,dot=markDot(w),replied=w.reply&&w.shown.length;
-  return '<li class="desk-conv" data-of="'+attr(w.id)+'"><div class="conv-head"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'>'+(w.id?'<span class="conv-ic">'+convIcon(w.id)+deskDot(dot,markWhy(w,false)||dotWhy[dot]||'')+'</span>'+
-    deskName('conv-name',w.title,['打开对话','thread',w.id])+(replied?newReply:'')
-    :'<span class="conv-ic">'+deskIcon('<path d="m12 3.5 9 4.5-9 4.5L3 8zM3 12.5l9 4.5 9-4.5"/>')+'</span><b class="conv-name"><span>'+esc(w.title)+'</span></b>')+'</div><ul>'+lead.map(x=>x.html?x.html():taskRow(x.s,w)).join('')+
-    (rest.length?'<li class="desk-rest"><button type="button" class="conv-more" data-rw="deskMore" data-id="'+attr(w.id)+'" aria-expanded="'+!!open+'"><span>'+restText(rest,lead.length)+'</span>'+deskFold+'</button></li>':'')+
-    (open?rest.slice(0,open).map(s=>taskRow(s,w,1)).join(''):'')+
-    (left>0?'<li class="desk-rest"><button type="button" class="conv-more" data-rw="deskNext" data-id="'+attr(w.id)+'"><span>再列 '+Math.min(deskStep,left)+' 个</span></button></li>':'')+'</ul></li>';
+const replyText=w=>{const m=(CONV[w.id]||[]).findLast(m=>m.role==='ai');return String(m?.text||'').replace(/[#*`>]/g,'').replace(/\s+/g,' ').trim().slice(0,120);};
+// 展开后的任务：任务名、原因或产出、状态、查看详情。和上一条原因一样的写「同上」。
+function wbSub(s,w,last,same){
+  const main=taskMain(s.r),name=nameOf(s,w),say=taskSayText(s.r);
+  return '<li class="wb-sub'+(last?' is-last':'')+'" data-of="'+attr(w.id)+'" data-rw="'+main[1]+'" data-id="'+attr(s.r.batch)+'">'+wbName('wb-subname',name,main[1],s.r.batch,name,'')+
+    '<span class="wb-subsay" title="'+attr(say)+'">'+(same?'同上':esc(say))+'</span><span class="wb-state">'+tag(s.r.state)+'</span><span class="wb-do">'+wbDetail(main[1],s.r.batch,name,' is-text')+'</span></li>';
 }
+// 一段对话一条行：图标、名称、一句现状、状态标签、查看详情。任务多于一个时可以展开。
+function wbConv(w,first){
+  const g=desk.group,waitOn=!!w.wait&&['全部','有更新','待处理'].includes(g),liveOn=!!w.live&&['全部','进行中'].includes(g),subs=w.shown,one=subs.length===1?subs[0]:null;
+  const has=new Set(subs.map(s=>s.r.state));if(waitOn)has.add('待确认');if(liveOn)has.add('运行中');
+  const state=wbOrder.find(s=>has.has(s))||[...has][0]||'',say=[];
+  if(waitOn)say.push(saySpan('等你确认：'+w.wait.name+(w.wait.why?'，'+w.wait.why:'')));
+  if(liveOn)say.push('<span class="wb-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>');
+  if(one)say.push(saySpan(nameOf(one,w)+' · '+taskSayText(one.r)));
+  else if(subs.length)say.push(saySpan((waitOn||liveOn?'另有 ':'')+wbCount(subs)));
+  if(!say.length)say.push(saySpan(replyText(w)||'新回复'));
+  const open=subs.length>1?desk.more[w.id]||0:0,shown=open?subs.slice(0,open):[],left=subs.length-shown.length;
+  const mark=w.reply?'新回复':subs.some(s=>s.fresh&&s.group==='已完成')?'刚完成':'';
+  const go=waitOn?['deskConfirm',w.id]:one?[taskMain(one.r)[1],one.r.batch]:w.id?['thread',w.id]:['deskMore',w.id];
+  let prev='';
+  return '<li class="wb-conv'+(first?' is-first':'')+'" data-of="'+attr(w.id)+'"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'><span class="wb-tile">'+(w.id?convIcon(w.id):rhIcon('layers'))+'</span>'+
+    '<div class="wb-text"><div class="wb-line">'+(w.id?wbName('wb-name',w.title,'thread',w.id,w.title,''):'<b class="wb-name"><span>'+esc(w.title)+'</span></b>')+(mark?'<em class="wb-new">'+mark+'</em>':'')+
+    (subs.length>1?'<button type="button" class="wb-fold" data-rw="deskMore" data-id="'+attr(w.id)+'" aria-expanded="'+!!open+'" aria-label="'+(open?'收起':'展开')+' '+subs.length+' 个任务">'+deskFold+'</button>':'')+(w.id?'<i class="wb-go" aria-hidden="true">'+wbGo+'</i>':'')+'</div>'+
+    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+(waitOn?'<button type="button" class="rw-btn link wb-later" data-rw="deskLater" data-id="'+attr(w.id)+'" aria-label="'+attr('暂不处理：'+w.wait.name)+'">暂不处理</button>':'')+'</div></div>'+
+    '<span class="wb-state">'+(state?tag(state):'')+'</span><span class="wb-do">'+wbDetail(go[0],go[1],w.title)+'</span></li>'+
+    shown.map((s,i)=>{const say=taskSayText(s.r),same=say===prev;prev=say;return wbSub(s,w,i===shown.length-1&&left<=0,same);}).join('')+
+    (open&&left>0?'<li class="wb-rest" data-of="'+attr(w.id)+'"><button type="button" class="rw-btn link wb-more" data-rw="deskNext" data-id="'+attr(w.id)+'"><span>另有 '+left+' 个任务</span><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>':'');
+}
+const wbRank=w=>deskHas.待处理(w)?1:w.fresh?2:deskHas.进行中(w)?3:4;
 function deskList(list){
-  if(list.length)return '<ul class="desk-convs">'+list.slice(0,desk.limit).map(deskConv).join('')+'</ul>'+(list.length>desk.limit?'<button type="button" class="conv-more is-end" data-rw="deskRest" data-id=""><span>再列 '+Math.min(deskMax,list.length-desk.limit)+' 段对话</span></button>':'');
+  if(list.length){let prev=0;return '<ul class="wb-convs">'+list.slice(0,desk.limit).map(w=>{const r=wbRank(w),first=prev&&r!==prev;prev=r;return wbConv(w,first);}).join('')+'</ul>'+(list.length>desk.limit?'<button type="button" class="rw-btn link wb-more is-end" data-rw="deskRest" data-id=""><span>再列 '+Math.min(deskMax,list.length-desk.limit)+' 段对话</span></button>':'');}
   const q=desk.query.trim(),text=q?'没有找到「'+q+'」。':{全部:'没有需要查看的任务。对话有新回复，或者从对话里提交了任务，会列在这里。',有更新:'没有新的更新。',待处理:'没有待处理的任务。',进行中:'没有正在进行的任务。',已完成:'还没有完成的任务。'}[desk.group];
-  return '<div class="desk-empty"><span class="conv-ic">'+(q?deskIcon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'):desk.group==='待处理'?deskIcon('<path d="m5 12.5 4.5 4.5L19 7.5"/>'):deskChat)+'</span>'+hint(text)+(q?btn('清除筛选','deskClear','',''):desk.group==='全部'?btn('新建对话','newThread','',''):'')+'</div>';
+  return '<div class="wb-empty"><span class="wb-tile">'+(q?'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>':desk.group==='待处理'?'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':deskChat)+'</span>'+hint(text)+(q?btn('清除筛选','deskClear','',''):desk.group==='全部'?btn('新建对话','newThread','',''):'')+'</div>';
 }
-// 定时任务：和左边同一种行。第一行名称和状态，第二行这次的结果；下次时间和周期在悬停提示和详情里。
-const planStage=r=>{const n=r.steps?.length||1,i=Math.min(r.step||0,n-1);return ringMark((r.step||0)/n)+saySpan('第 '+(i+1)+' / '+n+' 步 · '+(r.steps?.[i]||'正在执行'));};
+// 定时任务：一个任务一张卡片。名称和这次执行的状态、进展的描述、上次执行的时间；整张点开看详情。
+const planStage=r=>{const n=r.steps?.length||1,i=Math.min(r.step||0,n-1);return saySpan('第 '+(i+1)+' / '+n+' 步 · '+(r.steps?.[i]||'正在执行'));};
 const runAct=r=>[r.state==='运行中'?'查看进度':stateGroup(r.state)==='待处理'?'处理异常':r.state==='已完成'&&(r.artifact||count(r,'完成'))?'查看结果':'查看详情','run',r.id];
 function planNextText(p){
   if(!p.next)return '';
   const day=dayOf(p.next),at=stamp(p.next);
   return (day===dayOf(Date.now())?'今天':day===dayOf(Date.now()+864e5)?'明天':at.slice(0,5))+' '+at.slice(-5);
 }
-function planSay(p,off){
-  const r=p.r,line=r?watchLine(r):'';
-  if(!r)return saySpan(off?'没有执行过':p.plan.next?planNextText(p.plan)+' 首次执行':'没有下次执行');
-  if(r.state==='运行中')return '<span class="sub-live" data-watch-say="'+attr(r.id)+'">'+planStage(r)+'</span>';
-  if(off)return saySpan('最近一次'+stateName(r.state)+(line?'，'+line:''));
-  if(stateGroup(r.state)==='待处理')return subWhy(watchWhy(r)||'没有记录失败原因');
-  return saySpan((p.plan?'':'计划已删除，')+(line||stateName(r.state)));
-}
+// 停用的计划不在工作台列出（去「管理」里看）；刚有结果还没看过、或者还在跑的照常列。
 const planOff=p=>!!p.plan&&!p.plan.enabled&&!p.fresh&&p.r?.state!=='运行中';
-function planRow(p){
-  const r=p.r,off=planOff(p),need=planNeeds(p),main=!r?['查看计划','watchOpen',p.plan.id]:off?['查看详情','run',r.id]:runAct(r);
-  const mark=need?'need':p.fresh?'new':'',next=p.plan?.enabled&&p.plan.next?'\n下次执行 '+stamp(p.plan.next)+'，'+stPlan(p.plan):'';
-  const state=off||!r?'<span class="rw-status" data-tone="muted">'+(off?planState(p.plan):'未执行')+'</span>':tag(r.state);
-  return '<li class="desk-conv desk-plan'+(p.fresh?' is-fresh':'')+(off?' is-off':'')+'"'+(need?' data-tone="bad"':'')+' data-plan="'+attr(p.plan?.id||r.plan)+'" data-rw="'+main[1]+'" data-id="'+attr(main[2])+'">'+
-    '<div class="conv-head"><span class="conv-ic">'+rhIcon('calendar')+deskDot(mark,need?'执行失败':'有新结果')+'</span>'+deskName('conv-name',p.name,main,p.name+next)+state+'</div>'+
-    '<div class="sub-say">'+planSay(p,off)+(need?deskDo(main,p.name):r&&r.state!=='运行中'?'<time>'+shortTime(p.at)+'</time>':'')+'</div></li>';
+function wbPlan(p){
+  const r=p.r,main=!r?['watchOpen',p.plan.id]:['run',r.id];
+  const next=p.plan?.enabled&&p.plan.next?'\n下次执行 '+stamp(p.plan.next)+'，'+stPlan(p.plan):'';
+  const say=!r?saySpan('还没有执行过'):r.state==='运行中'?'<span class="wb-live" data-watch-say="'+attr(r.id)+'">'+planStage(r)+'</span>':
+    saySpan(stateGroup(r.state)==='待处理'?watchWhy(r)||'没有记录失败原因':(p.plan?'':'计划已删除，')+(watchLine(r)||stateName(r.state)));
+  const when=!r?(p.plan.next?planNextText(p.plan)+' 首次执行':'没有下次执行'):r.state==='运行中'?shortTime(r.at)+' 开始执行':'上次执行 '+shortTime(p.at);
+  return '<li class="wb-plan'+(p.fresh?' is-fresh':'')+'" data-plan="'+attr(p.plan?.id||r.plan)+'" data-rw="'+main[0]+'" data-id="'+attr(main[1])+'"><span class="wb-tile">'+rhIcon('clock')+'</span>'+
+    '<div class="wb-text"><div class="wb-line">'+wbName('wb-name',p.name,main[0],main[1],p.name+next)+'<span class="wb-state">'+(r?tag(r.state):'<span class="rw-status" data-tone="neutral">未执行</span>')+'</span></div>'+
+    '<div class="wb-say">'+(p.fresh&&!planNeeds(p)?'<em class="wb-new">新结果</em>':'')+say+'</div><time class="wb-when">'+esc(when)+'</time></div></li>';
 }
 const planShow=6;
-actions.deskOff=()=>deskKeep(()=>{desk.off=!desk.off;},'#desk-plans [data-rw=deskOff]');
-// 停用的计划合成一行，点开列在下面；只有一个就直接列。
-function planAllList(list){
-  const off=list.filter(planOff),fold=off.length>1,main=fold?list.filter(p=>!planOff(p)):list,n={};
-  for(const p of off){const k=planState(p.plan);n[k]=(n[k]||0)+1;}
-  const kinds=Object.keys(n),text=kinds.length===1?off.length+' 个'+kinds[0]:off.length+' 个已停用：'+kinds.map(k=>n[k]+' 个'+k).join('，');
-  return '<ul class="desk-plans">'+main.slice(0,planShow).map(planRow).join('')+'</ul>'+
-    (main.length>planShow?'<button type="button" class="conv-more plan-more" data-rw="watchList" data-id=""><span>查看全部 '+list.length+' 个</span></button>':'')+
-    (fold?'<button type="button" class="conv-more plan-more" data-rw="deskOff" data-id="" aria-expanded="'+desk.off+'"><span>'+text+'</span>'+deskFold+'</button>'+(desk.off?'<ul class="desk-plans">'+off.slice(0,planShow).map(planRow).join('')+'</ul>':''):'');
-}
 function deskPlanCard(){
-  const list=planItems();
-  return '<section id="desk-plans" aria-labelledby="desk-plans-title"><header class="desk-head"><h2 id="desk-plans-title">定时任务'+(list.length?' <span class="num">'+list.length+'</span>':'')+'</h2><div class="desk-tools">'+
-    (list.length?btn('执行记录','tab','执行记录','link')+btn('管理','watchList','','link')+'</div></header><div class="plan-box">'+planAllList(list)+'</div>':
-      '</div></header><div class="desk-empty"><span class="conv-ic">'+rhIcon('calendar')+'</span>'+hint('还没有定时任务。设好周期后按时执行，结果会列在这里。')+btn('新建定时任务','watchEdit','','')+'</div>')+'</section>';
+  const list=planItems().filter(p=>!planOff(p));
+  return '<section id="wb-plans" aria-labelledby="wb-plans-title"><header class="wb-head"><h2 id="wb-plans-title">定时任务'+(list.length?' <span class="num">'+list.length+'</span>':'')+'</h2><div class="wb-tools">'+
+    btn('执行记录','tab','执行记录','link')+btn('管理','watchList','','link')+'</div></header>'+
+    (list.length?'<ul class="wb-cards">'+list.slice(0,planShow).map(wbPlan).join('')+'</ul>'+(list.length>planShow?'<button type="button" class="rw-btn link wb-more is-end" data-rw="watchList" data-id=""><span>查看全部 '+list.length+' 个</span></button>':''):
+      '<div class="wb-empty is-card">'+hint('还没有定时任务。设好周期后按时执行，结果会列在这里。')+btn('新建定时任务','watchEdit','','')+'</div>')+'</section>';
 }
 function deskTasks(all){
   const list=deskFound(all),fresh=all.some(w=>w.fresh);
-  const filters=deskGroups.map(g=>{const n=deskCount(all,g);return '<button type="button" data-rw="deskGroup" data-id="'+g+'" title="'+({'全部':'有任务或有新回复的对话','有更新':'有新回复，或者任务刚有变化','待处理':'等你确认，或者有失败要处理','进行中':'排队中和正在执行的','已完成':'已经跑完的'}[g]||'')+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='待处理'&&n?' is-need':'')+'">'+n+'</span></button>';}).join('');
-  return '<section id="desk-tasks" aria-labelledby="desk-tasks-title"><header class="desk-head"><h2 id="desk-tasks-title">任务列表</h2>'+
-    '<div class="desk-tools">'+
-    (fresh?btn('全部标为已读','chatReadAll','','link'):'')+(desk.find?'<input type="search" data-desk-query value="'+esc(desk.query).replace(/"/g,'&quot;')+'" placeholder="对话、项目或任务" aria-label="搜索对话和任务">':'')+
-    '<button type="button" class="desk-ic" data-rw="deskFind" aria-label="'+(desk.find?'收起搜索':'搜索对话和任务')+'" aria-expanded="'+desk.find+'">'+deskIcon(desk.find?'<path d="m6 6 12 12M18 6 6 18"/>':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</button>'+
-    '</div><div class="detail-switch" role="group" aria-label="按状态筛选">'+filters+'</div></header><div class="desk-list">'+deskList(list)+'</div></section>';
+  const filters=deskGroups.map(g=>{const n=deskFound(all,g).length;return '<button type="button" class="'+(n||g==='全部'?'':'is-zero')+'" data-rw="deskGroup" data-id="'+g+'" title="'+({'全部':'有任务或有新回复的对话','有更新':'有新回复，或者任务刚有变化','待处理':'等你确认，或者有失败要处理','进行中':'排队中和正在执行的','已完成':'已经跑完的'}[g]||'')+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='待处理'&&n?' is-need':'')+'">'+n+'</span></button>';}).join('');
+  // 搜索向左展开，「全部标为已读」一直在最右，位置不动。
+  return '<section id="wb-tasks" aria-labelledby="wb-tasks-title"><header class="wb-head"><h2 id="wb-tasks-title">任务列表</h2><div class="wb-tools">'+
+    (desk.find?'<input type="search" data-desk-query value="'+attr(desk.query)+'" placeholder="对话、项目或任务" aria-label="搜索对话和任务">':'')+
+    '<button type="button" class="wb-ic" data-rw="deskFind" aria-label="'+(desk.find?'收起搜索':'搜索对话和任务')+'" aria-expanded="'+desk.find+'"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true">'+(desk.find?'<path d="m6 6 12 12M18 6 6 18"/>':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</svg></button>'+
+    '<button type="button" class="rw-btn link" data-rw="chatReadAll" data-id=""'+(fresh?'':' disabled')+'>全部标为已读</button>'+
+    '</div></header><div class="wb-tabs" role="group" aria-label="按状态筛选">'+filters+'</div><div class="wb-list">'+deskList(list)+'</div></section>';
 }
 document.addEventListener('input',e=>{
   if(!e.target.matches('[data-desk-query]'))return;
@@ -14218,10 +14210,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.matches?.('[data-desk-query]')){e.preventDefault();actions.deskFind();}});
 // 只重画列表，搜索框和输入法不受影响。
 function deskPaint(){
-  const body=document.querySelector('#desk-tasks .desk-list');if(!body)return;
+  const body=document.querySelector('#wb-tasks .wb-list');if(!body)return;
   body.innerHTML=deskList(deskFound());body.scrollTop=desk.top;
+  // 页签上的数字跟着搜索变
+  const all=threadWork();document.querySelectorAll('#wb-tasks .wb-tabs button').forEach(b=>{const g=b.dataset.id,n=deskFound(all,g).length,num=b.querySelector('.num');num.textContent=n;num.classList.toggle('is-need',g==='待处理'&&n>0);b.classList.toggle('is-zero',!n&&g!=='全部');});
 }
-document.addEventListener('scroll',e=>{if(e.target.matches?.('#desk-tasks .desk-list'))desk.top=e.target.scrollTop;else if(e.target.matches?.('#desk-plans .plan-box'))desk.planTop=e.target.scrollTop;},{capture:true,passive:true});
+document.addEventListener('scroll',e=>{if(e.target.matches?.('#wb-tasks .wb-list'))desk.top=e.target.scrollTop;},{capture:true,passive:true});
 // 更新于：任务的状态或进度最后一次变化，或手动刷新的时间。
 function deskStamp(){
   let sign=0;
@@ -14236,22 +14230,9 @@ function deskStamp(){
 }
 const sinceText=t=>{const n=Math.max(0,Math.floor((Date.now()-t)/60000));return n<1?'刚刚':n<60?n+' 分钟前':n<1440?Math.floor(n/60)+' 小时前':Math.floor(n/1440)+' 天前';};
 const deskClock=()=>{const t=sinceText(deskStamp());return t==='刚刚'?'刚刚更新':'更新于 '+t;};
-function deskSummary(all){
-  const need=deskCount(all,'待处理'),fresh=deskCount(all,'有更新'),live=all.filter(w=>w.live).length,plans=planItems(),bad=plans.filter(planNeeds).length,news=plans.filter(p=>p.fresh&&!planNeeds(p)).length;
-  const go=(n,text,action,id,cls='')=>n?'<button type="button" class="desk-jump'+cls+'" data-rw="'+action+'" data-id="'+id+'">'+n+' '+text+'</button>':'';
-  return [go(need,'段对话待处理','deskGroup','待处理',' is-need'),go(bad,'个定时任务执行失败','deskPlanBad','',' is-need'),
-    go(fresh,'段有更新','deskGroup','有更新'),go(live,'段正在回答','deskGroup','进行中'),go(news,'个定时任务有新结果','deskPlanNews','')].filter(Boolean).join('，')||'没有待处理的事项';
-}
-// 只有一个失败的直接打开那一次；多个就列出失败的执行记录。
-actions.deskPlanBad=()=>{
-  const bad=planItems().filter(planNeeds);
-  if(bad.length===1)return actions.run(bad[0].r.id);
-  ui.recordPlan='';changeTab('执行记录');ui.unreadOnly=false;ui.statuses=['失败'];render();
-};
-actions.deskPlanNews=()=>{ui.recordPlan='';changeTab('执行记录');ui.unreadOnly=true;render();};
-V.researchdesk=()=>{const all=threadWork();return page('<div class="research-desk"><header class="rw-head desk-top"><div><h1>工作台</h1><p>'+deskSummary(all)+'</p></div><div class="desk-top-act">'+
-  '<span class="desk-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</span>'+
-  '<button type="button" class="desk-ic" data-rw="deskRefresh" aria-label="刷新">'+deskIcon('<path d="M20 11A8 8 0 0 0 6 6L3 9L6 6A8 8 0 0 1 20 11zM3 4L3 9M3 9L8 9M4 13A8 8 0 0 0 18 18L21 15L18 18A8 8 0 0 1 4 13zM21 20L21 15M21 15L16 15"/>')+'</button>'+
+V.researchdesk=()=>{const all=threadWork();return page('<div class="wb"><header class="rw-head wb-top"><h1>工作台</h1><div class="wb-top-act">'+
+  '<span class="wb-updated" data-desk-clock data-tooltip="'+stamp(deskStamp())+'">'+deskClock()+'</span>'+
+  '<button type="button" class="wb-ic" data-rw="deskRefresh" aria-label="刷新"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8 8 0 0 0 6 6L3 9L6 6A8 8 0 0 1 20 11zM3 4L3 9M3 9L8 9M4 13A8 8 0 0 0 18 18L21 15L18 18A8 8 0 0 1 4 13zM21 20L21 15M21 15L16 15"/></svg></button>'+
   btn('新建对话','newThread','','primary')+'</div></header>'+deskTasks(all)+deskPlanCard()+'</div>');};
 // 停在工作台时，时间会走，后台任务有变化也要跟上。
 let deskSeen='';
@@ -14282,7 +14263,7 @@ setInterval(()=>{
   if([...boxes].some(b=>!live.some(x=>x.id===b.dataset.chatLive)))return watchRefresh();
   for(const box of boxes){
     const x=live.find(item=>item.id===box.dataset.chatLive);
-    if(x)box.innerHTML=box.closest('#desk-tasks')?deskStage(x):chatStage(x);
+    if(x)box.innerHTML=box.closest('#wb-tasks')?deskStage(x):chatStage(x);
   }
 },700);
 window.threadScheduleMenu=(id,row)=>watchPlans().filter(p=>p.session===id).map(p=>row('schedule-now:'+esc(p.id),'立即执行')+row('schedule-toggle:'+esc(p.id),p.enabled?'暂停计划':'恢复计划')).join('');
@@ -14335,9 +14316,8 @@ function readHere(){
   if(seen){save();researchHistoryList();}
 }
 render=function(){
-  const result=renderBeforeWatchRead.apply(this,arguments),list=document.querySelector('#desk-tasks .desk-list');
+  const result=renderBeforeWatchRead.apply(this,arguments),list=document.querySelector('#wb-tasks .wb-list');
   if(list)list.scrollTop=desk.top; // 列表在面板里滚动，重画后回到原处
-  const plans=document.querySelector('#desk-plans .plan-box');if(plans)plans.scrollTop=desk.planTop;
   readHere();return result;
 };
 document.addEventListener('visibilitychange',readHere);
@@ -14348,7 +14328,7 @@ const view=document.getElementById('view');
 // [放标题的容器, 固定在上面的部分, 固定在下面的部分]
 const frames=[
  ['.page.chat:not(.is-land)','.rw-chat-title','.chat-ask'],
- ['.research-desk','.rw-head'],
+ ['.wb','.rw-head'],
  ['.td-sheet','.detail-header'],
  ['.ms-main','.ms-header,.ms-toolbar'],
  ['.page.rw-page','.rw-head,.rw-tabs,.rw-filters,.tool-bar,.my-files-title,.file-controls,.detail-header,.settings-menu'],
@@ -14449,13 +14429,15 @@ const CELL_SCENES={
  login:{at:[.50,.50],size:.60,tilt:-.40,ink:1,reach:9,cycle:['helix','divide','cell']},
  home:{at:[.24,.17],size:.42,tilt:-.98,ink:.60,reach:.62,cycle:['helix','cell','divide']},
 };
+// 启动界面和登录页同一个位置、同一个大小，形态不自己轮换，由加载进度一步步推着走：细胞、分裂、双螺旋。
+CELL_SCENES.launch={...CELL_SCENES.login,cycle:['cell'],hand:true,morph:2.1};
 // 首页之外都是内容：形体原地淡出，不移动也不变形，只留底纹很慢地起伏。
 CELL_SCENES.page={...CELL_SCENES.home,ink:.34,form:0};
-const CELL_QUIET='.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
+const CELL_QUIET='.launch-logo,.launch-state,.thread-controls,.iteration-head>*,.login-slogan,#desktop-login main .primary,#desktop-login .login-logo,#desktop-login footer,.login-auth,.login-account,.start-greeting h1,.quick-research,.rw-head h1,.rd-heading h2,.rd-heading .rw-btn,.skill-section>header h2,.db-tabs,.rw-tabs,.my-files-title,.rw-hint,.detail-header,.detail-summary,.settings-content .lbl,.me-hd .col,.detail-switch,.file-search,.skill-search,.tool-bar .rw-filters,.skill-note,.page>h1,.rw-chat-title,.turn-ai .turn-p,.turn-ai .turn-acts,.rw-section-head,.settings-menu';
 function cellField(first='page'){
  const PITCH=10,HOLD=1.2,MORPH=9,QUIET=16,OVER=2;
  const canvas=document.createElement('canvas');canvas.className='cell-field';canvas.setAttribute('aria-hidden','true');
- canvas.show=()=>{};canvas.repaint=()=>{};
+ canvas.show=canvas.repaint=canvas.become=canvas.ripple=canvas.match=()=>{};canvas.moment=()=>null;
  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true});
  if(!gl)return canvas;
  const css=getComputedStyle(document.documentElement);
@@ -14528,7 +14510,7 @@ function cellField(first='page'){
   // 颜色只有 256 级，每次至少走一级，保证能走到头。
   gl_FragColor=was+sign(d)*min(abs(d),max(abs(d)*vec4(K,K,K,G),vec4(1./255.)));}`;
  const print=`precision highp float;
- uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T,H;uniform vec3 M,A,B,E;
+ uniform sampler2D S;uniform vec2 N,R;uniform float P,D,I,T,H;uniform vec3 M,A,B,E;uniform vec4 Z;uniform float J;
  void main(){
   vec2 s=vec2(gl_FragCoord.x/D,R.y-gl_FragCoord.y/D),cell=floor(s/P),c=(cell+.5)*P;
   vec2 u=vec2((cell.x+.5)/N.x,1.-(cell.y+.5)/N.y),h=.25/N;
@@ -14539,13 +14521,17 @@ function cellField(first='page'){
   // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
   float near=M.z*calm*exp(-dot(away,away)/12000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I)*H;
+  // 开场：形体跟着涟漪走到哪里亮到哪里。
+  if(J>0.)tone*=smoothstep(-20.,150.,Z.z-length(c-Z.xy));
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
   float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
+  // 一圈涟漪从一点往外走，经过的底纹点变大一点、深一点。
+  float ring=Z.w*calm*exp(-pow((length(c-Z.xy)-Z.z)/46.,2.));r+=ring*(1.35-min(r,1.35)*.5);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
   vec3 col=mix(A,B,max(lit,(1.-I)*.75));
   float body=smoothstep(.015,.08,tone),k=smoothstep(r+.55/D,r-.55/D,length(s-c));
-  col=mix(mix(E,col,body),B,near*.4);
-  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+near*.06*(1.-body);
+  col=mix(mix(E,col,body),B,max(near*.4,ring*.75*(1.-body)));
+  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5)*(1.-body);
   k=min(k,1.);gl_FragColor=vec4(col*k,k);}`;
  function program(fragment){
   const p=gl.createProgram();
@@ -14571,6 +14557,7 @@ function cellField(first='page'){
  const raw=plate();let ink=[plate(),plate()];
  gl.disable(gl.BLEND);
  const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const wave={x:0,y:0,r:0,a:0,age:9};
  const pointer={x:0,y:0,on:0,ax:0,ay:0,a:0};
  let name=CELL_SCENES[first]?first:'page',now=null,goal=null,visible=false,frame=0,last=0,clock=20,fromTime=20,toTime=20,lost=false,cols=0,rows=0,zones=[],speed=[0,0,0,0,0,0,0],calm=0,born=0,idle=false,drift=20;
  // step：现在在循环里的第几个形态；from/to/part：正在从哪个形态变到哪个形态，变了多少。
@@ -14612,6 +14599,7 @@ function cellField(first='page'){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ink[0].texture);
   press.use();press.unit('S',0);press.set('N',cols,rows);press.set('R',w,h);press.set('P',PITCH);press.set('D',canvas.height/h);press.set('I',now[4]);press.set('T',drift);press.set('H',now[6]);
   press.set('M',pointer.ax,pointer.ay,pointer.a*(.4+.6*now[6]));
+  press.set('Z',wave.x,wave.y,wave.r,wave.a);press.set('J',wave.open&&wave.age<1.9?1:0);
   press.set('A',...rgb('--v3-dot-ink','#0E2A4A'));press.set('B',...rgb('--v3-dot-lit','#0E8C8C'));press.set('E',...rgb('--v3-dot-base','#8AA0B0'));
   gl.drawArrays(gl.TRIANGLES,0,3);
  }
@@ -14626,8 +14614,9 @@ function cellField(first='page'){
    const off=v-goal[i],push=(speed[i]+pull*off)*dt,next=goal[i]+(off+push)*decay;speed[i]=(speed[i]-pull*push)*decay;
    if(Math.abs(next-goal[i])<.0008&&Math.abs(speed[i])<.0008){speed[i]=0;return goal[i];}
    busy=true;return next;});
-  if(live()&&part<1){part=Math.min(1,part+dt/MORPH);busy=true;}
-  else if(live()&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
+  if(live()&&part<1){part=Math.min(1,part+dt/(CELL_SCENES[name].morph||MORPH));busy=true;}
+  else if(live()&&!CELL_SCENES[name].hand&&(held+=dt)>HOLD){const cycle=CELL_SCENES[name].cycle;step=(step+1)%cycle.length;become(CELL_FORMS[cycle[step]]);}
+  if(wave.age<1.9){wave.age+=dt;wave.r=wave.reach*(1-Math.pow(1-Math.min(1,wave.age/1.9),2.2));wave.a=Math.min(1,wave.age/.12)*Math.pow(Math.max(0,1-wave.age/1.9),1.4);busy=true;}else wave.a=0;
   const p=pointer,follow=(key,to,rate,near)=>{const next=Math.abs(to-p[key])<near?to:p[key]+(to-p[key])*(1-Math.exp(-dt*rate));busy||=next!==to;p[key]=next;};
   follow('ax',p.x,7,.5);follow('ay',p.y,7,.5);follow('a',p.on,p.on===1?3.5:1.4,.004);
   return busy;
@@ -14681,6 +14670,11 @@ function cellField(first='page'){
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
  canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();wake();};
+ // 启动界面用：换成指定形态；从一点荡开一圈；把这一刻的姿态交给另一块点阵接着画，两块画面对得上。
+ canvas.become=(next,now)=>{const f=CELL_FORMS[next];if(f===undefined||f===to)return;become(f);if(now){from=f;part=1;}wake();};
+ canvas.ripple=(x,y,open=false)=>{if(still.matches)return;Object.assign(wave,{x,y,open,age:0,r:0,a:0,reach:Math.hypot(canvas.clientWidth,canvas.clientHeight)*.9});wake();};
+ canvas.moment=()=>({clock:toTime,drift});
+ canvas.match=at=>{if(!at||plain())return;step=0;from=to=CELL_FORMS[CELL_SCENES[name].cycle[0]];part=1;held=0;clock=fromTime=toTime=at.clock;drift=at.drift;if(goal){now=[...goal];speed.fill(0);}born=2;paint(0);wake();};
  return canvas;
 }
 
@@ -14722,7 +14716,7 @@ function cellField(first='page'){
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.5</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.6</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
@@ -19600,7 +19594,7 @@ function confirmRemoval(message,onConfirm){
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
-    let desired=table.closest('.research-desk')?248:68;
+    let desired=68;
     for(const r of rows){
       for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
       r.more.hidden=true;
@@ -19612,7 +19606,7 @@ function confirmRemoval(message,onConfirm){
       const style=getComputedStyle(r.host.closest('td'));
       desired=Math.max(desired,r.widths.reduce((a,b)=>a+b,0)+r.gap*(r.items.length-1)+parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+2);
     }
-    const share=table.closest('.research-desk') ? .27 : table.closest('.ext-results') ? .25 : .22;
+    const share=table.closest('.ext-results') ? .25 : .22;
     const width=table.closest('[data-dataset-body]')?(innerWidth<=600?68:188):Math.min(Math.ceil(desired),Math.max(94,Math.min(320,Math.round(scroll.clientWidth*share))));
     table.style.setProperty('--row-action-width',width+'px');
     // Keep reference and download aligned across files with different extra actions.
@@ -19790,4 +19784,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=d564fa67"><link rel="stylesheet" href="home.css?v=c9a157e9"><link rel="stylesheet" href="v3.css?v=dcfc668f"></body></html>
+<link rel="stylesheet" href="workspace.css?v=df2bc3f8"><link rel="stylesheet" href="home.css?v=1d1d4180"><link rel="stylesheet" href="v3.css?v=09acb7fe"></body></html>
