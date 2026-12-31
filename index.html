@@ -3808,7 +3808,6 @@ html[data-mvp-skin] dialog.rw-dialog{
   width:min(560px,calc(100vw - 32px));max-width:calc(100vw - 32px);
   max-height:calc(100dvh - 32px);box-sizing:border-box;padding:0;overflow:hidden
 }
-html[data-mvp-skin] dialog.rw-dialog.watch-create-dialog{width:min(840px,calc(100vw - 32px))}
 html[data-mvp-skin] .rw-dialog>form{display:flex;flex-direction:column;max-height:calc(100dvh - 34px);gap:0;margin:0}
 html[data-mvp-skin] .rw-dialog>form>h2,
 html[data-mvp-skin] .rw-dialog .rw-dialog-actions{flex:none;margin:0;padding:16px var(--dialog-pad)}
@@ -3819,10 +3818,6 @@ html[data-mvp-skin] .rw-dialog>form>.rw-dialog-body{
 .rw-dialog-body>:first-child{margin-top:0}
 .rw-dialog-body>:last-child{margin-bottom:0}
 .rw-dialog-body :is(input,textarea,select,fieldset){min-width:0;max-width:100%;box-sizing:border-box}
-html[data-mvp-skin] .watch-create-dialog .rw-dialog-body{display:grid;gap:16px}
-.watch-create-dialog .wc-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
-.watch-create-dialog .wc-controls label{min-width:0;white-space:nowrap}
-.watch-create-dialog .wc-controls input[type=time]{min-width:104px}
 html[data-mvp-skin] #view .rw-tool-card .rw-tool-foot button.rw-btn{
   display:inline-flex;align-items:center;justify-content:center;min-height:28px;
   padding:3px 10px!important;background:#394f91!important;color:white!important;
@@ -3887,20 +3882,10 @@ html[data-mvp-skin] .watch-report section+section {border-top:1px solid var(--li
 html[data-mvp-skin] .watch-report section h2 {margin:0;color:var(--ink);font-size:1rem}
 html[data-mvp-skin] .watch-report section p {margin:6px 0 0}
 
-dialog.watch-create-dialog{width:min(830px,94vw);padding:28px;border-radius:22px;box-sizing:border-box}
-.watch-create-dialog form{display:grid;gap:16px}
-.watch-create-dialog h2{display:flex;align-items:center;justify-content:space-between;margin:0}
-.wc-close,.wc-add{background:none;border:0;cursor:pointer;font-size:22px;color:var(--ink-3)}
-.watch-create-dialog .wc-name,.wc-controls label,.wc-compose{border:1px solid var(--line);border-radius:9px;background:white}
-.wc-name{width:100%;box-sizing:border-box;padding:12px;font:inherit}
+.wc-close{background:none;border:0;cursor:pointer;font-size:22px;color:var(--ink-3)}
+.wc-compose{border:1px solid var(--line);border-radius:9px;background:white}
 .wc-compose{border-radius:18px;padding:14px;display:grid;gap:6px;box-shadow:0 5px 16px #16294a09}
 .wc-compose textarea{width:100%;min-height:115px;border:0;resize:vertical;font:inherit;box-sizing:border-box;background:transparent}
-.wc-add{justify-self:start}
-.wc-controls{display:flex;flex-wrap:wrap;gap:10px}
-.wc-controls label{flex:1 1 140px;display:flex;align-items:center;gap:6px;padding:9px;color:var(--ink-3)}
-.wc-controls label[hidden]{display:none}
-.wc-controls select,.wc-controls input{min-width:0;flex:1;border:0;background:transparent;font:inherit;color:var(--ink)}
-.watch-create-dialog .primary:disabled{opacity:.4;cursor:default}
 
 .history-open .history-update-dot{display:inline-block;flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:#5268ab;align-self:center;margin-inline:5px}
 .history-open:has(.history-update-dot){display:flex;align-items:center}
@@ -4097,7 +4082,7 @@ body[data-route=vcbench] #view .rw-panel>details{margin-top:16px;border-top:1px 
 #view .bv-sig polyline{vector-effect:non-scaling-stroke}
 
 /* Space form sections without changing the existing editor, disclosures or validation. */
-dialog[open] .wc-compose,dialog[open] .wc-controls{margin-block-start:14px}
+dialog[open] .wc-compose{margin-block-start:14px}
 #view :is(.rs-form-scroll,.al-page,.settings-layout,.st-layout){scroll-padding-block:20px}
 #view :is(.rs-field,.lv-field,.al-field) label,#view .rs-field>span:first-child{color:var(--ink-2)}
 #view .rw-tool-card .tool-bilingual small{color:var(--ink-3);font-weight:400}
@@ -5303,12 +5288,12 @@ const NAV=[
        需求方说提点靠专业 skills/tools 而不是领域智能体；NexoMiner 那份材料里
        能力也全部来自工具（NexoMiner、Viracle、ViraHinter、ViraForge + AF3、Boltz-2）。
        能力的来源不该排在「资源」里当第三梯队。 */
-    ['shelf','科研工具',"M5.8 3.5L8.2 3.5A2.3 2.3 0 0 1 10.5 5.8L10.5 8.2A2.3 2.3 0 0 1 8.2 10.5L5.8 10.5A2.3 2.3 0 0 1 3.5 8.2L3.5 5.8A2.3 2.3 0 0 1 5.8 3.5zM5.8 13.5L8.2 13.5A2.3 2.3 0 0 1 10.5 15.8L10.5 18.2A2.3 2.3 0 0 1 8.2 20.5L5.8 20.5A2.3 2.3 0 0 1 3.5 18.2L3.5 15.8A2.3 2.3 0 0 1 5.8 13.5A2.3 2.3 0 0 0 3.5 15.8L3.5 18.2A2.3 2.3 0 0 0 5.8 20.5L8.2 20.5A2.3 2.3 0 0 0 10.5 18.2L10.5 15.8A2.3 2.3 0 0 0 8.2 13.5L5.8 13.5zM15.8 13.5L18.2 13.5A2.3 2.3 0 0 1 20.5 15.8L20.5 18.2A2.3 2.3 0 0 1 18.2 20.5L15.8 20.5A2.3 2.3 0 0 1 13.5 18.2L13.5 15.8A2.3 2.3 0 0 1 15.8 13.5zM17 3.8L17 10.2M13.8 7L20.2 7",'工具市场与我创建的工具'],
+    ['shelf','科研工具',"M6 8.5h12a2.5 2.5 0 0 1 2.5 2.5v6.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5V11A2.5 2.5 0 0 1 6 8.5zM8.5 8.5V6.500a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2M3.5 13.5h6.500M14 13.5h6.500M10 12h4v3.500h-4z",'工具市场与我创建的工具'],
   ]],
   ['B','实验',[
     ['lab','实验管理',"M9.5 3.5L9.5 8.7L4.8 16.7A2.5 2.5 0 0 0 7 20.5L17 20.5A2.5 2.5 0 0 0 19.2 16.7L14.5 8.7L14.5 3.5L14.5 8.7L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7L9.5 8.7L9.5 3.5zM7.1 13.5L16.9 13.5L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7zM8 3.5L16 3.5",'查看实验环节进度、异常与结论，并管理设备']]],
   ['C','资源',[
-    ['data','数据库',"M4.5 6.6C4.5 4.9 7.9 3.5 12 3.5C16.1 3.5 19.5 4.9 19.5 6.6L19.5 17.4C19.5 19.1 16.1 20.5 12 20.5C7.9 20.5 4.5 19.1 4.5 17.4zM4.5 6.6C4.5 8.3 7.9 9.7 12 9.7C16.1 9.7 19.5 8.3 19.5 6.6C19.5 8.3 16.1 9.7 12 9.7C7.9 9.7 4.5 8.3 4.5 6.6M4.5 12C4.5 13.7 7.9 15.1 12 15.1C16.1 15.1 19.5 13.7 19.5 12C19.5 13.7 16.1 15.1 12 15.1C7.9 15.1 4.5 13.7 4.5 12",'数据库市场与我创建的数据库']]],
+    ['data','资料库',"M4.5 6.6C4.5 4.9 7.9 3.5 12 3.5C16.1 3.5 19.5 4.9 19.5 6.6L19.5 17.4C19.5 19.1 16.1 20.5 12 20.5C7.9 20.5 4.5 19.1 4.5 17.4zM4.5 6.6C4.5 8.3 7.9 9.7 12 9.7C16.1 9.7 19.5 8.3 19.5 6.6C19.5 8.3 16.1 9.7 12 9.7C7.9 9.7 4.5 8.3 4.5 6.6M4.5 12C4.5 13.7 7.9 15.1 12 15.1C16.1 15.1 19.5 13.7 19.5 12C19.5 13.7 16.1 15.1 12 15.1C7.9 15.1 4.5 13.7 4.5 12",'产出文件和上传文件']]],
 ];
 
 /* 主导航只建一次。原先每次 render 都把按钮连同里面的 SVG 删了重建，
@@ -6070,7 +6055,7 @@ V.me=()=>{
     ${row('退出登录','退出当前账号，下次使用需重新登录',
       '<button class="btn" type="button" data-service="logout">退出登录</button>')}
   </div></section>
-  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.6.7</span>　Desktop</small><small data-update-status role="status" hidden></small><small class="about-legal"><a href="https://sso.openxlab.org.cn/protocol/service" target="_blank" rel="noopener">用户协议</a><a href="https://sso.openxlab.org.cn/protocol/privacy" target="_blank" rel="noopener">隐私政策</a></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
+  <span class="lbl me-lbl">关于</span><section class="desk-config"><div><strong>端砚 · 生命科学</strong><small>当前版本　<span data-version>1.6.8</span>　Desktop</small><small data-update-status role="status" hidden></small><small class="about-legal"><a href="https://sso.openxlab.org.cn/protocol/service" target="_blank" rel="noopener">用户协议</a><a href="https://sso.openxlab.org.cn/protocol/privacy" target="_blank" rel="noopener">隐私政策</a></small></div><div class="about-actions">${window.photoCredits?.()||""}<button type="button" class="desk-action" data-desk="update">检查更新</button></div></section>
 </div>`;
 };
 const ME_IC={user:'<span class="me-ic"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8A4 4 0 1 1 16 8A4 4 0 1 1 8 8zM5 20.3C5.6 16.7 8.5 14.5 12 14.5C15.5 14.5 18.4 16.7 19 20.3C18.4 16.7 15.5 14.5 12 14.5C8.5 14.5 5.6 16.7 5 20.3"/></svg></span>',
@@ -7485,7 +7470,7 @@ const BACKNAME={home:'工作台',pw:'项目工作台',project:'项目',tasks:'�
   task:'任务详情',results:'结果',round:'本轮',hypo:'假设',loop:'下一轮',
   wetlab:'送检跟踪',wet:'实验验证',viewer:'结构',config:'任务配置',
   intake:'新建任务',chats:'全部对话',files:'文件管理',shelf:'科研工具',
-  data:'数据库',projects:'项目管理',models:'结构预测',design:'蛋白质设计',
+  data:'资料库',projects:'项目管理',models:'结构预测',design:'蛋白质设计',
   library:'序列检索',inbox:'通知',account:'账户',admin:'成员与权限',chats:'全部对话',
   dsnew:'新建数据集',trainnew:'新建训练任务',labdet:'实验详情',
   tool:'工具详情',dataset:'数据源'};
@@ -7873,7 +7858,7 @@ function act(a,el){
   if(a==='capclear'){S.capPick=null;S.ask='';render();return}
   if(a==='askfile'){
     const html='<button class="menu-i is-go" type="button" data-go="__up"><span class="ck"></span><span><span class="nm">添加本地文件</span><span class="sb">从本机选择</span></span></button>'
-      +'<button class="menu-i is-go" type="button" data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+('从数据库引用')+'</span><span class="sb">'+('产出文件和上传文件')+'</span></span></button>';
+      +'<button class="menu-i is-go" type="button" data-go="__project"><span class="ck"></span><span><span class="nm">从本地项目引用</span><span class="sb">浏览当前项目关联的文件夹</span></span></button><button class="menu-i is-go" type="button" data-go="__mat"><span class="ck"></span><span><span class="nm">'+('从资料库引用')+'</span><span class="sb">'+('产出文件和上传文件')+'</span></span></button>';
     menu(el,html,v=>{
       if(v==='__project'){window.localProjects();return}if(v==='__up'){const f=document.getElementById('askfile');if(f)f.click();return}
       if(v==='__mat')ceMaterialsMenu(el);
@@ -8095,7 +8080,7 @@ function scItems(){stLoad();return ST.items||[]}
 
 /* Global navigation groups and settings routes. */
 Object.assign(NAV_PARENT,{shared:'projects',sharednew:'projects',shareddetail:'projects',me:'settings',set:'shelf',files:'materials',chats:'chat',project:'projects',pw:'projects'});
-Object.assign(NAVNAME,{projects:'课题项目',shared:'共享课题',dsets:'数据集',mdl:'模型制备',tools:'我的工具',data:'数据库',materials:'资料空间',devices:'设备管理',schedules:'定时任务',shelf:'科研工具',data:'公共数据库',settings:'设置'});
+Object.assign(NAVNAME,{projects:'课题项目',shared:'共享课题',dsets:'数据集',mdl:'模型制备',tools:'我的工具',data:'资料库',materials:'资料空间',devices:'设备管理',schedules:'定时任务',shelf:'科研工具',data:'资料库',settings:'设置'});
 /* 返回键上的名字要用这一版的词：全站说「课题」「资料空间」，别留下旧版的「项目」「文件管理」 */
 Object.assign(BACKNAME,{projects:'课题项目',settings:'设置',project:'课题',files:'资料空间',materials:'资料空间',lab:'实验管理',devices:'设备管理',schedules:'定时任务'});
 NAV_ROUTE.settings=NAV_ROUTE.me=NAV_ROUTE.set=1;
@@ -8385,6 +8370,8 @@ function assignChatGroup(sessionId,group){
 }
 
 const groupIconPaths={"文件夹":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"folder\"><path d=\"M3.5 7.2A2.7 2.7 0 0 1 6.2 4.5L9.1 4.5A2.7 2.7 0 0 1 11 5.3L12.4 6.7L17.8 6.7A2.7 2.7 0 0 1 20.5 9.4L20.5 16.8A2.7 2.7 0 0 1 17.8 19.5L6.2 19.5A2.7 2.7 0 0 1 3.5 16.8z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"folder\"><path d=\"M3.5 7.2A2.7 2.7 0 0 1 6.2 4.5L9.1 4.5A2.7 2.7 0 0 1 11 5.3L12.4 6.7L17.8 6.7A2.7 2.7 0 0 1 20.5 9.4L20.5 16.8A2.7 2.7 0 0 1 17.8 19.5L6.2 19.5A2.7 2.7 0 0 1 3.5 16.8z\"/></svg>"],"星标":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"star\"><path d=\"M11.1 4.1A1 1 0 0 1 12.9 4.1L14.8 8L19.1 8.6A1 1 0 0 1 19.7 10.3L16.5 13.3L17.3 17.6A1 1 0 0 1 15.8 18.6L12 16.6L8.2 18.6A1 1 0 0 1 6.7 17.6L7.5 13.3L4.3 10.3A1 1 0 0 1 4.9 8.6L9.2 8z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"star\"><path d=\"M11.1 4.1A1 1 0 0 1 12.9 4.1L14.8 8L19.1 8.6A1 1 0 0 1 19.7 10.3L16.5 13.3L17.3 17.6A1 1 0 0 1 15.8 18.6L12 16.6L8.2 18.6A1 1 0 0 1 6.7 17.6L7.5 13.3L4.3 10.3A1 1 0 0 1 4.9 8.6L9.2 8z\"/></svg>"],"实验":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"flask\"><path d=\"M9.5 3.5L9.5 8.7L4.8 16.7A2.5 2.5 0 0 0 7 20.5L17 20.5A2.5 2.5 0 0 0 19.2 16.7L14.5 8.7L14.5 3.5L14.5 8.7L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7L9.5 8.7L9.5 3.5zM7.1 13.5L16.9 13.5L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7zM8 3.5L16 3.5\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"flask\"><path d=\"M9.5 3.5L9.5 8.7L4.8 16.7A2.5 2.5 0 0 0 7 20.5L17 20.5A2.5 2.5 0 0 0 19.2 16.7L14.5 8.7L14.5 3.5L14.5 8.7L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7L9.5 8.7L9.5 3.5zM7.1 13.5L16.9 13.5L19.2 16.7A2.5 2.5 0 0 1 17 20.5L7 20.5A2.5 2.5 0 0 1 4.8 16.7zM8 3.5L16 3.5\"/></svg>"],"书签":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"bookmark\"><path d=\"M8.8 3.5L15.2 3.5A2.8 2.8 0 0 1 18 6.3L18 19.5L12 15.6L6 19.5L6 6.3A2.8 2.8 0 0 1 8.8 3.5z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"bookmark\"><path d=\"M8.8 3.5L15.2 3.5A2.8 2.8 0 0 1 18 6.3L18 19.5L12 15.6L6 19.5L6 6.3A2.8 2.8 0 0 1 8.8 3.5z\"/></svg>"],"文献":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"book\"><path d=\"M12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6C14 18.2 16.3 17.7 18.8 17.9A1.6 1.6 0 0 0 20.5 16.3L20.5 6.1A1.6 1.6 0 0 0 19 4.5C16.4 4.3 14 4.8 12 6.3C14 4.8 16.4 4.3 19 4.5A1.6 1.6 0 0 1 20.5 6.1L20.5 16.3A1.6 1.6 0 0 1 18.8 17.9C16.3 17.7 14 18.2 12 19.6C10 18.2 7.7 17.7 5.2 17.9A1.6 1.6 0 0 1 3.5 16.3L3.5 6.1A1.6 1.6 0 0 1 5 4.5C7.6 4.3 10 4.8 12 6.3zM12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"book\"><path d=\"M12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6C14 18.2 16.3 17.7 18.8 17.9A1.6 1.6 0 0 0 20.5 16.3L20.5 6.1A1.6 1.6 0 0 0 19 4.5C16.4 4.3 14 4.8 12 6.3C14 4.8 16.4 4.3 19 4.5A1.6 1.6 0 0 1 20.5 6.1L20.5 16.3A1.6 1.6 0 0 1 18.8 17.9C16.3 17.7 14 18.2 12 19.6C10 18.2 7.7 17.7 5.2 17.9A1.6 1.6 0 0 1 3.5 16.3L3.5 6.1A1.6 1.6 0 0 1 5 4.5C7.6 4.3 10 4.8 12 6.3zM12 6.3C10 4.8 7.6 4.3 5 4.5A1.6 1.6 0 0 0 3.5 6.1L3.5 16.3A1.6 1.6 0 0 0 5.2 17.9C7.7 17.7 10 18.2 12 19.6z\"/></svg>"],"标签":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"label\"><path d=\"M3 3L11 3L21 13L13 21L3 11zM7 7L7.1 7\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"label\"><path d=\"M3 3L11 3L21 13L13 21L3 11zM7 7L7.1 7\"/></svg>"],"团队":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"users\"><path d=\"M5.3 8.2A3.7 3.7 0 1 1 12.7 8.2A3.7 3.7 0 1 1 5.3 8.2zM2.8 20C3.3 16.7 5.8 14.7 9 14.7C12.2 14.7 14.7 16.7 15.2 20C14.7 16.7 12.2 14.7 9 14.7C5.8 14.7 3.3 16.7 2.8 20M15.6 4.8A3.7 3.7 0 0 1 15.6 11.6A3.7 3.7 0 0 0 15.6 4.8M17.8 15.2C19.7 16 20.8 17.7 21.2 20C20.8 17.7 19.7 16 17.8 15.2\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"users\"><path d=\"M5.3 8.2A3.7 3.7 0 1 1 12.7 8.2A3.7 3.7 0 1 1 5.3 8.2zM2.8 20C3.3 16.7 5.8 14.7 9 14.7C12.2 14.7 14.7 16.7 15.2 20C14.7 16.7 12.2 14.7 9 14.7C5.8 14.7 3.3 16.7 2.8 20M15.6 4.8A3.7 3.7 0 0 1 15.6 11.6A3.7 3.7 0 0 0 15.6 4.8M17.8 15.2C19.7 16 20.8 17.7 21.2 20C20.8 17.7 19.7 16 17.8 15.2\"/></svg>"],"日程":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"calendar\"><path d=\"M7.1 5L16.9 5A3.6 3.6 0 0 1 20.5 8.6L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L7.1 20.5A3.6 3.6 0 0 1 3.5 16.9L3.5 8.6A3.6 3.6 0 0 1 7.1 5zM3.5 10L20.5 10M8 3L8 7M16 3L16 7M8 14.3L11 14.3M8 17L14 17\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"calendar\"><path d=\"M7.1 5L16.9 5A3.6 3.6 0 0 1 20.5 8.6L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L7.1 20.5A3.6 3.6 0 0 1 3.5 16.9L3.5 8.6A3.6 3.6 0 0 1 7.1 5zM3.5 10L20.5 10M8 3L8 7M16 3L16 7M8 14.3L11 14.3M8 17L14 17\"/></svg>"],"目标":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"goal\"><path d=\"M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12zM8 12A4 4 0 1 1 16 12A4 4 0 1 1 8 12zM12 12L12 12.01\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"goal\"><path d=\"M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12A8.5 8.5 0 1 0 20.5 12A8.5 8.5 0 1 0 3.5 12zM8 12A4 4 0 1 1 16 12A4 4 0 1 1 8 12zM12 12L12 12.01\"/></svg>"],"数据库":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"database\"><path d=\"M4.5 6.6C4.5 4.9 7.9 3.5 12 3.5C16.1 3.5 19.5 4.9 19.5 6.6L19.5 17.4C19.5 19.1 16.1 20.5 12 20.5C7.9 20.5 4.5 19.1 4.5 17.4zM4.5 6.6C4.5 8.3 7.9 9.7 12 9.7C16.1 9.7 19.5 8.3 19.5 6.6C19.5 8.3 16.1 9.7 12 9.7C7.9 9.7 4.5 8.3 4.5 6.6M4.5 12C4.5 13.7 7.9 15.1 12 15.1C16.1 15.1 19.5 13.7 19.5 12C19.5 13.7 16.1 15.1 12 15.1C7.9 15.1 4.5 13.7 4.5 12\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"database\"><path d=\"M4.5 6.6C4.5 4.9 7.9 3.5 12 3.5C16.1 3.5 19.5 4.9 19.5 6.6L19.5 17.4C19.5 19.1 16.1 20.5 12 20.5C7.9 20.5 4.5 19.1 4.5 17.4zM4.5 6.6C4.5 8.3 7.9 9.7 12 9.7C16.1 9.7 19.5 8.3 19.5 6.6C19.5 8.3 16.1 9.7 12 9.7C7.9 9.7 4.5 8.3 4.5 6.6M4.5 12C4.5 13.7 7.9 15.1 12 15.1C16.1 15.1 19.5 13.7 19.5 12C19.5 13.7 16.1 15.1 12 15.1C7.9 15.1 4.5 13.7 4.5 12\"/></svg>"],"表格":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"table\"><path d=\"M7 4.5L17 4.5A3.5 3.5 0 0 1 20.5 8L20.5 16A3.5 3.5 0 0 1 17 19.5L7 19.5A3.5 3.5 0 0 1 3.5 16L3.5 8A3.5 3.5 0 0 1 7 4.5zM3.5 9.5L20.5 9.5M3.5 14.5L20.5 14.5M10 9.5L10 19.5\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"table\"><path d=\"M7 4.5L17 4.5A3.5 3.5 0 0 1 20.5 8L20.5 16A3.5 3.5 0 0 1 17 19.5L7 19.5A3.5 3.5 0 0 1 3.5 16L3.5 8A3.5 3.5 0 0 1 7 4.5zM3.5 9.5L20.5 9.5M3.5 14.5L20.5 14.5M10 9.5L10 19.5\"/></svg>"],"矩阵":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"matrix\"><rect x=\"3.4\" y=\"3.4\" width=\"17.2\" height=\"17.2\" rx=\"2\"/><path d=\"M3.4 9.1L20.6 9.1M3.4 14.9L20.6 14.9M9.1 3.4L9.1 20.6M14.9 3.4L14.9 20.6\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"matrix\"><rect x=\"3.4\" y=\"3.4\" width=\"17.2\" height=\"17.2\" rx=\"2\"/><path d=\"M3.4 9.1L20.6 9.1M3.4 14.9L20.6 14.9M9.1 3.4L9.1 20.6M14.9 3.4L14.9 20.6\"/></svg>"],"柱状图":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"chart\"><path d=\"M5.1 12L6.2 12A1.6 1.6 0 0 1 7.8 13.6L7.8 18.9A1.6 1.6 0 0 1 6.2 20.5L5.1 20.5A1.6 1.6 0 0 1 3.5 18.9L3.5 13.6A1.6 1.6 0 0 1 5.1 12zM11.45 3.5L12.55 3.5A1.6 1.6 0 0 1 14.15 5.1L14.15 18.9A1.6 1.6 0 0 1 12.55 20.5L11.45 20.5A1.6 1.6 0 0 1 9.85 18.9L9.85 5.1A1.6 1.6 0 0 1 11.45 3.5zM17.8 8L18.9 8A1.6 1.6 0 0 1 20.5 9.6L20.5 18.9A1.6 1.6 0 0 1 18.9 20.5L17.8 20.5A1.6 1.6 0 0 1 16.2 18.9L16.2 9.6A1.6 1.6 0 0 1 17.8 8z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"chart\"><path d=\"M5.1 12L6.2 12A1.6 1.6 0 0 1 7.8 13.6L7.8 18.9A1.6 1.6 0 0 1 6.2 20.5L5.1 20.5A1.6 1.6 0 0 1 3.5 18.9L3.5 13.6A1.6 1.6 0 0 1 5.1 12zM11.45 3.5L12.55 3.5A1.6 1.6 0 0 1 14.15 5.1L14.15 18.9A1.6 1.6 0 0 1 12.55 20.5L11.45 20.5A1.6 1.6 0 0 1 9.85 18.9L9.85 5.1A1.6 1.6 0 0 1 11.45 3.5zM17.8 8L18.9 8A1.6 1.6 0 0 1 20.5 9.6L20.5 18.9A1.6 1.6 0 0 1 18.9 20.5L17.8 20.5A1.6 1.6 0 0 1 16.2 18.9L16.2 9.6A1.6 1.6 0 0 1 17.8 8z\"/></svg>"],"趋势":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"trend\"><path d=\"M7.5 3.5L16.5 3.5A4 4 0 0 1 20.5 7.5L20.5 16.5A4 4 0 0 1 16.5 20.5L7.5 20.5A4 4 0 0 1 3.5 16.5L3.5 7.5A4 4 0 0 1 7.5 3.5A4 4 0 0 0 3.5 7.5L3.5 16.5A4 4 0 0 0 7.5 20.5L16.5 20.5A4 4 0 0 0 20.5 16.5L20.5 7.5A4 4 0 0 0 16.5 3.5L7.5 3.5zM7.5 14.5L10.5 11M10.5 11L13.2 13.2M13.2 13.2L16.5 9\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"trend\"><path d=\"M7.5 3.5L16.5 3.5A4 4 0 0 1 20.5 7.5L20.5 16.5A4 4 0 0 1 16.5 20.5L7.5 20.5A4 4 0 0 1 3.5 16.5L3.5 7.5A4 4 0 0 1 7.5 3.5A4 4 0 0 0 3.5 7.5L3.5 16.5A4 4 0 0 0 7.5 20.5L16.5 20.5A4 4 0 0 0 20.5 16.5L20.5 7.5A4 4 0 0 0 16.5 3.5L7.5 3.5zM7.5 14.5L10.5 11M10.5 11L13.2 13.2M13.2 13.2L16.5 9\"/></svg>"],"信号":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"wave\"><path d=\"M3 12L6.2 12M6.2 12L8.5 5.8M8.5 5.8L11.9 18.2M11.9 18.2L14.5 9.2M14.5 9.2L16.3 12M16.3 12L21 12\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"wave\"><path d=\"M3 12L6.2 12M6.2 12L8.5 5.8M8.5 5.8L11.9 18.2M11.9 18.2L14.5 9.2M14.5 9.2L16.3 12M16.3 12L21 12\"/></svg>"],"散点图":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"scatter\"><path d=\"M4 4L4 20M4 20L20 20M8 14L8.2 14M11 9L11.2 9M14 12L14.2 12M18 5L18.2 5M17 16L17.2 16\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"scatter\"><path d=\"M4 4L4 20M4 20L20 20M8 14L8.2 14M11 9L11.2 9M14 12L14.2 12M18 5L18.2 5M17 16L17.2 16\"/></svg>"],"饼图":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"pie\"><path d=\"M10 3A9 9 0 1 0 21 14L10 14zM14 3L14 10L21 10A9 9 0 0 0 14 3z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"pie\"><path d=\"M10 3A9 9 0 1 0 21 14L10 14zM14 3L14 10L21 10A9 9 0 0 0 14 3z\"/></svg>"],"计算":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"compute\"><path d=\"M7.5 3.5L16.5 3.5A4 4 0 0 1 20.5 7.5L20.5 16.5A4 4 0 0 1 16.5 20.5L7.5 20.5A4 4 0 0 1 3.5 16.5L3.5 7.5A4 4 0 0 1 7.5 3.5zM7.5 9L11.5 9M9.5 7L9.5 11M14 9L17 9M7.7 14.2L10.9 17.4M10.9 14.2L7.7 17.4M14 14.5L17 14.5M14 17L17 17\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"compute\"><path d=\"M7.5 3.5L16.5 3.5A4 4 0 0 1 20.5 7.5L20.5 16.5A4 4 0 0 1 16.5 20.5L7.5 20.5A4 4 0 0 1 3.5 16.5L3.5 7.5A4 4 0 0 1 7.5 3.5zM7.5 9L11.5 9M9.5 7L9.5 11M14 9L17 9M7.7 14.2L10.9 17.4M10.9 14.2L7.7 17.4M14 14.5L17 14.5M14 17L17 17\"/></svg>"],"模型":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"model\"><path d=\"M10.6 3.7A2.8 2.8 0 0 1 13.4 3.7L18.4 6.6A2.8 2.8 0 0 1 19.8 9L19.8 15A2.8 2.8 0 0 1 18.4 17.4L13.4 20.3A2.8 2.8 0 0 1 10.6 20.3L5.6 17.4A2.8 2.8 0 0 1 4.2 15L4.2 9A2.8 2.8 0 0 1 5.6 6.6zM4.6 7.7L12 12M12 12L19.4 7.7M12 12L12 20.8\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"model\"><path d=\"M10.6 3.7A2.8 2.8 0 0 1 13.4 3.7L18.4 6.6A2.8 2.8 0 0 1 19.8 9L19.8 15A2.8 2.8 0 0 1 18.4 17.4L13.4 20.3A2.8 2.8 0 0 1 10.6 20.3L5.6 17.4A2.8 2.8 0 0 1 4.2 15L4.2 9A2.8 2.8 0 0 1 5.6 6.6zM4.6 7.7L12 12M12 12L19.4 7.7M12 12L12 20.8\"/></svg>"],"智能助手":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"robot\"><path d=\"M12 3L12 7M10 3L14 3M4 10Q4 7 7 7L17 7Q20 7 20 10L20 17Q20 20 17 20L7 20Q4 20 4 17zM9 12L9 14M15 12L15 14M2 12L2 15M22 12L22 15\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"robot\"><path d=\"M12 3L12 7M10 3L14 3M4 10Q4 7 7 7L17 7Q20 7 20 10L20 17Q20 20 17 20L7 20Q4 20 4 17zM9 12L9 14M15 12L15 14M2 12L2 15M22 12L22 15\"/></svg>"],"芯片":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"chip\"><path d=\"M5 5L19 5L19 19L5 19zM9 9L15 9L15 15L9 15zM9 2L9 5M15 2L15 5M9 19L9 22M15 19L15 22M2 9L5 9M2 15L5 15M19 9L22 9M19 15L22 15\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"chip\"><path d=\"M5 5L19 5L19 19L5 19zM9 9L15 9L15 15L9 15zM9 2L9 5M15 2L15 5M9 19L9 22M15 19L15 22M2 9L5 9M2 15L5 15M19 9L22 9M19 15L22 15\"/></svg>"],"智能生成":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"sparkle\"><path d=\"M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4zM18 2L18 8M15 5L21 5\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"sparkle\"><path d=\"M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4zM18 2L18 8M15 5L21 5\"/></svg>"],"关联网络":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"network\"><path d=\"M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"network\"><path d=\"M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z\"/></svg>"],"推理":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"inference\"><path d=\"M3 4L10 4L10 10L3 10zM14 14L21 14L21 20L14 20zM6.5 10L6.5 17M6.5 17L14 17M10 7L17.5 7M17.5 7L17.5 14\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"inference\"><path d=\"M3 4L10 4L10 10L3 10zM14 14L21 14L21 20L14 20zM6.5 10L6.5 17M6.5 17L14 17M10 7L17.5 7M17.5 7L17.5 14\"/></svg>"],"工作流":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"workflow\"><path d=\"M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"workflow\"><path d=\"M8.8 7.2L15.2 7.2M7.2 9.3L10.5 15.3M16.8 9.3L13.5 15.3M3.5 7A2.7 2.7 0 1 1 8.9 7A2.7 2.7 0 1 1 3.5 7zM15.1 7A2.7 2.7 0 1 1 20.5 7A2.7 2.7 0 1 1 15.1 7A2.7 2.7 0 1 0 20.5 7A2.7 2.7 0 1 0 15.1 7zM9.1 17.5A2.9 2.9 0 1 1 14.9 17.5A2.9 2.9 0 1 1 9.1 17.5z\"/></svg>"],"全球":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"globe\"><path d=\"M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12zM3.5 12L20.5 12M12 3.5C16.3 8.3 16.3 15.7 12 20.5C16.3 15.7 16.3 8.3 12 3.5M12 3.5C7.7 8.3 7.7 15.7 12 20.5C7.7 15.7 7.7 8.3 12 3.5\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"globe\"><path d=\"M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12zM3.5 12L20.5 12M12 3.5C16.3 8.3 16.3 15.7 12 20.5C16.3 15.7 16.3 8.3 12 3.5M12 3.5C7.7 8.3 7.7 15.7 12 20.5C7.7 15.7 7.7 8.3 12 3.5\"/></svg>"],"知识库":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"layers\"><path d=\"M6.9 3.5L12.1 3.5A3.4 3.4 0 0 1 15.5 6.9L15.5 12.1A3.4 3.4 0 0 1 12.1 15.5L6.9 15.5A3.4 3.4 0 0 1 3.5 12.1L3.5 6.9A3.4 3.4 0 0 1 6.9 3.5zM19 8.4A3.2 3.2 0 0 1 20.5 11.1L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L11.1 20.5A3.2 3.2 0 0 1 8.4 19A3.2 3.2 0 0 0 11.1 20.5L16.9 20.5A3.6 3.6 0 0 0 20.5 16.9L20.5 11.1A3.2 3.2 0 0 0 19 8.4\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"layers\"><path d=\"M6.9 3.5L12.1 3.5A3.4 3.4 0 0 1 15.5 6.9L15.5 12.1A3.4 3.4 0 0 1 12.1 15.5L6.9 15.5A3.4 3.4 0 0 1 3.5 12.1L3.5 6.9A3.4 3.4 0 0 1 6.9 3.5zM19 8.4A3.2 3.2 0 0 1 20.5 11.1L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L11.1 20.5A3.2 3.2 0 0 1 8.4 19A3.2 3.2 0 0 0 11.1 20.5L16.9 20.5A3.6 3.6 0 0 0 20.5 16.9L20.5 11.1A3.2 3.2 0 0 0 19 8.4\"/></svg>"],"基因序列":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"gene\"><path d=\"M6.5 3.5C6.5 10.5 17.5 13.5 17.5 20.5C17.5 13.5 6.5 10.5 6.5 3.5zM17.5 3.5C17.5 10.5 6.5 13.5 6.5 20.5C6.5 13.5 17.5 10.5 17.5 3.5zM7.17 6.41C8.15 8.5 10.07 10.25 12 12C13.93 10.25 15.85 8.5 16.83 6.41zM12 12C13.93 13.75 15.85 15.5 16.83 17.59C8.15 15.5 10.07 13.75 12 12z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"gene\"><path d=\"M6.5 3.5C6.5 10.5 17.5 13.5 17.5 20.5C17.5 13.5 6.5 10.5 6.5 3.5zM17.5 3.5C17.5 10.5 6.5 13.5 6.5 20.5C6.5 13.5 17.5 10.5 17.5 3.5zM7.17 6.41C8.15 8.5 10.07 10.25 12 12C13.93 10.25 15.85 8.5 16.83 6.41zM12 12C13.93 13.75 15.85 15.5 16.83 17.59C8.15 15.5 10.07 13.75 12 12z\"/></svg>"],"蛋白质":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"protein\"><path d=\"M3.8 6.8A3.2 3.2 0 1 1 10.2 6.8A3.2 3.2 0 1 1 3.8 6.8zM14.2 10.5A3 3 0 1 1 20.2 10.5A3 3 0 1 1 14.2 10.5A3 3 0 1 0 20.2 10.5A3 3 0 1 0 14.2 10.5zM6.1 17.6A2.9 2.9 0 1 1 11.9 17.6A2.9 2.9 0 1 1 6.1 17.6zM10 7.9L14.4 9.5M14.9 12.5L11.3 15.7\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"protein\"><path d=\"M3.8 6.8A3.2 3.2 0 1 1 10.2 6.8A3.2 3.2 0 1 1 3.8 6.8zM14.2 10.5A3 3 0 1 1 20.2 10.5A3 3 0 1 1 14.2 10.5A3 3 0 1 0 20.2 10.5A3 3 0 1 0 14.2 10.5zM6.1 17.6A2.9 2.9 0 1 1 11.9 17.6A2.9 2.9 0 1 1 6.1 17.6zM10 7.9L14.4 9.5M14.9 12.5L11.3 15.7\"/></svg>"],"细胞":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"cell\"><path d=\"M12.4 3.5C17.4 3.5 20.5 7.2 20.5 11.9C20.5 16.6 16.8 20.5 11.9 20.5C7 20.5 3.5 17.3 3.5 12.3C3.5 7.3 7.5 3.5 12.4 3.5C7.5 3.5 3.5 7.3 3.5 12.3C3.5 17.3 7 20.5 11.9 20.5C16.8 20.5 20.5 16.6 20.5 11.9C20.5 7.2 17.4 3.5 12.4 3.5zM7.4 11.2A3.2 3.2 0 1 1 13.8 11.2A3.2 3.2 0 1 1 7.4 11.2zM15.9 15.7L15.9 15.71M16.3 8.8L16.3 8.81\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"cell\"><path d=\"M12.4 3.5C17.4 3.5 20.5 7.2 20.5 11.9C20.5 16.6 16.8 20.5 11.9 20.5C7 20.5 3.5 17.3 3.5 12.3C3.5 7.3 7.5 3.5 12.4 3.5C7.5 3.5 3.5 7.3 3.5 12.3C3.5 17.3 7 20.5 11.9 20.5C16.8 20.5 20.5 16.6 20.5 11.9C20.5 7.2 17.4 3.5 12.4 3.5zM7.4 11.2A3.2 3.2 0 1 1 13.8 11.2A3.2 3.2 0 1 1 7.4 11.2zM15.9 15.7L15.9 15.71M16.3 8.8L16.3 8.81\"/></svg>"],"脑科学":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"brain\"><path d=\"M12 5.9A2.9 2.9 0 0 0 6.6 5.9A3.3 3.3 0 0 0 4.5 10.6A3.3 3.3 0 0 0 5 15.4A3.2 3.2 0 0 0 8 19.3A2.8 2.8 0 0 0 12 18.1zM12 5.9A2.9 2.9 0 0 1 17.4 5.9A3.3 3.3 0 0 1 19.5 10.6A3.3 3.3 0 0 1 19 15.4A3.2 3.2 0 0 1 16 19.3A2.8 2.8 0 0 1 12 18.1A2.8 2.8 0 0 0 16 19.3A3.2 3.2 0 0 0 19 15.4A3.3 3.3 0 0 0 19.5 10.6A3.3 3.3 0 0 0 17.4 5.9A2.9 2.9 0 0 0 12 5.9zM8.3 11.3L12 11.3M12 14.3L15.7 14.3\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"brain\"><path d=\"M12 5.9A2.9 2.9 0 0 0 6.6 5.9A3.3 3.3 0 0 0 4.5 10.6A3.3 3.3 0 0 0 5 15.4A3.2 3.2 0 0 0 8 19.3A2.8 2.8 0 0 0 12 18.1zM12 5.9A2.9 2.9 0 0 1 17.4 5.9A3.3 3.3 0 0 1 19.5 10.6A3.3 3.3 0 0 1 19 15.4A3.2 3.2 0 0 1 16 19.3A2.8 2.8 0 0 1 12 18.1A2.8 2.8 0 0 0 16 19.3A3.2 3.2 0 0 0 19 15.4A3.3 3.3 0 0 0 19.5 10.6A3.3 3.3 0 0 0 17.4 5.9A2.9 2.9 0 0 0 12 5.9zM8.3 11.3L12 11.3M12 14.3L15.7 14.3\"/></svg>"],"抗体":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"antibody\"><path d=\"M12 20.8L12 14.5M12 14.5L7.4 7.2M12 14.5L16.6 7.2M7.4 7.2L5.8 4.4M16.6 7.2L18.2 4.4\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"antibody\"><path d=\"M12 20.8L12 14.5M12 14.5L7.4 7.2M12 14.5L16.6 7.2M7.4 7.2L5.8 4.4M16.6 7.2L18.2 4.4\"/></svg>"],"病毒":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"virus\"><path d=\"M7.4 12A4.6 4.6 0 1 1 16.6 12A4.6 4.6 0 1 1 7.4 12zM16.25 13.76L19.39 15.06M13.76 16.25L15.06 19.39M10.24 16.25L8.94 19.39M7.75 13.76L4.61 15.06M7.75 10.24L4.61 8.94M10.24 7.75L8.94 4.61M13.76 7.75L15.06 4.61M16.25 10.24L19.39 8.94\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"virus\"><path d=\"M7.4 12A4.6 4.6 0 1 1 16.6 12A4.6 4.6 0 1 1 7.4 12zM16.25 13.76L19.39 15.06M13.76 16.25L15.06 19.39M10.24 16.25L8.94 19.39M7.75 13.76L4.61 15.06M7.75 10.24L4.61 8.94M10.24 7.75L8.94 4.61M13.76 7.75L15.06 4.61M16.25 10.24L19.39 8.94\"/></svg>"],"显微镜":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"microscope\"><path d=\"M9 3L14 3L14 12L9 12zM10 12L10 14M13 12L13 14M6 17L15 17M4 21L20 21M14 7A7 7 0 0 1 14 21A7 7 0 0 0 14 7zM6 17L6 21\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"microscope\"><path d=\"M9 3L14 3L14 12L9 12zM10 12L10 14M13 12L13 14M6 17L15 17M4 21L20 21M14 7A7 7 0 0 1 14 21A7 7 0 0 0 14 7zM6 17L6 21\"/></svg>"],"试管":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"tube\"><path d=\"M8 3L16 3M9 3L9 17A3 3 0 0 0 15 17L15 3L15 17A3 3 0 0 1 9 17L9 3zM9 11L15 11M9 7L11 7\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"tube\"><path d=\"M8 3L16 3M9 3L9 17A3 3 0 0 0 15 17L15 3L15 17A3 3 0 0 1 9 17L9 3zM9 11L15 11M9 7L11 7\"/></svg>"],"植物":["<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"plant\"><path d=\"M12 21L12 14M12 16C5 16 3 12 3 7C9 7 12 10 12 16zM12 12C12 6 16 3 21 3C21 9 18 12 12 12z\"/></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-icon=\"plant\"><path d=\"M12 21L12 14M12 16C5 16 3 12 3 7C9 7 12 10 12 16zM12 12C12 6 16 3 21 3C21 9 18 12 12 12z\"/></svg>"]};
+// 默认项目：没有归入其他项目的对话都在这里，不单独存成一条记录。
+const defaultProject='默认项目';
 const projectIcon=(name,large=false)=>(groupIconPaths[name]||groupIconPaths.文件夹)[large?1:0];
 const groupColors={'墨灰':'#566B80','靛蓝':'#24507E','湖蓝':'#1F86A3','青绿':'#1F7A62','紫色':'#6B6894','橙色':'#B0692C'};
 function groupChoices(name,options,current){
@@ -8396,7 +8383,7 @@ function groupChoices(name,options,current){
 function chooseChatGroup(session){
   if(!chatGroups.length)return window.deskProjects.edit(null,session);
   const options=chatGroups.map(g=>'<option value="'+esc(g.id)+'" '+(g.members.includes(session.id)?'selected':'')+'>'+esc(g.name)+'</option>');
-  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">不使用项目</option>'+options.join('')+'</select></label>','移动',()=>{
+  modal('移动对话','<label class="field"><span class="label">目标项目</span><select id="groupTarget" class="input"><option value="">默认项目</option>'+options.join('')+'</select></label>','移动',()=>{
     const target=document.getElementById('groupTarget').value;
     assignChatGroup(session.id,chatGroups.find(g=>g.id===target));queueMicrotask(render);
     saveChatGroups();
@@ -8465,7 +8452,7 @@ function paintChatGroups(){
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
     const count=g.members.filter(id=>rows.has(id)).length;
-    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+'</span><svg class="project-fold" aria-hidden="true" width="12" height="12" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L15 12M15 12L9 18"/></svg>'+projectMark(g)+(count?'<small class="project-count" aria-label="'+count+' 个对话">'+count+'</small>':'')+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button><button type="button" data-group-menu title="项目操作" aria-label="项目操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>';
+    section.innerHTML='<div class="group-bar group-row"><button type="button" class="group-name" aria-expanded="'+!g.folded+'" ><span class="project-label">'+esc(g.name)+'</span>'+(count?'<small class="project-count" title="'+count+' 段对话" aria-label="'+count+' 段对话">'+count+'</small>':'')+'<svg class="project-fold" aria-hidden="true" width="12" height="12" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L15 12M15 12L9 18"/></svg>'+projectMark(g)+'</button><button type="button" data-group-chat title="在项目中新建对话" aria-label="在项目中新建对话"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button><button type="button" data-group-menu title="项目操作" aria-label="项目操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>';
     if(Object.hasOwn(groupIconPaths,g.icon)){
       const mark=section.querySelector('.group-name span');
       mark.insertAdjacentHTML('beforebegin','<span class="group-custom-icon" style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'">'+projectIcon(g.icon)+'</span>');
@@ -8624,7 +8611,7 @@ document.addEventListener('keydown',e=>{
 /* 桌面版的导航、侧栏历史和示例批次。 */
 const MV_IC={
   sched:'M3.5 12A8.5 8.5 0 1 1 20.5 12A8.5 8.5 0 1 1 3.5 12zM12 7.5L12 12M12 12L15 14',
-  batch:'M6.9 3.5L12.1 3.5A3.4 3.4 0 0 1 15.5 6.9L15.5 12.1A3.4 3.4 0 0 1 12.1 15.5L6.9 15.5A3.4 3.4 0 0 1 3.5 12.1L3.5 6.9A3.4 3.4 0 0 1 6.9 3.5zM19 8.4A3.2 3.2 0 0 1 20.5 11.1L20.5 16.9A3.6 3.6 0 0 1 16.9 20.5L11.1 20.5A3.2 3.2 0 0 1 8.4 19A3.2 3.2 0 0 0 11.1 20.5L16.9 20.5A3.6 3.6 0 0 0 20.5 16.9L20.5 11.1A3.2 3.2 0 0 0 19 8.4',
+  batch:'M8.5 5H7.500A2.5 2.5 0 0 0 5 7.500V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V7.500A2.5 2.5 0 0 0 16.5 5h-1M9.500 3.500h5a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM8.500 14l2.300 2.300 4.700-4.800',
   key:'M15.5 3.5A5 5 0 0 0 10.7 10L3 17.7L3 21L6.3 21L6.3 19L8.3 19L8.3 17L10.3 17L11.9 15.4A5 5 0 1 0 15.5 3.5zM16.5 7.5L16.51 7.5',
   down:'M6 9L12 15M12 15L18 9'
 };
@@ -8763,6 +8750,7 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
 // 旧版本或没写完整的存档可能缺字段。读进来时统一补全，页面就不用各自防着，也不会把 undefined 摆给用户看。
 (function tidyStore(){
   const text=(v,d='')=>typeof v==='string'&&v.trim()?v:typeof v==='number'?String(v):d,list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+  const modelRef=v=>v&&typeof v==='object'&&text(v.provider)&&text(v.model)?{provider:text(v.provider),model:text(v.model)}:undefined;
   const time=v=>Number.isFinite(+v)&&+v>0?+v:0;
   for(const k of ['drafts','refs','plans'])if(!runState[k]||typeof runState[k]!=='object'||Array.isArray(runState[k]))runState[k]={};
   runState.runs=list(runState.runs).filter(r=>text(r.id));
@@ -8775,7 +8763,7 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
     for(const k of Object.keys(r))if(r[k]===null)delete r[k];
     const failed=r.entries.filter(e=>e.status==='失败').length,done=r.entries.filter(e=>e.status==='完成').length;
     r.state=text(r.state,failed?done?'部分成功':'失败':done?'已完成':'已停止');
-    if(r.snapshot)r.snapshot={name:text(r.snapshot.name,r.name),scope:text(r.snapshot.scope,r.scope),content:text(r.snapshot.content)};
+    if(r.snapshot)r.snapshot={name:text(r.snapshot.name,r.name),scope:text(r.snapshot.scope),content:text(r.snapshot.content),model:modelRef(r.snapshot.model)||null,modelName:text(r.snapshot.modelName),tool:text(r.snapshot.tool),refs:Array.isArray(r.snapshot.refs)?r.snapshot.refs.map(x=>text(x)).filter(Boolean):[]};
     if(r.watchReport)r.watchReport=(Array.isArray(r.watchReport)?r.watchReport:[]).filter(x=>Array.isArray(x)&&x[0]).map(([h,t])=>[text(h),text(t)]);
     if(!r.watchReport?.length)delete r.watchReport;
     if(r.artifact&&!(text(r.artifact.file)&&typeof r.artifact.body==='string'))delete r.artifact;
@@ -8783,8 +8771,9 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
   }
   for(const [id,p] of Object.entries(runState.plans)){
     if(!p||typeof p!=='object'){delete runState.plans[id];continue;}
-    p.id=text(p.id,id);p.name=text(p.name,'未命名计划');p.content=text(p.content,text(p.scope));p.scope=text(p.scope,p.content||'没有填写');p.session=text(p.session);
-    p.period=text(p.period,'weekly');p.weekday=p.weekday??1;p.time=text(p.time,'09:00');p.zone=text(p.zone,'Asia/Shanghai');p.enabled=!!p.enabled;p.next=time(p.next)||undefined;p.until=text(p.until)||undefined;
+    p.id=text(p.id,id);p.name=text(p.name,'未命名计划');p.content=text(p.content,text(p.scope));p.scope=text(p.scope);p.session=text(p.session);
+    p.period=text(p.period,'weekly');p.weekday=p.weekday??1;p.time=text(p.time,'09:00');p.zone=text(p.zone,'Asia/Shanghai');p.enabled=!!p.enabled;p.next=time(p.next)||undefined;p.until=text(p.until)||undefined;p.model=modelRef(p.model);
+    p.tool=text(p.tool)||undefined;p.toolName=text(p.toolName)||undefined;p.refs=Array.isArray(p.refs)?p.refs.filter(x=>x&&text(x.id)&&text(x.name)):[];
   }
 })();
 function savedView(){
@@ -8960,7 +8949,7 @@ window.restoreNewDraft=function restoreNewDraft(withRefs){
 }
 // 一条消息最多引用多少个文件。所有入口共用这个数，要改只改这里。
 const REF_LIMIT=10;
-// 文件从数据库删掉后，草稿里的引用不再算数：不占名额，也不会被发出去。
+// 文件从资料库删掉后，草稿里的引用不再算数：不占名额，也不会被发出去。
 const refGone=id=>Object.values(runState.removedFiles||{}).some(list=>Array.isArray(list)&&list.includes(id));
 function liveRefs(key=sid()){
   const list=runState.refs[key]||[];
@@ -8978,18 +8967,23 @@ window.dropDeadRefs=function dropDeadRefs(){
   if(n)save();
   return n;
 };
-const refRoom=()=>Math.max(0,REF_LIMIT-liveRefs().length);
+// 引用默认放进当前对话；定时任务的弹窗打开时，放进弹窗里的这份草稿。
+let refTarget=null;
+window.setRefTarget=target=>{refTarget=target;};
+window.refTargetNow=()=>refTarget;
+const heldRefs=()=>refTarget?refTarget.refs:runState.refs[sid()]||[];
+const refRoom=()=>Math.max(0,REF_LIMIT-(refTarget?refTarget.refs:liveRefs()).length);
 const refsLeft=n=>'最多引用 '+REF_LIMIT+' 个文件，有 '+n+' 个未添加';
 function putRefs(list){
-  liveRefs();const refs=runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
+  liveRefs();const refs=refTarget?refTarget.refs:runState.refs[sid()]||=[],fresh=list.filter((x,i)=>!refs.some(r=>r.id===x.id)&&list.findIndex(y=>y.id===x.id)===i);
   const taken=fresh.slice(0,refRoom());
-  refs.push(...taken);
+  refs.push(...taken);refTarget?.paint();
   if(taken.length<fresh.length)toast(refsLeft(fresh.length-taken.length));
 }
 // 选择文件时的计数：已选数 / 这次还能选的数。
 function refPickText(n,room){
   const held=REF_LIMIT-room;
-  if(!room)return (n?'已选 '+n+' 个，':'')+'对话中已有 '+held+' 个文件，无法继续引用';
+  if(!room)return (n?'已选 '+n+' 个，':'')+(refTarget?'任务':'对话')+'中已有 '+held+' 个文件，无法继续引用';
   return '已选 '+n+'/'+room+(held>0?'，对话中另有 '+held+' 个':n>room?'，最多引用 '+room+' 个':'');
 }
 function addRef(ref,thread){
@@ -9176,7 +9170,7 @@ function taskContent(){
   // 任务很多时先列 50 条，其余点开再看
   const limit=ui.recordLimit||50;
   if(batches.length)return batchTaskTable(batches.slice(0,limit))+(batches.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,batches.length-limit)+' 条，共 '+batches.length+' 条','watchMore','','link')+'</div>':'');
-  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。在对话中提交多个文件后，任务将显示在此处。'))+'</div>';
+  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。'))+'</div>';
 }
 const statusLabel=list=>list[0]||'全部状态';
 function taskPage(){
@@ -9342,7 +9336,9 @@ const toolPaths={
   model:'<path d="M10.6 3.7A2.8 2.8 0 0 1 13.4 3.7L18.4 6.6A2.8 2.8 0 0 1 19.8 9L19.8 15A2.8 2.8 0 0 1 18.4 17.4L13.4 20.3A2.8 2.8 0 0 1 10.6 20.3L5.6 17.4A2.8 2.8 0 0 1 4.2 15L4.2 9A2.8 2.8 0 0 1 5.6 6.6zM4.6 7.7L12 12M12 12L19.4 7.7M12 12L12 20.8"/>',
   'chart-volcano':'<path d="M4 4v16h16"/><path d="M12 16.5v.1M10.5 14v.1m3.2.4v.1M8 9.5v.1M7.5 6v.1m8.8 3.4v.1M17.5 6v.1"/>',
   'chart-heatmap':'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
-  'chart-embed':'<g fill="currentColor" stroke="none"><circle cx="7" cy="5.5" r="1.55"/><circle cx="4.5" cy="9.5" r="1.55"/><circle cx="9.5" cy="9.5" r="1.55"/><circle cx="17" cy="8" r="1.55"/><circle cx="20" cy="11.5" r="1.55"/><circle cx="15.5" cy="12" r="1.55"/><circle cx="9" cy="16.5" r="1.55"/><circle cx="13" cy="18.5" r="1.55"/><circle cx="8" cy="20.5" r="1.55"/></g>',
+  'chart-embed':'<g fill="currentColor" stroke="none"><circle cx="7" cy="5.5" r="2.05"/><circle cx="4.5" cy="9.5" r="2.05"/><circle cx="9.5" cy="9.5" r="2.05"/><circle cx="17" cy="8" r="2.05"/><circle cx="20" cy="11.5" r="2.05"/><circle cx="15.5" cy="12" r="2.05"/><circle cx="9" cy="16.5" r="2.05"/><circle cx="13" cy="18.5" r="2.05"/><circle cx="8" cy="20.5" r="2.05"/></g>',
+  'chart-any':'<path d="M4 4v16h16M8.5 16v-4M13 16V8M17.5 16v-6"/>',
+  'skill-unique':'<path d="M4 6h16M4 12h7M4 18h7M15 13l5 5M20 13l-5 5"/>',
   'skill-check':'<path d="m4 6.5 1.6 1.6L8.5 5M4 13l1.6 1.6 2.9-3.1M12 7h8M12 13.5h8M12 19.5h8M4.5 19.5h3"/>',
   'skill-table':'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 10h17M10 10v9"/>',
   'skill-any':'<path d="M12 3.5 19.5 7.5v9L12 20.5 4.5 16.5v-9z"/><path d="m9 12 2 2 4-4"/>',
@@ -9569,8 +9565,8 @@ const exampleTraceSteps={
       out:'1  材料 B  91\n2  材料 A  82\n3  材料 C  76\n第一名领先第二名 9 分',
       think:'分值来自模拟评分，实际抗病效果要靠表型数据确认，结论里要留这句。'}}],
   'example-virtual-cell-drug':[
-    {n:'读取对照数据',d:'从数据库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
-      args:'输入  T_cells_control.h5ad · 数据库 · v1',
+    {n:'读取对照数据',d:'从资料库引用的 H5AD 读取表达矩阵和细胞亚型。',k:'ctx',det:{
+      args:'输入  T_cells_control.h5ad · 资料库 · v1',
       code:'adata = read_h5ad("T_cells_control.h5ad")\nprint(adata.shape)\nprint(adata.obs["cell_type"].value_counts().to_dict())',
       out:"(256, 8)\n{'CD4 memory': 100, 'CD4 naive': 88, 'CD8 effector': 68}"}},
     {n:'执行扰动预测',d:'将药物 A1 作为预测条件，生成 256 个细胞的预测表达谱。',k:'calc',det:{
@@ -9654,7 +9650,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls"><button type="button" data-thread-ui="files" title="打开分栏" aria-label="打开分栏，查看执行过程和产出文件"><svg width="18" height="18" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/></svg></button></div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls">'+dockTools()+'</div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -11006,7 +11002,7 @@ function databaseReferenceRows(){
     const id=outputId(r),chat=r.source==='对话分析'||(!!r.session&&!r.batch&&!r.plan&&!r.parent);
     if(hidden.results?.includes(id)||hidden.chat?.includes(id))continue;
     const session=r.session||(chat?SESSIONS.find(s=>CONV[s.id]?.some(m=>m.cards?.some(c=>c.run===r.id)))?.id:null);
-    rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+r.state,
+    rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+stateName(r.state),
       ref:{id,name:outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});
   }
   for(const doc of conversationDocuments()){
@@ -11032,11 +11028,12 @@ function databaseReferenceRows(){
 window.ceMaterialsMenu=ceMaterialsMenu;
 function ceMaterialsMenu(){
   const rows=databaseReferenceRows().map(r=>r.category==='我上传的'?r:{...r,category:'产出文件'}),categories=['全部','产出文件','我上传的'];
-  const existing=new Set((runState.refs[sid()]||[]).map(r=>r.id)),selected=new Map();
+  const existing=new Set(heldRefs().map(r=>r.id)),selected=new Map();
   let category='全部';
-  const dialog=formDialog('从数据库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>','引用到对话',()=>{
+  const dialog=formDialog('从资料库引用','<input type="search" class="input" data-ref-search aria-label="按名称搜索" placeholder="按名称搜索我的文件" autocomplete="off"><div class="ref-categories" aria-label="数据分类"></div><div class="ref-results"></div>',refTarget?'引用到任务':'引用到对话',()=>{
     if(!selected.size)return;
     putRefs([...selected.values()]);
+    if(refTarget)return refTarget.focus();
     save();go('chat');document.querySelector('#ask')?.focus();
   });
   dialog.classList.add('database-picker');
@@ -11183,13 +11180,13 @@ V.runview=()=>{
     (r.state==='已完成'?virtualOutput(r):hint('任务执行中')));
 };
 const previousVirtualUser=userMessageBody;
-userMessageBody=m=>m.virtualInput?btn(virtualRef.name+' · 数据库 · v1','tcellOpen','','link')+'<p>'+esc(m.text)+'</p>':previousVirtualUser(m);
+userMessageBody=m=>m.virtualInput?btn(virtualRef.name+' · 资料库 · v1','tcellOpen','','link')+'<p>'+esc(m.text)+'</p>':previousVirtualUser(m);
 function virtualRun(session,finished){
   const r=record({name:virtualName,source:'对话分析',session,state:finished?'已完成':'运行中',scope:virtualRef.name,entries:[{name:virtualRef.name,version:'v1',status:finished?'完成':'等待'}]});
   r.virtualCell=true;return r;
 }
 function virtualReply(r){
-  return {role:'ai',text:'我已引用数据库中的 T 细胞对照样本，提交虚拟细胞任务，模拟药物 A1 扰动后的表达变化。',usedTools:['虚拟细胞'],cards:[{t:'virtualCell',id:uid('card'),run:r.id}]};
+  return {role:'ai',text:'我已引用资料库中的 T 细胞对照样本，提交虚拟细胞任务，模拟药物 A1 扰动后的表达变化。',usedTools:['虚拟细胞'],cards:[{t:'virtualCell',id:uid('card'),run:r.id}]};
 }
 if(!runState.virtualCellExample){
   const old='example-batch-extend',idx=SESSIONS.findIndex(s=>s.id===old);
@@ -11633,7 +11630,7 @@ const detailScenarios={
   ],
   vcell:[
     detailScene('扰动响应预测','对照 H5AD 与药物条件','预测 H5AD、表达矩阵和分析摘要',[
-      researcher('用数据库里这份未处理的 T 细胞预测药物 A1 扰动后的表达。我要把结果接到下游分析里，请保留基因名和细胞亚型，先告诉我 CD4 记忆 T 细胞有什么变化。','T_cells_control.h5ad · 数据库 · v1'),
+      researcher('用资料库里这份未处理的 T 细胞预测药物 A1 扰动后的表达。我要把结果接到下游分析里，请保留基因名和细胞亚型，先告诉我 CD4 记忆 T 细胞有什么变化。','T_cells_control.h5ad · 资料库 · v1'),
       agentReply('预测任务已经完成。T_cells_drug_A1_predicted.h5ad 里有 256 份预测表达谱、8 个基因和 3 个细胞亚型。按 CD4 记忆 T 细胞筛选，IL7R 对照平均表达为 1.5，预测均值为 2.7，差值为 +1.2。'),
       researcher('我下载后要继续按亚型做图。这个文件里哪一层适合画表达图？能把每一行都对应回一个处理前的细胞吗？'),
       agentReply('画预测表达时读取 X 里的归一化表达值，用 obs 中的细胞亚型分组，用 var 中的基因标识找列。256 行是模型生成的预测表达谱。这次对照和预测按群体比较，无法用行号推断某个原始细胞处理前后的变化。')
@@ -13012,7 +13009,7 @@ if(typeof startGuide==='function'){
 }
 
 DBT.tab='mine';
-V.data=()=>page(title('数据库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
+V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
 
 /* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
    原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，
@@ -13028,7 +13025,7 @@ if(typeof sessDel==='function'){
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，该对话将从列表中移除，且无法恢复。'+
-      '对话中生成的文件将一并从数据库移除。'+kept+'</p>','删除',()=>{
+      '对话中生成的文件将一并从资料库移除。'+kept+'</p>','删除',()=>{
       forgetThread(x.id);
       setTimeout(render,0);toast('已删除');
     });
@@ -13460,14 +13457,19 @@ function ensureWatchThread(p){
   p.session ||= 'chat-'+p.id;
   if(!SESSIONS.some(x=>x.id===p.session))SESSIONS.unshift({id:p.session,title:p.name,at:nowStamp()});
   if(!CONV[p.session]?.length)CONV[p.session]=[
-    {role:'me',text:p.content},
+    {role:'me',text:planText(p),...(p.refs?.length?{sources:p.refs.map(x=>x.name)}:{})},
     {role:'ai',text:'已创建「'+p.name+'」，执行时间为'+stPlan(p)+'（北京时间）。后续结果将更新至此对话。',cards:[{t:'watchCard',id:uid('card'),plan:p.id}]}
   ];
 }
 // 一次执行 = 一条记录：先建「运行中」，逐步推进，跑完再写结果。记录里存下当时的名称、范围和指令，计划以后再改也不影响。
 const watchPace=1100;
-const isLiteraturePlan=p=>p.id===watchId&&p.content===literatureBrief&&p.scope===watchScope;
-const watchStepNames=example=>example?['确认检索范围','检索本地文献快照','核对历史记录','写出周报']:['读取执行指令','记录本次执行'];
+// 任务描述是唯一的任务内容。旧存档把范围和指令分开存，读的时候合成一段；两处相同的只留一份。
+const planText=p=>[p.scope!==p.content&&!/^没有(填写|记录)$/.test(p.scope||'')&&p.scope,p.content].filter(Boolean).join('\n\n');
+const isLiteraturePlan=p=>p.id===watchId&&planText(p)===watchScope+'\n\n'+literatureBrief;
+// 长描述先收成四行，点「展开全文」看完整内容。
+const planSay=text=>'<div class="plan-say"><p>'+esc(text)+'</p>'+(text.length>140||text.split('\n').length>4?'<button type="button" class="rw-btn link" data-plan-more aria-expanded="false">展开全文</button>':'')+'</div>';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-plan-more]');if(!b)return;const on=b.parentElement.classList.toggle('is-open');b.setAttribute('aria-expanded',String(on));b.textContent=on?'收起':'展开全文';});
+const watchStepNames=example=>example?['确认检索范围','检索本地文献快照','核对历史记录','写出周报']:['读取任务描述','记录本次执行'];
 function watchReportOf(r,p){
   // 检索范围从上一次成功的执行算起，跳过、停止和失败的不算，中间才不会漏。
   const prior=runs().find(x=>x!==r&&x.plan===r.plan&&isWatchRun(x)&&x.state==='已完成'&&x.at<r.at);
@@ -13480,16 +13482,30 @@ function watchReportOf(r,p){
     ['其他值得关注的论文',known?'历史周报已收录该研究，本期略过。':'补充发现 · 基于摘要\nSpatially organized multicellular immune hubs in human colorectal cancer\nKarin Pelka 等 · Cell · 同行评审原创研究 · 在线发表于 2021-08-26，刊期 2021-09-02。\n研究结合单细胞转录与空间定位，报告了结直肠癌中免疫细胞与邻近细胞的空间组织。适合浏览其多模态证据组织方式。\nhttps://pubmed.ncbi.nlm.nih.gov/34450029/'],
     ['对我工作的启发',known?'本轮没有新增的证据支持新的建议。':'设计细胞互作结果页时，可将转录关联和空间共定位分列，让读者回查各自证据。此为产品建议，依据为上述 Pelka 等研究。'],
     ['检索记录与覆盖限制',window+'（北京时间）。本地 PubMed 摘要快照按 single-cell、colorectal、immune 匹配，按 PMID / DOI 核对历史。首次公开日与收录日未核实。未执行实时数据库检索，预印本与其他来源未覆盖。']
-  ]:[['执行指令',r.snapshot.content],['输入范围',r.snapshot.scope||'未单独指定，以执行指令为准'],['执行记录',window+' · 已在本机记录触发。自定义指令暂不生成分析结果。']];
+  ]:[['任务描述',planText(r.snapshot)],['执行记录',window+'，未生成分析结果。']];
   return {report,example,known,window};
 }
 const watchMessage=r=>(CONV[r.session]||[]).find(m=>m.role==='ai'&&m.cards?.some(c=>c.t==='watchResult'&&c.run===r.id));
+// 定时任务用哪个模型：不指定就跟随默认模型；指定的从已接入的模型里选，存成 {provider,model}，和 DSH 的写法一致。
+const planPair=p=>p?.model&&msPairs().find(x=>x.sid===p.model.provider&&x.name===p.model.model);
+const planModelLost=p=>!!p?.model&&!planPair(p);
+const planModelName=p=>!p?.model?'默认模型（'+mActive().name+'）':planPair(p)?.label||p.model.model+'（已移除）';
+const planModelRef=v=>{if(!v)return undefined;const [provider,...rest]=v.split('|');return {provider,model:rest.join('|')};};
+const planModelValue=p=>p?.model?p.model.provider+'|'+p.model.model:'';
+const planModelOptions=p=>{
+  const now=planModelValue(p),one=(value,text)=>'<option value="'+esc(value)+'"'+(value===now?' selected':'')+'>'+esc(text)+'</option>';
+  return one('','默认模型（'+mActive().name+'）')+msPairs().map(x=>one(x.sid+'|'+x.name,x.label)).join('')+(planModelLost(p)?one(now,planModelName(p)):'');
+};
+const planSnapshot=p=>({name:p.name,scope:'',content:planText(p),model:p.model||null,modelName:planModelName(p),tool:p.toolName||'',refs:(p.refs||[]).map(x=>x.name)});
+const planGear=p=>[p.toolName||p.tool||'',...(p.refs||[]).map(x=>x.name||x)].join('|');
 function watchStart(p,trigger,{due=null,at=Date.now(),instant=false}={}){
   if(watchActive(p))return null;
-  const snapshot={name:p.name,scope:p.scope,content:p.content};
-  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'运行中',at,scope:p.scope,entries:[{name:'执行记录',status:'等待',version:'v1'}]});
+  const snapshot=planSnapshot(p);
+  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'运行中',at,scope:planText(p),entries:[{name:'执行记录',status:'等待',version:'v1'}]});
   Object.assign(r,{trigger,due,snapshot,steps:watchStepNames(isLiteraturePlan(p)),step:0});
   if(p.session&&CONV[p.session]?.length)CONV[p.session].push({role:'ai',at:nowStamp(),watch:true,text:'正在执行「'+p.name+'」。',cards:[{t:'watchResult',id:uid('card'),run:r.id}]});
+  if(planModelLost(p)){watchEnd(r,'失败','所选模型「'+p.model.model+'」已移除，请编辑任务重新选择');return r;}
+  const trouble=window.taskTrouble?.(p);if(trouble){watchEnd(r,'失败',trouble);return r;}
   if(instant)return watchFinish(r,p,at);
   save();keepNow();setTimeout(()=>watchAdvance(r),watchPace);
   return r;
@@ -13516,7 +13532,7 @@ function watchFinish(r,p,ended=Date.now()){
     m.cot={t:'cot',id:uid('cot'),open:false,set:1,steps:example?[
       {n:'确认检索范围',d:window,k:'ctx'},{n:'检索本地文献快照',d:'按 single-cell、colorectal、immune 匹配，命中 1 条',k:'search'},
       {n:'核对历史记录',d:known?'历史周报已收录，本期略过':'历史周报未收录',k:'check'},{n:'写出周报',d:r.artifact.file,k:'out'}]:
-      [{n:'读取执行指令',d:'范围和指令共 '+r.snapshot.content.length+' 字',k:'ctx'},{n:'记录本次执行',d:r.artifact.file,k:'out'}]};
+      [{n:'读取任务描述',d:'任务描述共 '+planText(r.snapshot).length+' 字',k:'ctx'},{n:'记录本次执行',d:r.artifact.file,k:'out'}]};
   }
   watchNotify(r);save();keepNow();return r;
 }
@@ -13530,8 +13546,8 @@ function watchEnd(r,state,reason){
 // 错过的、和上一次撞上的，合并成一条记录，写清原因和次数。
 function watchSkip(p,times,reason){
   if(!times.length)return;
-  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'已跳过',at:times.at(-1),scope:p.scope,entries:[]});
-  Object.assign(r,{trigger:'定时触发',due:times[0],missed:times.length,reason,snapshot:{name:p.name,scope:p.scope,content:p.content},steps:[],step:0});
+  const r=record({name:p.name,source:'定时执行',session:p.session,plan:p.id,state:'已跳过',at:times.at(-1),scope:planText(p),entries:[]});
+  Object.assign(r,{trigger:'定时触发',due:times[0],missed:times.length,reason,snapshot:planSnapshot(p),steps:[],step:0});
 }
 // 从下次执行时间算到现在，看错过了几次。刚到点的照常执行；错过更久的只补最近一次（7 天内），其余合并成一条跳过。
 function watchCatchUp(p,now=Date.now()){
@@ -13628,10 +13644,10 @@ function planCard(p){
   const latest=watchRuns(p)[0];
   const unread=watchRuns(p).filter(watchUnread).length;
   const toggle='<button type="button" class="task-switch" role="switch" aria-label="'+esc(p.name)+'启停" aria-checked="'+p.enabled+'" data-rw="watchToggle" data-id="'+esc(p.id)+'"></button>';
-  return '<article class="task-card rd-plan"><header class="rd-card-head">'+rhIcon('calendar')+
-    btn(p.name,'watchOpen',p.id,'rd-title')+(unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+toggle+'</header><p class="rd-scope">'+esc(p.scope||p.content)+'</p>'+
+  return '<article class="task-card rd-plan"><header class="rd-card-head">'+rhIcon('clock')+
+    btn(p.name,'watchOpen',p.id,'rd-title')+(unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+toggle+'</header><p class="rd-scope">'+esc(planText(p))+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
-    '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div>'+(p.until?'<div><dt>有效至</dt><dd>'+esc(p.until)+'</dd></div>':'')+'</dl>'+
+    '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div>'+(p.until?'<div><dt>截止日期</dt><dd>'+esc(p.until)+'</dd></div>':'')+'</dl>'+
     '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>尚未执行</span>')+
     (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchRecords',p.id,'link'):'')+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
@@ -13643,10 +13659,9 @@ function watchListContent(){
   if(ui.tab==='执行记录')return watchRecordsContent();
   const query=ui.query.trim().toLowerCase();
   const plans=watchPlans().filter(p=>statusMatches(planState(p),s=>s)&&
-    (p.name+' '+p.id+' '+p.scope).toLowerCase().includes(query));
+    (p.name+' '+p.id+' '+planText(p)).toLowerCase().includes(query));
   if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
-  return planCards(plans)+
-    hint('定时任务仅在应用打开时执行。关闭期间错过的任务，重新打开后补跑最近一次；超过 7 天的不再补跑。');
+  return planCards(plans);
 }
 actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
 actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
@@ -13692,72 +13707,65 @@ function watchRecordsContent(){
   const rows=watchRecordRows();
   // 记录会越积越多，先列 50 条，其余点开再看
   const limit=ui.recordLimit||50;
-  if(rows.length)return watchRecordTable(rows.slice(0,limit))+(rows.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,rows.length-limit)+' 条，共 '+rows.length+' 条','watchMore','','link')+'</div>':'')+'<p class="rw-hint watch-note">此处仅列出定时任务的执行记录。对话中提交的批量任务见「批量任务」页签。</p>';
+  if(rows.length)return watchRecordTable(rows.slice(0,limit))+(rows.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,rows.length-limit)+' 条，共 '+rows.length+' 条','watchMore','','link')+'</div>':'');
   return '<div class="is-empty-result">'+(ui.unreadOnly&&!ui.query&&!ui.statuses.length?hint('没有未读的执行记录。')+btn('查看全部','watchClearRecords','','link'):
-    ui.query||ui.statuses.length||ui.recordPlan?hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('暂无执行记录。定时任务执行后将显示在此处。'))+'</div>';
+    ui.query||ui.statuses.length||ui.recordPlan?hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('暂无执行记录。'))+'</div>';
 }
 actions.watchMore=()=>{ui.recordLimit=(ui.recordLimit||50)+50;remember();watchRefresh();};
 actions.watchClearRecords=()=>{ui.query='';ui.statuses=[];ui.unreadOnly=false;ui.recordPlan='';remember();render();};
+// 新建和编辑用同一个弹窗：任务名称、任务描述必填，执行时间三项排成一行。
+// 「每天」和「每周几」合在一个下拉框里，选哪种都是三格，不会忽多忽少。
+const planRepeat=p=>p.period==='weekly'?'weekly-'+(p.weekday??1):'daily';
+const planRepeats=[['daily','每天'],...[1,2,3,4,5,6,0].map(n=>['weekly-'+n,'每周'+'日一二三四五六'[n]])];
 actions.watchEdit=id=>{
-  const p=runState.plans[id]||{name:'',scope:'',content:'',weekday:1,time:'09:00',period:'weekly'};
-  if(!id){
-    const d=formDialog('新建定时任务',
-      '<input class="wc-name" name="name" aria-label="任务名称" placeholder="输入任务名称" maxlength="80" required>'+
-      '<div class="wc-compose"><textarea name="content" aria-label="提示词" placeholder="添加提示词" required></textarea><button type="button" class="wc-add" aria-label="添加文本文件" title="添加文本文件"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="plus"><path d="M4 12L20 12M12 4L12 20"/></svg></button><input type="file" accept=".txt,.md" hidden></div>'+
-      '<div class="wc-controls"><label>重复<select name="period"><option value="daily">每天</option><option value="weekly">每周</option></select></label>'+
-      '<label hidden>执行日<select name="weekday">'+Array.from('日一二三四五六',(n,i)=>'<option value="'+i+'" '+(i===1?'selected':'')+'>周'+n+'</option>').join('')+'</select></label>'+
-      '<label>北京时间<input name="time" type="time" required value="09:00"></label><label>有效期<select name="validity"><option>长期有效</option><option>至指定日期</option></select></label>'+
-      '<label hidden>截止日期<input type="date" name="until" min="'+watchDate(Date.now())+'"></label></div><p class="rw-hint wc-why" role="alert" hidden></p>'+hint('到达执行时间后，在本机记录本次触发并生成执行记录。示例环境不执行实际检索，也不生成分析结果。'),
-      '确定',v=>{
-        const item={...v,id:uid('PLAN'),scope:'',session:'',enabled:true,zone:'Asia/Shanghai',researchSchedule:true};
-        item.next=planNext(item);runState.plans[item.id]=item;ensureWatchThread(item);save();selectThread(item.session);
-      });
-    d.classList.add('watch-create-dialog');
-    const f=d.querySelector('form'),e=f.elements;
-    const sync=()=>{
-      e.weekday.parentElement.hidden=e.period.value!=='weekly';
-      e.until.parentElement.hidden=e.validity.value==='长期有效';
-      e.until.disabled=e.until.parentElement.hidden;e.until.required=!e.until.disabled;
-      const when=e.until.disabled||!e.until.value?null:{period:e.period.value,weekday:e.weekday.value,time:e.time.value,zone:'Asia/Shanghai',until:e.until.value};
-      const none=when&&e.time.value&&!planNext(when);
-      const why=d.querySelector('.wc-why');why.hidden=!none;why.textContent=none?'按当前周期和截止日期，到期前无可执行时间，请调整。':'';
-      d.querySelector('.primary').disabled=!e.name.value.trim()||!e.content.value.trim()||!f.checkValidity()||!!none;
-    };
-    const close=document.createElement('button');close.className='wc-close';close.type='button';close.innerHTML='<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="close"><path d="M5 5L19 19M5 19L19 5"/></svg>';close.setAttribute('aria-label','关闭');close.onclick=()=>d.close();d.querySelector('h2').append(close);
-    const file=d.querySelector('[type=file]');
-    d.querySelector('.wc-add').onclick=()=>file.click();
-    file.onchange=async()=>{if(file.files[0]){e.content.value+=(e.content.value?'\n':'')+await file.files[0].text();sync();}};
-    f.addEventListener('input',sync);f.addEventListener('change',sync);sync();e.name.focus();return;
-  }
-  const dialog=formDialog(id?'编辑定时任务':'新建定时任务',
-    field('任务名称','<input required maxlength="80" name="name" value="'+esc(p.name)+'">')+
-    field('研究范围（所用资料、检索范围；留空则以执行指令为准）','<textarea name="scope" placeholder="例如：本地文献快照，只看 2024 年以后的综述">'+esc(p.scope)+'</textarea>')+
-    field('执行指令','<textarea required rows="5" name="content">'+esc(p.content)+'</textarea>')+
-    '<div class="wc-when">'+field('重复','<select name="period">'+[['daily','每天'],['weekly','每周']].map(([v,n])=>'<option value="'+v+'" '+(p.period===v?'selected':'')+'>'+n+'</option>').join('')+'</select>')+
-    field('每周执行日','<select name="weekday">'+Array.from('日一二三四五六',(n,i)=>'<option value="'+i+'" '+(i==p.weekday?'selected':'')+'>星期'+n+'</option>').join('')+'</select>')+
-    field('北京时间','<input required type="time" name="time" value="'+esc(p.time)+'">')+
-    field('截止日期（不填为长期有效）','<input type="date" name="until" value="'+(planExpired(p)?'':esc(p.until||''))+'" min="'+watchDate(Date.now())+'">')+'</div><p class="rw-hint wc-why" role="alert" hidden></p>','保存',v=>{
-      const expired=planExpired(p);if(!v.until)v.until=undefined;
+  const old=id&&runState.plans[id];if(id&&!old)return toast('定时任务已删除');
+  const p=old||{name:'',content:'',period:'daily',time:'09:00'},now=planRepeat(p);
+  const need=text=>text+'<i class="need" aria-hidden="true">*</i>';
+  const when=()=>{const [period,day]=e.repeat.value.split('-');return {period,weekday:Number(day??1),time:e.time.value,zone:'Asia/Shanghai',until:e.until.value||undefined};};
+  const d=formDialog(old?'编辑定时任务':'新建定时任务',
+    field(need('任务名称'),'<input name="name" aria-label="任务名称" placeholder="输入任务名称" maxlength="80" autocomplete="off" required value="'+esc(p.name)+'">')+
+    '<div class="rw-field"><span>'+need('任务描述')+'</span>'+taskComposerHTML('任务描述','描述任务内容，输入 / 调用技能和专家，输入 @ 引用文件',planText(p),planModelOptions(p))+'</div>'+
+    '<div class="wc-when">'+field('重复','<select name="repeat" aria-label="重复">'+planRepeats.map(([v,n])=>'<option value="'+v+'"'+(v===now?' selected':'')+'>'+n+'</option>').join('')+'</select>')+
+    field('执行时间（北京时间）','<input required type="time" name="time" aria-label="执行时间" value="'+esc(p.time)+'">')+
+    field('截止日期','<input type="date" name="until" aria-label="截止日期" data-empty="长期有效" value="'+esc(p.until||'')+'" min="'+watchDate(Date.now())+'">')+'</div>',
+    old?'保存':'创建',v=>{
+      const set={name:v.name.trim(),content:v.content.trim(),scope:'',...when(),model:planModelRef(v.model),...composer.read()};
+      if(!old){
+        const item={...set,id:uid('PLAN'),session:'',enabled:true,researchSchedule:true};
+        item.next=planNext(item);runState.plans[item.id]=item;ensureWatchThread(item);composer.assign(item.session);save();selectThread(item.session);return;
+      }
+      if(!runState.plans[id])return toast('定时任务已删除，修改未保存');
       // 对话还叫原来的任务名时，跟着一起改；用户自己改过名的不动。
-      const thread=SESSIONS.find(s=>s.id===p.session);if(thread?.title===p.name)thread.title=v.name;
-      const item=Object.assign(p,{...v,id:id||uid('PLAN'),researchSchedule:true,session:p.session||'',enabled:p.enabled??true,zone:'Asia/Shanghai'});
-      if(expired)item.enabled=true;item.next=planNext(item);runState.plans[item.id]=item;save();actions.watchOpen(item.id);
+      const expired=planExpired(p),thread=SESSIONS.find(s=>s.id===p.session);if(thread?.title===p.name)thread.title=set.name;
+      Object.assign(p,set);if(expired)p.enabled=true;p.next=planNext(p);
+      if(liveThread(p.session))composer.assign(p.session);save();actions.watchOpen(id);
     });
-  const form=dialog.querySelector('form'),e=form.elements,day=e.weekday.closest('label');
-  const syncDay=()=>{
-    const blank=['name','scope','content'].filter(k=>e[k]&&!e[k].value.trim());
-    day.hidden=e.period.value!=='weekly';
-    const none=e.until.value&&e.time.value&&!planNext({period:e.period.value,weekday:e.weekday.value,time:e.time.value,zone:'Asia/Shanghai',until:e.until.value});
-    const why=dialog.querySelector('.wc-why');why.hidden=!none;why.textContent=none?'按当前周期和截止日期，到期前无可执行时间，请调整。':'';
-    dialog.querySelector('.primary').disabled=!!none||!!blank.length;
+  d.classList.add('watch-form-dialog');
+  const f=d.querySelector('form'),e=f.elements,ok=d.querySelector('.primary'),foot=d.querySelector('.rw-dialog-actions');
+  const say=document.createElement('p');say.className='wc-why';say.setAttribute('role','status');foot.prepend(say);
+  let composer,first='';
+  const stamped=()=>JSON.stringify([...['name','content','repeat','time','until','model'].map(k=>e[k].value),composer.stamp()]);
+  // 底部左侧固定一行：填写正常时显示下次执行时间，有问题时换成原因，弹窗高度不变。
+  const sync=()=>{
+    const w=when(),next=w.time?planNext(w):0;
+    const bad=planModelLost({model:planModelRef(e.model.value)})?'所选模型已移除，请重新选择':composer?.trouble()||
+      (w.until&&w.until<watchDate(Date.now())?'截止日期已过，请重新选择':w.time&&!next?'截止日期前没有可执行的时间，请调整':'');
+    say.dataset.tone=bad?'error':'';say.textContent=bad||(old&&!p.enabled&&!planExpired(p)?'当前已暂停':next?'下次执行 '+planNextText({next}):'');say.title=say.textContent;
+    ok.disabled=!!bad||!next||!e.name.value.trim()||!e.content.value.trim();
   };
-  form.addEventListener('submit',ev=>{
-    const bad=['name','scope','content'].map(k=>e[k]).find(el=>el&&!el.value.trim());
-    if(bad){ev.preventDefault();ev.stopImmediatePropagation();bad.value='';bad.focus();toast('名称和指令不能为空');}
-  },true);
-  form.addEventListener('change',syncDay);form.addEventListener('input',syncDay);syncDay();
+  const leave=()=>{
+    if(stamped()===first)return d.close();
+    modal(old?'放弃修改':'放弃新建','<p>已填写的内容不会保存。</p>','放弃',()=>d.close());
+  };
+  const close=document.createElement('button');close.className='wc-close';close.type='button';close.innerHTML='<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="close"><path d="M5 5L19 19M5 19L19 5"/></svg>';close.setAttribute('aria-label','关闭');close.onclick=leave;d.querySelector('h2').append(close);
+  d.querySelector('[data-cancel]').onclick=leave;
+  d.addEventListener('cancel',ev=>{if(ev.target===d){ev.preventDefault();leave();}});
+  // 在名称里按回车是去填描述，不直接提交。
+  e.name.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();e.content.focus();}});
+  f.addEventListener('input',sync);f.addEventListener('change',sync);
+  composer=mountTaskComposer(d,{tool:p.tool,refs:p.refs,session:p.session,onchange:sync});first=stamped();sync();
 };
-actions.watchToggle=id=>{const p=runState.plans[id];if(planExpired(p)){actions.watchEdit(id);toast('计划已过有效期，请先修改截止日期');return;}p.enabled=!p.enabled;if(p.enabled)p.next=planNext(p);save();render();};
+actions.watchToggle=id=>{const p=runState.plans[id];if(planExpired(p)){actions.watchEdit(id);toast('截止日期已过，请先修改');return;}p.enabled=!p.enabled;if(p.enabled)p.next=planNext(p);save();render();};
 // 删除计划只停掉以后的执行；已经生成的报告和对话都保留。
 actions.watchRemove=id=>{
   const p=runState.plans[id];if(!p)return;
@@ -13788,17 +13796,16 @@ V.watchdetail=()=>{
   if(!p)return page(detailHeader(btn('← 返回任务管理','watchList','','back'),'定时任务已删除',''));
   const records=watchRuns(p);
   const live=watchActive(p),unread=records.filter(watchUnread).length;
-  const resume=planExpired(p)?btn('修改有效期后恢复','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
+  const resume=planExpired(p)?btn('修改截止日期','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+resume+
     (live?btn('停止本次','watchStop',live.id,'primary'):btn('立即运行','watchNow',p.id,'primary'));
   return page(detailHeader(btn('← 返回任务管理','watchList','','back'),p.name,'定时任务',actions,tag(planState(p)))+
     (live?'<section class="detail-summary watch-running"><h2>正在执行</h2>'+watchLive(live)+hint(live.trigger+' · 开始于 '+stamp(live.at))+'</section>':'')+
-    '<section class="detail-summary detail-columns"><div><h2>研究任务</h2><p>'+esc(p.scope||p.content)+'</p>'+
-    '<details class="watch-instructions"><summary>完整执行指令</summary><p>'+esc(p.content)+'</p></details>'+
+    '<section class="detail-summary detail-columns"><div><h2>任务描述</h2>'+planSay(planText(p))+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
     '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
-    (p.until?'<dt>有效至</dt><dd>'+esc(p.until)+'</dd>':'')+'</dl></div></section>'+
-    '<section><header class="rd-heading"><h2>'+rhIcon('book')+'执行记录 <small>'+records.length+'</small></h2>'+
+    (p.until?'<dt>截止日期</dt><dd>'+esc(p.until)+'</dd>':'')+'<dt>模型</dt><dd>'+esc(planModelName(p))+'</dd>'+(p.tool?'<dt>工具</dt><dd>'+esc(p.toolName||p.tool)+'</dd>':'')+(p.refs?.length?'<dt>引用文件</dt><dd>'+esc(p.refs.map(x=>x.name).join('、'))+'</dd>':'')+(window.taskGroupName?.(p.session)?'<dt>所属项目</dt><dd>'+esc(taskGroupName(p.session))+'</dd>':'')+'</dl></div></section>'+
+    '<section><header class="rd-heading"><h2>'+rhIcon('clock')+'执行记录 <small>'+records.length+'</small></h2>'+
     (unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+(records.length>1?btn('在执行记录中查看','watchRecords',p.id,'link'):'')+'</header>'+
     (records.length?'<div class="rd-records">'+records.map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
       unreadDot(r)+btn(r.artifact?.file||(r.state==='已跳过'?'未执行':'执行记录')+' · '+stamp(r.at),'run',r.id,'rd-title')+'</strong>'+
@@ -13817,9 +13824,8 @@ V.runview=()=>{
   const when=r.due&&Math.abs(r.due-r.at)>60000?'原定 '+stamp(r.due)+' · 实际 '+stamp(r.at):stamp(r.at);
   const facts='<dl><dt>触发方式</dt><dd>'+esc(r.trigger||'定时触发')+'</dd><dt>执行时间</dt><dd>'+when+'</dd>'+
     '<dt>用时</dt><dd>'+esc(watchTook(r))+'</dd>'+(r.reason?'<dt>原因</dt><dd>'+esc(r.reason)+(r.missed>1?'（合并 '+r.missed+' 次）':'')+'</dd>':'')+
-    '<dt>本次范围</dt><dd>'+esc(r.snapshot?.scope||r.scope)+'</dd></dl>'+
-    (r.snapshot?.content?'<details class="watch-instructions"><summary>本次使用的执行指令</summary><p>'+esc(r.snapshot.content)+'</p></details>':'')+
-    (plan&&r.snapshot&&(r.snapshot.scope!==plan.scope||r.snapshot.content!==plan.content)?hint('计划在本次执行后有修改，以上为当时使用的版本。'):'');
+    '<dt>任务描述</dt><dd>'+planSay(r.snapshot?planText(r.snapshot):r.scope)+'</dd>'+(r.snapshot?.modelName?'<dt>模型设置</dt><dd>'+esc(r.snapshot.modelName)+'</dd>':'')+(r.snapshot?.tool?'<dt>工具</dt><dd>'+esc(r.snapshot.tool)+'</dd>':'')+(r.snapshot?.refs?.length?'<dt>引用文件</dt><dd>'+esc(r.snapshot.refs.join('、'))+'</dd>':'')+'</dl>'+
+    (plan&&r.snapshot&&(planText(r.snapshot)!==planText(plan)||r.snapshot.modelName&&planModelValue(r.snapshot)!==planModelValue(plan)||planGear(r.snapshot)!==planGear(plan))?hint('计划在本次执行后有修改，以上为当时使用的版本。'):'');
   const flip='<nav class="watch-flip">'+(prev?btn('← 上一次 '+stamp(prev.at),'run',prev.id,'link'):'')+(next?btn('下一次 '+stamp(next.at)+' →','run',next.id,'link'):'')+'</nav>';
   const body=r.watchReport?'<article class="rw-panel watch-report">'+r.watchReport.map(([h,t])=>'<section><h2>'+esc(h)+'</h2><p>'+esc(t).replace('https://pubmed.ncbi.nlm.nih.gov/34450029/','<a href="https://pubmed.ncbi.nlm.nih.gov/34450029/" target="_blank" rel="noopener">PubMed 原文条目 ↗</a>')+'</p></section>').join('')+'</article>'
     :r.state==='运行中'?'<section class="rw-panel watch-running"><h2>正在执行</h2>'+watchLive(r)+'</section>'
@@ -14078,7 +14084,7 @@ function deskPlanCard(){
   return '<section id="wb-plans" aria-labelledby="wb-plans-title"><header class="wb-head"><h2 id="wb-plans-title">定时任务'+(list.length?' <span class="num">'+list.length+'</span>':'')+'</h2><div class="wb-tools">'+
     btn('执行记录','tab','执行记录','link')+btn('管理','watchList','','link')+'</div></header>'+
     (list.length?'<ul class="wb-cards">'+list.slice(0,planShow).map(wbPlan).join('')+'</ul>'+(list.length>planShow?'<button type="button" class="rw-btn link wb-more is-end" data-rw="watchList" data-id=""><span>查看全部 '+list.length+' 个</span></button>':''):
-      '<div class="wb-empty is-card">'+hint('暂无定时任务。设置周期后按时执行，结果将显示在此处。')+btn('新建定时任务','watchEdit','','')+'</div>')+'</section>';
+      '<div class="wb-empty is-card">'+hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','')+'</div>')+'</section>';
 }
 function deskTasks(all){
   const list=deskFound(all),fresh=all.some(w=>w.fresh);
@@ -14189,10 +14195,7 @@ window.threadWorkspaceFileBody=async(f,box)=>{
   box.append(pre);
 };
 window.threadWorkspaceDownload=f=>f.r?exportOutput(f.r):docDl(f.d);
-document.addEventListener('click',e=>{
-  const button=e.target.closest('[data-thread-ui]');
-  if(button?.dataset.threadUi==='files')openThreadWorkspace();
-});
+
 // Keep the selection independent of the live conversation and of unrelated UI.
 // 停在对话或任务详情里，就算看过那里的更新；窗口在后台时不算。
 const renderBeforeWatchRead=render;
@@ -14557,7 +14560,7 @@ function cellField(first='page'){
  document.addEventListener('close',wake,true);still.addEventListener('change',wake);document.addEventListener('visibilitychange',wake);
  canvas.addEventListener('webglcontextlost',()=>{lost=true;});
  canvas.repaint=()=>{if(lost||!canvas.isConnected||!canvas.clientWidth)return;measure();if(still.matches)paint();else wake();};
- canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();wake();};
+ canvas.show=next=>{if(!CELL_SCENES[next]||next===name)return;name=next;if(!now)return;goal=params(next);measure();if(still.matches){now=[...goal];speed.fill(0);paint();}else wake();};
  // 启动界面用：换成指定形态；从一点荡开一圈；把这一刻的姿态交给另一块点阵接着画，两块画面对得上。
  canvas.become=(next,now)=>{const f=CELL_FORMS[next];if(f===undefined||f===to)return;become(f);if(now){from=f;part=1;}wake();};
  canvas.ripple=(x,y,open=false)=>{if(still.matches)return;Object.assign(wave,{x,y,open,age:0,r:0,a:0,reach:Math.hypot(canvas.clientWidth,canvas.clientHeight)*.9});wake();};
@@ -14604,7 +14607,7 @@ function cellField(first='page'){
    const arrow=icon('M4 12h16m-7-7 7 7-7 7');
    const shield=icon('M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5z M9 12l2 2 4-5');
    dialog.append(cellField('login'));
-   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.7</span></footer>');
+   dialog.insertAdjacentHTML('beforeend','<main tabindex="-1" autofocus></main><footer>Desktop<span>v1.6.8</span></footer>');
    const main=dialog.querySelector('main');
    const head='<div class="login-logo">'+mark+'<strong>端砚</strong><span>生命科学</span></div>';
    function start(){
@@ -14699,29 +14702,29 @@ async function loadWorkspace(){
  return workspace;
 }
 async function showWorkspace(){
- const g=currentGroup();
+ const g=refTarget?refTarget.group:currentGroup();
  if(g)return openDir(g);
  const root=await loadWorkspace();
  if(!root)throw Error('请先在常规设置中选择本地数据存储位置。');
- return openDir({root,name:'本地文件夹',defaultSpace:true});
+ return openDir({root,name:defaultProject,defaultSpace:true});
 }
 function projectMark(g){
+ if(!g)return '<span class="ck">'+ic('folder')+'</span>';
  const own=Object.hasOwn(groupIconPaths,g.icon);
  return '<span class="ck"'+(own?' style="color:'+(groupColors[g.color]||groupColors['靛蓝'])+'"':'')+'>'+(own?projectIcon(g.icon):window.projectSymbol?.(g.name)||projectIcon('文件夹'))+'</span>';
 }
 function projectMenu(anchor){
- const active=currentGroup(),items=chatGroups;
+ const active=currentGroup(),items=[undefined,...chatGroups];
  // 图标和颜色跟侧边栏的项目行一致；已选的项目在行尾打勾。
- const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'" title="'+esc(g.name)+'">'+projectMark(g)+'<span class="nm">'+esc(g.name)+'</span>'+(g===active?'<span class="project-check">'+CK+'</span>':'')+'</button>';
+ const row=(g,n)=>'<button type="button" class="menu-i" data-pick="'+n+'" aria-checked="'+(g===active)+'" title="'+esc(g?.name||defaultProject)+'">'+projectMark(g)+'<span class="nm">'+esc(g?.name||defaultProject)+'</span>'+(g===active?'<span class="project-check">'+CK+'</span>':'')+'</button>';
  const line=d=>'<span class="ck"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg></span>';
  const go=(id,d,label)=>'<button type="button" class="menu-i" data-go="'+id+'">'+line(d)+'<span class="nm">'+label+'</span></button>';
- const foot=go('newProject','M12 5v14M5 12h14','新建项目')+(active?go('editProject','M4 16l-1 5 5-1L20 8l-4-4zM14 6l4 4','编辑当前项目')+go('noProject','M7 7l10 10M17 7 7 17','不使用项目'):'');
- menu(anchor,(items.length?'<div class="desk-options">'+items.map(row).join('')+'</div>':'')+foot,id=>{
-  if(id==='editProject')return editProject(active);
+ const foot=go('newProject','M12 5v14M5 12h14','新建项目');
+ menu(anchor,'<div class="desk-options">'+items.map(row).join('')+'</div>'+foot,id=>{
   const draft=document.getElementById('ask')?.value;
   if(draft!==undefined&&draft!==S.ask)setDraft(draft);
   if(id==='newProject')return editProject(null,{id:sid(),fromComposer:true});
-  const target=id==='noProject'?undefined:items[+id];
+  const target=items[+id];
   if(active!==target){
    assignChatGroup(sid(),target);refresh();
   }
@@ -14737,7 +14740,7 @@ function updateStorage(){
  if(!path)return;
  path.title=path.textContent=workspace?.storage||(native?'正在读取…':'请在桌面客户端中查看');
  const note=document.querySelector('[data-storage-note]');
- note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'未选择项目时，文件保存到此位置的「默认项目」文件夹；缓存也在此位置。';
+ note.textContent=workspace?.restart?'重启后，缓存也将保存到新位置。':'';
  document.querySelector('[data-desk=storage]').disabled=!native;
 }
 window.showStorage=()=>{
@@ -14845,7 +14848,7 @@ function editProject(group=null,session=null,initial=null){
  q('form').onsubmit=e=>{
   e.preventDefault();if(submit.disabled)return;
   const name=input.value.trim();
-  if(chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请更换名称。';input.focus();return}
+  if(name===defaultProject||chatGroups.some(g=>g!==group&&g.name===name)){error.textContent='项目名称已存在，请更换名称。';input.focus();return}
   const target=group||{id:crypto.randomUUID(),members:[],folded:false};
   Object.assign(target,{name,root});
   if(!group||oldIcon!==value('groupIcon')||oldColor!==value('groupColor')){
@@ -14885,9 +14888,9 @@ const baseMenu=menu;
 menu=function(anchor){
  baseMenu(...arguments);
  // 下拉框的菜单至少和控件一样宽；比控件宽时，靠右的控件改为右边对齐，不伸出所在的卡片。
- if(anchor.matches?.('.ctl-dd.as-input')){
+ if(anchor.matches?.('.ctl-dd.as-input,.tc-bar *')){
   const m=document.getElementById('menu'),a=anchor.getBoundingClientRect();
-  if(m){m.style.setProperty('min-width',a.width+'px','important');
+  if(m){if(anchor.matches('.ctl-dd'))m.style.setProperty('min-width',a.width+'px','important');
    const w=m.offsetWidth,edge=(anchor.closest('.rw-section-head,dialog,.dock-page')||document.body).getBoundingClientRect().right;
    if(a.left+w>edge&&a.right-w>10){m.style.left='auto';m.style.right=document.documentElement.clientWidth-a.right+'px';}else m.style.left=a.left+'px';
    // 弹窗自带模糊背景时，菜单的坐标从弹窗算起；按实际落点补回差值。
@@ -14895,6 +14898,10 @@ menu=function(anchor){
    if(home){
     const probe=home.appendChild(document.createElement('i'));probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0';
     const zero=probe.getBoundingClientRect();probe.remove();
+    // 弹窗会裁掉伸出去的部分：下面放不下就往上开，两边都放不下就在空间大的一边滚动。
+    const box=home.getBoundingClientRect(),below=Math.min(box.bottom,innerHeight)-a.bottom-14,above=a.top-Math.max(box.top,0)-14;
+    m.dataset.side=m.offsetHeight>below&&above>below?'top':'bottom';
+    m.style.setProperty('max-height',Math.max(120,m.dataset.side==='top'?above:below)+'px','important');m.style.overflowY='auto';
     const top=m.dataset.side==='top'?a.top-6-m.offsetHeight:a.bottom+6;
     m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)-zero.left+'px';m.style.top=Math.max(10,top)-zero.top+'px';
    }}
@@ -14902,7 +14909,7 @@ menu=function(anchor){
 };
 // 选了项目以后，页签上的图标换成这个项目的图标，和菜单、侧边栏一致。
 function projectTab(g){
- const html=button('project',g?.name||'选择项目','folder',g?'':'is-empty');
+ const html=button('project',g?.name||defaultProject,'folder');
  return g?html.replace(/<svg[\s\S]*?<\/svg>/,()=>projectMark(g).replace(/^<span[^>]*>|<\/span>$/g,'')):html;
 }
 const baseComposer=composer;
@@ -14949,18 +14956,18 @@ function rows(){
  countSelection();
 }
 // 选的是另一个项目的文件、当前对话又已经有内容时，会新开一段对话来放。
-const toNewChat=()=>project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask);
+const toNewChat=()=>!refTarget&&project&&!project.defaultSpace&&project!==currentGroup()&&(currentGroup()||convOf().length||runState.refs[sid()]?.length||S.ask);
 const sourceOf=(key,r)=>r.file?key:project?.root?.id+'/'+key;
 function pickRoom(){
  if(toNewChat())return REF_LIMIT;
- const held=new Set((runState.refs[sid()]||[]).map(x=>x.source));
+ const held=new Set(heldRefs().map(x=>x.source));
  return refRoom()+[...selected].filter(([key,r])=>held.has(sourceOf(key,r))).length;
 }
 function countSelection(){
  const room=pickRoom(),full=selected.size>=room;
  dialog.querySelector('.desk-count').textContent=selected.size||!room?refPickText(selected.size,room)+(room?' · 引用后在本机保存一份副本':''):'勾选文件，或点击文件名查看内容';
  const submit=dialog.querySelector('[data-desk=attach]');submit.disabled=!selected.size||selected.size>room;
- submit.textContent=toNewChat()?'引用到新项目对话':'引用到对话';
+ submit.textContent=toNewChat()?'引用到新项目对话':refTarget?'引用到任务':'引用到对话';
  for(const box of dialog.querySelectorAll('[data-select]'))box.disabled=full&&!box.checked;
 }
 function showPreview(){
@@ -14990,7 +14997,7 @@ window.pickUpload=()=>perform('pick');
 window.localProjects=()=>showWorkspace().catch(problem);
 function importFiles(input){
  if(!input.length)return;
- if(!dialog.open&&S.route==='chat')return attachNow([...input]).catch(problem);
+ if(!dialog.open&&(refTarget||S.route==='chat'))return attachNow([...input]).catch(problem);
  ++seq;
  if(!dialog.open)project=currentGroup();
  const prior=files.length?files:[...selected].map(([key,r])=>({...r,key}));
@@ -15004,14 +15011,14 @@ function importFiles(input){
 }
 // 在对话页选好、粘贴或拖进来的文件直接挂到输入框，不再弹窗确认一遍。
 async function attachNow(input){
- const thread=sid(),staged=[],held=new Set((runState.refs[thread]||[]).map(x=>x.source));
+ const thread=sid(),goal=refTarget,staged=[],held=new Set(heldRefs().map(x=>x.source));
  const fresh=input.map(file=>({file,source:'direct:'+file.name+'|'+file.size+'|'+file.lastModified})).filter(x=>!held.has(x.source));
  const room=refRoom(); // 超出上限的不保存
  for(const {file,source} of fresh.slice(0,room)){
   const id=uid('upload');await window.desktopUploads.put(id,file);
   staged.push({id,source,name:file.name,size:file.size});
  }
- if(sid()===thread){project=null;commitUploads(staged,Math.max(0,fresh.length-room));}
+ if(sid()===thread&&goal===refTarget){project=null;commitUploads(staged,Math.max(0,fresh.length-room));}
  else for(const x of staged)window.desktopUploads.remove(x.id);
 }
 async function inspect(i){
@@ -15040,7 +15047,7 @@ async function attach(){
  try{
    for(const [key,r] of incoming){
      const source=r.file?key:root+'/'+key;
-     if(runState.refs[sid()]?.some(x=>x.source===source))continue;
+     if(heldRefs().some(x=>x.source===source))continue;
      let blob=r.file;
      if(!blob){
        const parts=[];
@@ -15060,7 +15067,7 @@ async function attach(){
    if(!dialog.open||dialog.dataset.busy!==token)return;
    commitUploads(staged);
  }finally{
-   if(dialog.dataset.busy===token){delete dialog.dataset.busy;submit.disabled=false;submit.textContent='引用到对话';}
+   if(dialog.dataset.busy===token){delete dialog.dataset.busy;submit.disabled=false;submit.textContent=refTarget?'引用到任务':'引用到对话';}
    for(const f of staged)if(!runState.uploads?.some(x=>x.id===f.id))window.desktopUploads.remove(f.id);
  }
 }
@@ -15069,7 +15076,7 @@ function commitUploads(staged,left=0){
   keepNow();newChat();
  }
  const ask=document.querySelector('#ask');if(ask&&ask.value!==S.ask)setDraft(ask.value);
- const refs=runState.refs[sid()]||=[];
+ const refs=refTarget?refTarget.refs:runState.refs[sid()]||=[];
  let added=0;
  // 连续粘贴两次时，前一次可能刚把名额用完。
  for(const x of staged.splice(refRoom())){left++;window.desktopUploads.remove(x.id);}
@@ -15079,6 +15086,7 @@ function commitUploads(staged,left=0){
   const ref={id,name,local:true,source,version:'已上传 · '+size(bytes),at:Date.now(),session:sid()};
   (runState.uploads||=[]).unshift(ref);refs.push(ref);added++;
  }
+ if(refTarget){save();dialog.close();refTarget.paint();refTarget.focus();if(left)toast(refsLeft(left));else if(!added)toast('文件已在任务中');return;}
  if(project&&!project.defaultSpace){assignChatGroup(sid(),project);saveChatGroups()}save();keepNow();dialog.close();go('chat');document.querySelector('#ask')?.focus();
  if(left)toast(refsLeft(left));
  else if(!added)toast('文件已在当前对话中');
@@ -15146,7 +15154,7 @@ window.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();perform(b.dataset.desk||'project',b).catch(problem);
 },true);
 window.addEventListener('paste',e=>{
- if(!e.target.closest('#ask')||!e.clipboardData?.files.length)return;
+ if(!e.target.closest('#ask,.wc-compose textarea')||!e.clipboardData?.files.length)return;
  e.preventDefault();importFiles(e.clipboardData.files);
 },true);
 window.addEventListener('change',e=>{
@@ -15172,7 +15180,7 @@ window.addEventListener('keydown',e=>{
 {
 // Use the same catalog for the shelf, the picker and chat. No plugin keys are reused.
 const systemSkills=[
- {key:'sys:unique',name:'清单去重',summary:'按行去除空白和重复项，保留首次出现的顺序。',body:'粘贴每行一项的清单。按完整文本区分大小写，不修改原始文件。',icon:'database',
+ {key:'sys:unique',name:'清单去重',summary:'按行去除空白和重复项，保留首次出现的顺序。',body:'粘贴每行一项的清单。按完整文本区分大小写，不修改原始文件。',icon:'skill-unique',
  run:lines=>{const unique=[...new Set(lines)];return '共 '+unique.length+' 项，移除 '+(lines.length-unique.length)+' 个重复项。\n\n'+unique.map(x=>'• '+x).join('\n')}},
  {key:'sys:checklist',name:'待办清单',summary:'将多行工作记录整理成逐项核对的清单。',body:'每行输入一项工作。保留原有顺序，统一编号和复选框格式。',icon:'skill-check',
  run:lines=>lines.map(line=>'- [ ] '+line.replace(/^(?:[-•*]|\d+[.、])\s+(\[.\]\s*)?/,'')).join('\n')},
@@ -15275,10 +15283,10 @@ function skillRow(s){
 function skillBody(){
  const list=all().filter(s=>[s.id,s.name,s.summary].join(' ').toLowerCase().includes(query.toLowerCase().trim()));
  return '<section class="skill-section"><header><h2>全部技能</h2><span>'+list.length+'</span><div class="skill-actions">'+
-  action('directory',ic('folder')+'技能目录',null,'skill-folder')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
+  action('directory',ic('folder')+'技能目录',null,'skill-folder').replace('<button','<button title="将技能文件夹放入此目录后点击「更新」"')+'<button type="button" class="rw-btn skill-update" data-sk="refresh">'+ic('refresh')+'更新</button></div></header>'+
  (list.length?'<ul>'+list.map(skillRow).join('')+'</ul>':'<div class="skill-empty">'+esc(query?'暂无匹配的技能':'暂无技能')+'</div>')+
  (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
- '<p class="skill-note">将含有 SKILL.md 的文件夹放入技能目录，点击「更新」后自动检查并安装。</p></section>';
+ '</section>';
 }
 // 专家：按领域分的子 Agent，能力、启用开关都在这里；点开看能交给它什么，或直接开始对话。
 let expertQuery='';
@@ -15453,7 +15461,7 @@ V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
  if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+(plugins?'':'<p class="rw-hint skill-local-note">技能目录中的本地技能需在桌面客户端管理，网页端仅可查看。</p>')+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -15727,6 +15735,137 @@ agentSend=function(){
   if(thread===sid()&&S.route==='chat'){render();scrollEnd()}
  });
 };
+// 定时任务的输入框。能力与对话输入框一致：输入 / 调用技能和专家，输入 @ 引用文件，
+// 添加文件、选择工具、选择项目、选择模型。候选列表、文件引用和工具清单都用对话输入框的那一份，
+// 区别只在选中的内容写进这份任务草稿，不影响当前对话。
+{
+const taskTool=key=>{
+ const skill=get(key);if(skill)return enabled(skill)?{key,name:skill.name,icon:skill.icon}:null;
+ const tool=resolveSceneTool(key);return tool&&pluginEnabled(tool.key)?{key:tool.key,name:toolDisplayName(tool),icon:tool.key}:null;
+};
+const taskToolName=key=>taskTool(key)?.name||get(key)?.name||(resolveSceneTool(key)?toolDisplayName(key):'')||'所选工具';
+window.taskToolName=taskToolName;
+// 执行前和保存前都要核对：工具已停用、文件已删除时，这次任务不能照原样执行。
+window.taskTrouble=p=>{
+ if(p?.tool&&!taskTool(p.tool))return '所选工具「'+taskToolName(p.tool)+'」已停用或移除，请重新选择';
+ const gone=(p?.refs||[]).find(r=>refGone(r.id));
+ return gone?'引用的文件「'+gone.name+'」已删除，请移除后重新引用':'';
+};
+window.taskGroupName=session=>projectForChat(session)?.name||'';
+const down='<svg class="tc-down" width="12" height="12" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9L12 15M12 15L18 9"/></svg>';
+const cross='<svg aria-hidden="true" data-dy-glyph="" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg>';
+
+window.taskComposerHTML=(label,placeholder,value,models)=>'<div class="wc-compose task-composer"><div class="rw-refs"></div>'+
+ '<textarea name="content" aria-label="'+esc(label)+'" placeholder="'+esc(placeholder)+'" required>'+esc(value)+'</textarea>'+
+ '<div class="tc-bar"><button type="button" class="tc-icon" data-tc="file" aria-label="添加文件" title="添加文件" aria-haspopup="menu">'+clipIcon+'</button>'+
+ '<span class="tc-tools"></span><span class="tc-project"></span><span class="grow"></span>'+
+ '<label class="tc-model"><span class="sr">模型</span><select name="model" data-ic="model">'+models+'</select></label></div></div>';
+
+window.mountTaskComposer=(dialog,{tool='',refs=[],session='',onchange=()=>{}}={})=>{
+ const root=dialog.querySelector('.task-composer'),ask=root.querySelector('textarea'),chips=root.querySelector('.rw-refs');
+ const tools=root.querySelector('.tc-tools'),projects=root.querySelector('.tc-project'),scratch=uid('task-draft');
+ const state={tool,refs:refs.map(r=>({...r})),group:session?projectForChat(session):undefined};
+ const panel=document.createElement('div');panel.className='atbox mention-list tc-mention';panel.popover='manual';panel.style.right=panel.style.bottom='auto';
+ panel.setAttribute('role','listbox');root.append(panel);
+ let list=[],at=0,token=null;
+
+ function paintRefs(){
+  chips.innerHTML=state.refs.map(r=>'<span class="rw-ref'+(refGone(r.id)?' is-gone':'')+'" title="'+esc(r.name)+'"><span>'+esc(r.name)+(refGone(r.id)?'（已删除）':r.version?' · '+esc(r.version):'')+'</span>'+
+   '<button type="button" class="rw-btn quiet" data-tc="unref" data-id="'+esc(r.id)+'" aria-label="移除 '+esc(r.name)+'" title="移除"><svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="close"><path d="M5 5L19 19M5 19L19 5"/></svg></button></span>').join('');
+  chips.hidden=!state.refs.length;
+ }
+ function paintTools(){
+  const row=(key,icon,name)=>'<button type="button" data-tc="tool" data-id="'+esc(key)+'" aria-pressed="'+(state.tool===key)+'">'+toolIcon(icon)+'<span>'+esc(name)+'</span></button>';
+  const group=(name,rows)=>rows.length?'<div class="picker-group">'+name+'</div><div class="plugin-options">'+rows.join('')+'</div>':'';
+  const on=everyTool.filter(t=>pluginEnabled(t.key)),pick=chart=>on.filter(t=>isChart(t.key)===chart).map(t=>row(t.key,t.key,toolDisplayName(t)));
+  const name=state.tool?taskToolName(state.tool):'';
+  tools.innerHTML='<span class="rw-picker"><button type="button" class="tc-icon rw-picker-toggle" aria-expanded="false" aria-label="选择工具" title="选择工具">'+toolIcon('tool')+'</button>'+
+   '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+group('专家',pick(false))+group('插件',pick(true))+
+   group('技能',all().filter(enabled).map(s=>row(s.key,s.icon,s.name)))+'</span></span>'+
+   (name?'<span class="rw-chosen-tool"><span class="rw-tool-name" title="'+esc(name)+'">'+esc(name)+'</span><button type="button" data-tc="untool" aria-label="移除 '+esc(name)+'" title="移除工具">'+cross+'</button></span>':'');
+ }
+ function paintProject(){
+  const g=state.group;
+  const name=esc(g?.name||defaultProject);
+  projects.innerHTML='<button type="button" class="tc-pick" data-tc="project" aria-haspopup="menu" aria-label="切换项目 · '+name+'" title="切换项目 · '+name+'">'+projectMark(g)+'<span>'+name+'</span>'+down+'</button>';
+ }
+ const paint=()=>{paintRefs();paintTools();paintProject();onchange();};
+ const target={refs:state.refs,get group(){return state.group},paint:()=>{paintRefs();onchange();},focus:()=>ask.focus()};
+ const choose=key=>{state.tool=state.tool===key?'':key;paintTools();onchange();ask.focus();};
+
+ function shut(){if(panel.matches(':popover-open'))panel.hidePopover();list=[];token=null;ask.removeAttribute('aria-activedescendant');}
+ function suggest(){
+  token=atToken(ask);const next=token?atFilter(token.q,token.mode):[];
+  if(!next.length)return shut();
+  if(next.map(x=>x.k).join()!==list.map(x=>x.k).join())at=0;
+  list=next;panel.setAttribute('aria-label',token.mode==='doc'?'文件和工具':'专家、插件和技能');
+  panel.innerHTML=list.map((x,i)=>(x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':'')+
+   '<button class="at-i'+(i===at?' is-on':'')+'" type="button" role="option" id="tc-at-'+i+'" aria-selected="'+(i===at)+'" data-tc="at" data-id="'+i+'">'+x.icon+'<span>'+esc(x.n)+'</span>'+(/^(专家|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>')+'</button>').join('');
+  if(!panel.matches(':popover-open'))panel.showPopover();
+  const c=caretXY(ask,token.start),box=ask.getBoundingClientRect(),line=box.top+c.y,below=innerHeight-line-c.lh-18,above=line-18,under=below>=260||below>=above;
+  panel.style.maxHeight=Math.min(360,under?below:above)+'px';
+  panel.style.left=Math.max(8,Math.min(box.left+c.x-14,innerWidth-panel.offsetWidth-8))+'px';
+  panel.style.top=(under?line+c.lh+6:line-6-panel.offsetHeight)+'px';
+  ask.setAttribute('aria-activedescendant','tc-at-'+at);
+  panel.querySelector('.is-on')?.scrollIntoView({block:'nearest'});
+ }
+ function take(i){
+  const item=list[i],from=token?.start;if(!item||from==null)return;
+  ask.setRangeText('',from,ask.selectionStart,'end');shut();ask.focus();
+  if(item.k==='file:local')perform('pick').catch(problem);
+  else if(item.k==='file:project')window.localProjects();
+  else if(item.k.startsWith('ref:')){const row=databaseReferenceRows().find(r=>'ref:'+r.ref.id===item.k);if(row){putRefs([row.ref]);save();}}
+  else{state.tool=item.k.replace(/^review-tool:/,'');paintTools();}
+  onchange();
+ }
+ function filesMenu(anchor){
+  const row=(id,name,note,icon)=>'<button class="menu-i is-go" type="button" data-go="'+id+'"><span class="ck">'+icon+'</span><span><span class="nm">'+name+'</span><span class="sb">'+note+'</span></span></button>';
+  menu(anchor,row('__up','添加本地文件','从本机选择',clipIcon)+row('__project','从本地项目引用','浏览当前项目关联的文件夹',ic('folder'))+row('__mat','从资料库引用','产出文件和上传文件',toolIcon('database')),
+   id=>id==='__up'?perform('pick').catch(problem):id==='__project'?window.localProjects():window.ceMaterialsMenu());
+ }
+ function pickProject(anchor){
+  const items=[undefined,...chatGroups];
+  const row=(g,i)=>'<button type="button" class="menu-i" data-pick="'+i+'" aria-checked="'+(g===state.group)+'" title="'+esc(g?.name||defaultProject)+'">'+projectMark(g)+'<span class="nm">'+esc(g?.name||defaultProject)+'</span>'+(g===state.group?'<span class="project-check">'+CK+'</span>':'')+'</button>';
+  const line=(id,d,name)=>'<button type="button" class="menu-i" data-go="'+id+'"><span class="ck"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg></span><span class="nm">'+name+'</span></button>';
+  menu(anchor,'<div class="desk-options">'+items.map(row).join('')+'</div>'+line('new','M12 5v14M5 12h14','新建项目'),id=>{
+   if(id!=='new'){state.group=items[+id];paintProject();onchange();ask.focus();return;}
+   // 新建项目的弹窗会把项目记到传入的对话编号上，这里用草稿编号接住，再还原原来的记录。
+   const kept=pendingProject;editProject(null,{id:scratch});
+   document.querySelector('#project-editor')?.addEventListener('close',()=>{
+    const made=projectForChat(scratch);pendingProject=kept;if(made)state.group=made;paintProject();onchange();ask.focus();
+   },{once:true});
+  });
+ }
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tc]');if(!b)return;
+  e.preventDefault();e.stopPropagation();const {tc,id}=b.dataset;
+  if(tc==='file')filesMenu(b);
+  else if(tc==='project')pickProject(b);
+  else if(tc==='tool')choose(id);
+  else if(tc==='untool'){state.tool='';paintTools();onchange();ask.focus();}
+  else if(tc==='unref'){state.refs.splice(state.refs.findIndex(r=>r.id===id),1);paintRefs();onchange();ask.focus();}
+  else if(tc==='at')take(+id);
+ });
+ panel.addEventListener('mousedown',e=>e.preventDefault());
+ ask.addEventListener('input',suggest);ask.addEventListener('click',suggest);ask.addEventListener('blur',shut);ask.addEventListener('scroll',shut);
+ ask.addEventListener('keydown',e=>{
+  if(!list.length||e.isComposing)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();at=(at+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;suggest();}
+  else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();take(at);}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut();}
+ });
+ const previous=refTargetNow();setRefTarget(target);
+ dialog.addEventListener('close',e=>{if(e.target===dialog)setRefTarget(previous);});
+ paint();
+ return {
+  read:()=>({tool:state.tool||undefined,toolName:state.tool?taskToolName(state.tool):undefined,refs:state.refs.map(r=>({...r}))}),
+  trouble:()=>window.taskTrouble(state),
+  stamp:()=>[state.tool||'',state.refs.map(r=>r.id),state.group?.name||''],
+  assign:id=>{if(projectForChat(id)!==state.group){assignChatGroup(id,state.group);saveChatGroups();}}
+ };
+};
+}
+
 }
 
 }
@@ -15791,9 +15930,9 @@ composer=function(){
  const attach=q('[data-act=askfile]'),location=q('[data-desk=project]');
  if(location){
   const group=currentGroup();
-  location.title=location.ariaLabel=group?'切换项目 · '+group.name:'选择项目';
+  location.title=location.ariaLabel='切换项目 · '+(group?.name||defaultProject);
   location.setAttribute('aria-haspopup','menu');
-  if(group)location.insertAdjacentHTML('beforeend',svg('M6 9L12 15M12 15L18 9',12));
+  location.insertAdjacentHTML('beforeend',svg('M6 9L12 15M12 15L18 9',12));
  }
  if(attach){
   attach.innerHTML=clipIcon;
@@ -16142,8 +16281,6 @@ render=function(){
  if(!folded())lastTop=messages()?.scrollTop||0;
  document.title='端砚 · 生命科学';
  if(host.querySelector('[data-storage-path]'))window.showStorage();
- const toggle=host.querySelector('[data-thread-ui="files"]');
- if(toggle)toggle.title=toggle.ariaLabel='打开分栏';
  const title=host.querySelector('.rw-chat-title strong');
  if(title)title.title=title.textContent;
  if(S.route==='chat'&&host.querySelector('.rw-chat-title')&&!host.querySelector('.rw-chat-title .v2-context'))host.querySelector('.rw-chat-title').insertAdjacentHTML('afterbegin',heading());
@@ -16219,6 +16356,109 @@ document.addEventListener('input',event=>{
  for(const button of document.querySelectorAll('.quick-research [aria-pressed=true]'))button.setAttribute('aria-pressed','false');
 });
 
+
+/* 侧栏项目拖动排序：按住项目名上下拖动，松手后保存顺序。键盘用 Alt+↑ / Alt+↓。 */
+(()=>{
+ const START=5,EDGE=36;
+ let press=null,drag=null;
+ const rows=()=>[...document.querySelectorAll('#chatGroups>section[data-project-id]')];
+ const scrollerOf=e=>{for(e=e.parentElement;e;e=e.parentElement)if(/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight)return e;return null};
+
+ // 拖动中有对话更新时先不重画列表，松手后再补一次。
+ const draw=researchHistoryList;
+ researchHistoryList=function(){
+  if(drag){drag.stale=true;return}
+  return draw.apply(this,arguments);
+ };
+
+ function move(id,to){
+  const from=chatGroups.findIndex(g=>g.id===id);
+  if(from<0||to<0||to>=chatGroups.length||to===from)return false;
+  chatGroups.splice(to,0,...chatGroups.splice(from,1));
+  const row=rows().find(e=>e.dataset.projectId===id),rest=rows().filter(e=>e!==row);
+  row.parentElement.insertBefore(row,rest[to]||null);
+  keepChatGroups();
+  return true;
+ }
+
+ function begin(e){
+  const {row}=press,list=rows();
+  if(list.length<2)return press=null;
+  document.getElementById('menu')?.matches(':popover-open')&&document.getElementById('menu').hidePopover();
+  // 正在拖的项目先收起对话，只移动项目名这一行。
+  row.classList.add('is-dragging');row.parentElement.classList.add('is-sorting');
+  const scroller=scrollerOf(row),box=list.map(x=>x.getBoundingClientRect()),from=list.indexOf(row);
+  drag={row,list,from,to:from,scroller,scroll:scroller?.scrollTop||0,y:press.y,at:e.clientY,
+   box,step:box.length>from+1?box[from+1].top-box[from].top:box[from].top-box[from-1].top-box[from-1].height+box[from].height};
+  row.setPointerCapture(e.pointerId);
+  tick();
+ }
+
+ function place(){
+  const {row,list,from,box,step,scroller}=drag,last=box.length-1;
+  const wanted=drag.at-drag.y+(scroller?scroller.scrollTop-drag.scroll:0);
+  const dy=Math.max(box[0].top-box[from].top,Math.min(box[last].bottom-box[from].bottom,wanted));
+  const top=box[from].top+dy,bottom=top+box[from].height;
+  let to=from;
+  for(let i=from+1;i<=last;i++)if(bottom>box[i].top+box[i].height/2)to=i;
+  for(let i=from-1;i>=0;i--)if(top<box[i].top+box[i].height/2)to=i;
+  drag.to=to;
+  row.style.transform='translateY('+dy+'px)';
+  list.forEach((x,i)=>{if(x!==row)x.style.transform=i>from&&i<=to?'translateY('+-step+'px)':i<from&&i>=to?'translateY('+step+'px)':''});
+ }
+
+ // 靠近列表上下边缘时自动滚动。
+ function tick(){
+  if(!drag)return;
+  const s=drag.scroller;
+  if(s){
+   const r=s.getBoundingClientRect(),up=r.top+EDGE-drag.at,down=drag.at-(r.bottom-EDGE);
+   if(up>0)s.scrollTop-=Math.min(12,up/3);else if(down>0)s.scrollTop+=Math.min(12,down/3);
+  }
+  place();
+  requestAnimationFrame(tick);
+ }
+
+ function end(keep){
+  press=null;
+  if(!drag)return;
+  const {row,list,to,stale}=drag,before=row.getBoundingClientRect().top,host=row.parentElement;
+  drag=null;
+  list.forEach(x=>x.style.transform='');
+  row.classList.remove('is-dragging');host.classList.remove('is-sorting');
+  if(keep)move(row.dataset.projectId,to);
+  const gap=before-row.getBoundingClientRect().top;
+  if(gap&&!matchMedia('(prefers-reduced-motion:reduce)').matches)row.animate([{transform:'translateY('+gap+'px)'},{transform:'none'}],{duration:160,easing:'ease-out'});
+  // 松手产生的点击不再展开或收起项目。
+  const stop=e=>{e.stopPropagation();e.preventDefault()};
+  window.addEventListener('click',stop,true);setTimeout(()=>window.removeEventListener('click',stop,true));
+  if(stale)researchHistoryList();
+ }
+
+ document.addEventListener('pointerdown',e=>{
+  if(drag)return;
+  const name=e.target.closest?.('#chatGroups .group-name');
+  press=name&&e.button===0&&e.pointerType!=='touch'?{row:name.closest('section'),y:e.clientY,id:e.pointerId}:null;
+ });
+ document.addEventListener('pointermove',e=>{
+  if(drag){drag.at=e.clientY;return}
+  if(!press||e.pointerId!==press.id)return;
+  if(!(e.buttons&1)||!press.row.isConnected)return press=null;
+  if(Math.abs(e.clientY-press.y)>=START)begin(e);
+ });
+ document.addEventListener('pointerup',()=>{if(drag)place();end(true)});
+ document.addEventListener('pointercancel',()=>end(false));
+ window.addEventListener('blur',()=>end(false));
+ document.addEventListener('keydown',e=>{
+  if(drag&&e.key==='Escape'){e.preventDefault();e.stopPropagation();return end(false)}
+  if(!e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
+  const name=e.target.closest?.('#chatGroups .group-name');
+  if(!name)return;
+  e.preventDefault();
+  const row=name.closest('section'),at=rows().indexOf(row);
+  if(move(row.dataset.projectId,at+(e.key==='ArrowUp'?-1:1))){name.focus({preventScroll:true});row.scrollIntoView({block:'nearest'})}
+ },true);
+})();
 
 
 
@@ -16551,8 +16791,8 @@ svg .halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .fold section{min-width:0}.fold .plot{margin-top:0}
 .spot{margin-top:14px;padding-top:12px;border-top:1px solid var(--v3-border-subtle)}.spot div{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.spot dt{font-size:13px}.spot dl{display:block}
 @container (max-width:600px){.fold{grid-template-columns:minmax(0,1fr)}.where{flex-basis:100%}.odds{grid-template-columns:repeat(2,minmax(0,1fr))}.peaks>span{flex-basis:100%}.three{display:block}.three .metric{display:flex;align-items:baseline;padding:1px 0}.three .metric span{flex:1}.three .metric strong{font-size:18px;line-height:28px}.codon .line,.one .line{min-height:44px}.odds{min-height:74px}.foot.long{align-items:flex-start;min-height:44px}}
-@container (max-width:430px){.seg button{min-width:34px;padding:0 7px}form input{width:52px}.ctl{flex-wrap:wrap}}
-@container (max-width:360px){.where{flex-wrap:wrap}.home{margin-left:0}.duo .line{min-height:44px}.foot{align-items:flex-start;min-height:44px}.foot.long{min-height:68px}}
+@container (max-width:430px){.cap{flex-direction:column;align-items:flex-start}.cap .key{order:1;min-height:20px}.seg button{min-width:34px;padding:0 7px}form input{width:52px}.ctl{flex-wrap:wrap}}
+@container (max-width:360px){.codon{box-sizing:border-box;min-height:88px}.where{flex-wrap:wrap}.home{margin-left:0}.duo .line{min-height:44px}.foot{align-items:flex-start;min-height:44px}.foot.long{min-height:68px}}
 `;
 class SeqView extends HTMLElement{
  connectedCallback(){
@@ -16837,7 +17077,7 @@ class SeqView extends HTMLElement{
 customElements.define('seq-view',SeqView);
 for(const kind of Object.keys(seqKinds)){BARE[kind]=true;CARD[kind]=c=>'<seq-view kind="'+kind+'" cid="'+esc(c.id)+'"></seq-view>'}
 
-// 数据在对话、数据库和任务之间怎么走：对话里的文件进数据库、上传文件认领来源、示例问题给出对应结果。
+// 数据在对话、资料库和任务之间怎么走：对话里的文件进资料库、上传文件认领来源、示例问题给出对应结果。
 
 // 一段对话产出的全部文件。按对话内容缓存，内容没变就不重算。
 const outputIndex=new Map();
@@ -17089,7 +17329,7 @@ function paintReply(m){
  if(box){box.hidden=!writing;m._size=clipText(box,m._shown||0);}
  // 右侧开着执行过程时，步数变了才跟着更新。
  const seen=m._at+'/'+writing;
- if(m._seen!==seen){m._seen=seen;if(threadDock.open&&threadDock.tab==='steps')paintSteps();}
+ if(m._seen!==seen){m._seen=seen;if(threadDock.open)paintThreadDock();}
 }
 function tickReply(m){
  if(!m._live){inFlight.delete(m);return;}
@@ -17349,7 +17589,7 @@ const icons={
  go:'<path d="m9 6 6 6-6 6"/>',
  again:'<path d="M20 11a8 8 0 1 0-2.3 6M20 5v6h-6"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
- file:'<path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z M14 3v4h4"/>'
+ file:'<path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/>'
 };
 const glyph=name=>'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true">'+icons[name]+'</svg>';
 const plainToolbar=replyToolbar;
@@ -17407,12 +17647,14 @@ window.openPlace=()=>{
 // Esc 先清空搜索，再收起右侧面板；焦点回到对话里打开它的那一行。菜单、弹窗、选词面板开着时，Esc 先归它们。
 document.addEventListener('keydown',event=>{
  if(!threadDock.open||S.route!=='chat'||event.isComposing)return;
- if((event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();const box=document.querySelector('.dock-find input');box.focus();box.select();return;}
+ if((event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='f'&&!document.querySelector('dialog[open]')){event.preventDefault();if(!dockShown().list){threadDock.list=threadDock.list||threadDock.tab;threadDock.front='list';paintThreadDock();}const box=document.querySelector('.dock-find input');box.focus();box.select();return;}
  if(event.key!=='Escape'||event.defaultPrevented)return;
  if(AT.open||document.querySelector('dialog[open],#menu:not([hidden]),:popover-open'))return;
  if(event.target.closest?.('.dock-find')&&threadDock.query)return searchDock('');
- if(threadDock.full){threadDock.full=false;paintThreadDock();return;} // 放大时先回到分栏
- closeDock();
+ if(threadDock.full)return fullDock(false); // 放大时先回到分栏
+ // 先关预览，再关清单。
+ if(dockShown().view)return shutView();
+ toggleList(threadDock.list);dockButton('.dock-fold')?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};
@@ -18096,7 +18338,7 @@ document.addEventListener('click',async event=>{
 // 产出文件里的表格可以直接带回输入框画图。
 window.chartFromFile=card=>{
  if(!/^(csv|tsv)$/.test(artifactExt(card.name))||card.file?.d?.chart||!chartTools.some(t=>pluginEnabled(t.key)))return null;
- const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-volcano')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
+ const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-any')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
  button.onclick=async()=>{
   const thread=sid(),refs=runState.refs[thread]||=[];
   if(!refs.some(r=>r.source==='output:'+card.name)){
@@ -18208,7 +18450,7 @@ const artifactDown='<svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height=
 // 对话里只留一行入口，文件清单和预览都在右侧面板。
 function artifactEntry(cards){
  return '<button type="button" class="art-open" data-artifact="'+esc(cards[0].key)+'" data-turn="'+cards[0].turn+'" aria-expanded="false" aria-controls="threadDock">'+
-  '<svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5"/></svg>'+
+  '<svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/></svg>'+
   '<span>产出 '+cards.length+' 个文件</span><svg class="art-go" data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>';
 }
 
@@ -18407,14 +18649,14 @@ async function artifactDownload(card){
  }catch{toast('下载失败，请重试')}
 }
 async function artifactDownloadAll(cards,button){
- button.disabled=true;
+ const title=(SESSIONS.find(s=>s.id===S.sid)?.title||'对话').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40),say=button.querySelector('span');
+ button.disabled=true;say.textContent='正在打包';
  try{
   const entries=[];
   for(const card of cards)entries.push([card.name,new Uint8Array(await (await artifactBlob(card)).arrayBuffer())]);
-  const title=(SESSIONS.find(s=>s.id===S.sid)?.title||'对话').replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40);
   saveBlob(zipBlob(entries),title+'_产出文件.zip');
  }catch{toast('打包失败，请逐个下载')}
- button.disabled=false;
+ button.disabled=false;say.textContent='全部下载';
 }
 
 /* ---- 同一份结果的其他格式 ---- */
@@ -18631,9 +18873,9 @@ function stepObject(x){
 }
 const stepIcons={
  read:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zm0 0v5h5M9 13h6m-6 3.5h4"/>',
- search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ search:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7"/>',
  run:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 9.5 3 2.5-3 2.5m5.5 0h3.5"/>',
- tool:'<path d="M14.6 6.3a4.2 4.2 0 0 0 5.2 5.2l-8 8a2.3 2.3 0 0 1-3.3-3.3l8-8M14.6 6.3l2.7-2.7a4.6 4.6 0 0 1 3.1 3.1l-2.7 2.7"/>',
+ tool:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
  write:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14.5 7.5l3 3M13 20h7"/>',
  check:'<path d="M10 6.5h10M10 12h10M10 17.5h10M3.5 6.5l1.3 1.3L7.3 5M3.5 12l1.3 1.3 2.5-2.8M3.5 17.5l1.3 1.3 2.5-2.8"/>',
  think:'<path d="M9.5 18h5m-4 3h3M8.8 14.8A6 6 0 1 1 15.2 14.8c-.7.6-1 1.2-1 2H9.8c0-.8-.3-1.4-1-2z"/>'
@@ -18762,44 +19004,47 @@ function stepCards(s){
 const stepWords=s=>{const x=s.x,d=stepDet(x);return [stepName(x),stepParts(x)[0],x.d,...(x.io||[]).map(p=>Array.isArray(p)?p.join(' '):''),d.think,d.args,d.path,d.code,d.diff,d.out,d.err].filter(Boolean).map(stepText).join('\n');};
 
 function paintSteps(){
- const d=threadDock,el=document.getElementById('threadDock'),body=el.querySelector('[data-pane=steps]');
- const groups=stepGroups(),all=groups.flatMap(g=>g.steps),failed=all.filter(s=>s.x.st==='err').length,q=foldText(d.query);
+ const d=threadDock,el=document.getElementById('threadDock');if(!el)return;
+ const groups=stepGroups(),all=groups.flatMap(g=>g.steps),failed=all.filter(s=>s.x.st==='err').length;
  if(!failed)d.failed=false;
- const hits=all.filter(s=>(!d.failed||s.x.st==='err')&&(!q||foldText(stepWords(s)).includes(q)));
- el.querySelector('[data-tab=steps] .num').textContent=(q||d.failed?hits.length:all.length)||(q&&all.length?'0':'');
- const only=el.querySelector('.dock-failed');only.hidden=d.tab!=='steps'||!failed;only.setAttribute('aria-pressed',String(!!d.failed));only.querySelector('.num').textContent=failed;
+ const mine=d.list==='steps',q=mine?foldText(d.query):'',hits=dockItems('steps');
+ const only=el.querySelector('.dock-failed');only.hidden=!mine||!failed;only.setAttribute('aria-pressed',String(!!d.failed));only.querySelector('.num').textContent=failed;
  // 没有手动选过：正在执行的跟着最新一步；否则停在最近一轮，先看失败的那步。
  if(!all.some(s=>s.key===d.step)){d.step='';d.stepPicked=false;}
  const last=groups.at(-1);
  if(!d.stepPicked&&last&&(last.live||!d.step))d.step=(last.live?last.steps.at(-1):last.steps.find(s=>s.x.st==='err')||last.steps[0]).key;
- let step=hits.find(s=>s.key===d.step);
- if(!step&&(q||d.failed)&&hits.length){step=hits[0];d.step=step.key;}
- const visible=d.open&&S.route==='chat'&&d.tab==='steps';
- view.querySelectorAll('.cot-r').forEach(b=>{const on=visible&&b.dataset.step===step?.key;if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
- if(!visible)return;
- body.classList.toggle('is-empty',!hits.length);
- const list=body.querySelector('.dock-list'),page=body.querySelector('.dock-page');
- const stamp=JSON.stringify([d.session,q,d.failed,groups.map(g=>[g.ask,g.steps.filter(s=>hits.includes(s)).map(s=>[s.key,s.now,s.x.n,s.x.st,s.x.ms])])]);
+ const step=all.find(s=>s.key===d.step),visible=d.open&&S.route==='chat',open=visible&&dockShown().view&&d.tab==='steps';
+ view.querySelectorAll('.cot-r').forEach(b=>{const on=open&&b.dataset.step===step?.key;if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+ if(visible&&mine)paintStepList(el.querySelector('[data-list=steps]'),groups,hits,q,open&&step);
+ if(open&&step)paintStepPage(el.querySelector('[data-pane=steps] .dock-page'),step,q);
+}
+function paintStepList(list,groups,hits,q,step){
+ const d=threadDock,keys=new Set(hits.map(s=>s.key));
+ const stamp=JSON.stringify([d.session,q,d.failed,groups.map(g=>[g.ask,g.steps.filter(s=>keys.has(s.key)).map(s=>[s.key,s.now,s.x.n,s.x.st,s.x.ms])])]);
  if(list._stamp!==stamp){
   const focus=list.contains(document.activeElement)&&document.activeElement.dataset.step,fresh=list._session!==d.session;
   list._stamp=stamp;list._session=d.session;if(fresh)list.scrollTop=0;
-  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>hits.includes(s));return rows.length?'<section class="step-group"><ol>'+rows.map(s=>
+  list.innerHTML=groups.map(g=>{const rows=g.steps.filter(s=>keys.has(s.key));return rows.length?'<section class="step-group"><ol>'+rows.map(s=>
    '<li><button type="button" class="step-row'+(s.x.st==='err'?' is-err':s.x.st==='skip'?' is-skip':'')+'" data-step="'+s.key+'">'+(s.now?cotIcon('step-ic is-run','<path d="M12 3a9 9 0 1 0 9 9"/>'):stepIcon(s.x))+
    '<span class="step-n">'+markText(stepName(s.x),d.query)+'</span><span class="step-e">'+(s.now?'执行中':stepEnd(s.x))+'</span>'+
    (o=>o?'<span class="step-o">'+o+'</span>':'')(q?hitLine(stepWords(s),d.query,stepName(s.x)):esc(stepObject(s.x).text))+'</button></li>').join('')+'</ol></section>':'';}).join('');
+  if(!hits.length)list.innerHTML='<div class="dock-empty">'+(q?'<p>未找到「'+esc(d.query.trim())+'」</p>'+otherHits('files'):'<p>当前对话暂无执行过程</p>')+'</div>';
   if(focus)list.querySelector('[data-step="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
  }
  pickRow(list,'.step-row',b=>b.dataset.step===step?.key,0);
- if(!step){page._stamp='';page.innerHTML='<div class="dock-empty">'+(q?'<p>执行过程中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('files'):all.length?'':'<p>此对话没有执行过程</p>')+'</div>';paintHits();return;}
+}
+function paintStepPage(page,step,q){
+ const d=threadDock;
  const stampOne=JSON.stringify([step.key,step.now,step.x,d.cards.map(c=>c.key)]);
  if(page._stamp===stampOne){if(page._query!==q){page._query=q;paintHits(true);}return;}
  const same=page._key===step.key;page._stamp=stampOne;page._query=q;page._key=step.key;
  const x=step.x,tool=x.k==='tool'&&stepParts(x)[0]||(stepDet(x).code?isShell(stepDet(x).code)?'Shell':'Python':''),state=step.now?'进行中':x.st==='err'?'失败':x.st==='skip'?'已跳过':'已完成';
  const cards=stepCards(step),took=spanOf(+x.ms||+x.dur||0),scroll=page.scrollTop;
- page.innerHTML='<header class="step-head"><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></header>'+
+ page.innerHTML='<header class="step-head"><div><h2>'+esc(stepName(x))+'</h2><p><span class="rw-status" data-tone="'+({进行中:'run',失败:'error',已完成:'ok'}[state]||'neutral')+'">'+state+'</span>'+(tool?'<span>'+esc(tool)+'</span>':'')+(took&&!step.now?'<span>用时 '+took+'</span>':'')+'</p></div></header>'+
   (x.d?'<p class="step-say">'+esc(x.d)+'</p>':'')+(stepDet(x).think?'<section class="step-think"><h3>思考</h3><p>'+esc(stepDet(x).think)+'</p></section>':'')+
   cards.map((c,i)=>'<section class="io-card" data-io="'+i+'"><header><h3>'+c.side+'</h3>'+(c.label?'<span>'+esc(c.label)+'</span>':'')+'<div>'+(c.raw?'<button type="button" class="io-raw" data-io-raw aria-pressed="false">原文</button>':'')+'</div></header><div class="io-body">'+(c.wait?'<p class="io-wait">'+c.wait+'</p>':c.html)+'</div></section>').join('')+
   (cards.length||x.d||stepDet(x).think?'':'<p class="step-say is-none">此步骤未记录输入和输出</p>');
+ page.querySelector('.step-head').append(dockViewTools());
  cards.forEach((c,i)=>{
   if(c.wait||c.nocopy)return;
   const box=page.querySelector('[data-io="'+i+'"]'),bar=box.querySelector('header>div'),main=box.querySelector('.io-body'),raw=bar.querySelector('[data-io-raw]');
@@ -18812,11 +19057,13 @@ function paintSteps(){
 }
 // 打开面板并选中一步。conversation 里折叠着的过程一并展开，那一行不在视野里才滚动。
 function openSteps(key){
- const d=threadDock;d.tab='steps';d.open=true;
- if(key){d.step=key;d.stepPicked=true;}
+ const d=threadDock;
+ // 正在预览这一步时再点一次，关掉预览。
+ if(key&&dockShown().view&&d.tab==='steps'&&d.step===key)return shutView();
  // 正在搜索时点了没命中的一步：以用户点的为准，清空搜索。
- if(key&&(d.query||d.failed)){const s=stepGroups().flatMap(g=>g.steps).find(s=>s.key===key);if(s&&(d.failed&&s.x.st!=='err'||!foldText(stepWords(s)).includes(foldText(d.query)))){d.query='';d.failed=false;}}
- paintThreadDock();
+ if(key&&d.list==='steps'&&(d.query||d.failed)&&!dockItems('steps').some(s=>s.key===key)){d.query='';d.failed=false;}
+ if(key)return showInDock('steps',key);
+ d.tab='steps';d.view=true;d.front='view';paintThreadDock();
 }
 function revealStep(key){
  const row=view.querySelector('.cot-r[data-step="'+CSS.escape(key)+'"]'),cot=row?.closest('.cot');if(!row)return;
@@ -18846,11 +19093,11 @@ function hitLine(text,q,title){
  }
  return '';
 }
-const otherHits=tab=>{const n=Number(document.querySelector('#threadDock [data-tab='+tab+'] .num')?.textContent)||0;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'中有 '+n+' 处</button>':'';};
+const otherHits=tab=>{const q=foldText(threadDock.query),n=tab==='steps'?stepGroups().flatMap(g=>g.steps).filter(s=>foldText(stepWords(s)).includes(q)).length:matchFiles(threadDock.cards).length;return n?'<button type="button" class="dock-link" data-tab-go="'+tab+'">'+(tab==='files'?'产出文件':'执行过程')+'中有 '+n+' 项</button>':'';};
 // 正文里的命中用浏览器的高亮接口标出来，不改动内容本身。
 let hitList=[],hitAt=0;
 function paintHits(jump){
- const el=document.getElementById('threadDock'),nav=el.querySelector('.dock-nav'),page=el.querySelector('[data-pane='+threadDock.tab+'] .dock-page'),q=foldText(threadDock.query);
+ const el=document.getElementById('threadDock'),nav=el.querySelector('.dock-nav'),page=el.querySelector('[data-pane='+threadDock.tab+'] .dock-page'),q=threadDock.list===threadDock.tab?foldText(threadDock.query):'';
  hitList=[];
  if(q&&window.Highlight){
   let flat='',home=null;const map=[],walk=document.createTreeWalker(page,NodeFilter.SHOW_TEXT);
@@ -18878,7 +19125,7 @@ function showHit(scroll){
  if(!scroll)return;
  const own=range.startContainer.parentElement;own.closest('.is-fold')?.classList.remove('is-fold');
  const page=own.closest('.dock-page'),r=range.getBoundingClientRect(),v=page.getBoundingClientRect();
- if(r.top<v.top+20||r.bottom>v.bottom-20)page.scrollTop+=r.top-v.top-v.height/3;
+ if(r.top<v.top+84||r.bottom>v.bottom-20)page.scrollTop+=r.top-v.top-v.height/3;
  for(let box=own;box!==page;box=box.parentElement)if(box.scrollWidth>box.clientWidth+1&&/auto|scroll/.test(getComputedStyle(box).overflowX)){const b=box.getBoundingClientRect(),n=range.getBoundingClientRect();if(n.left<b.left+30||n.right>b.right-10)box.scrollLeft+=n.left-b.left-b.width/3;}
 }
 // 这一项看完了就接着看列表里的下一项。
@@ -18886,7 +19133,7 @@ function stepHit(dir){
  if(!hitList.length&&!foldText(threadDock.query))return;
  const next=hitAt+dir;
  if(next>=0&&next<hitList.length){hitAt=next;return showHit(true);}
- const el=document.getElementById('threadDock'),rows=[...el.querySelectorAll('[data-pane='+threadDock.tab+'] :is(.step-row,.dock-row)')],i=rows.findIndex(b=>b.getAttribute('aria-current')==='true');
+ const el=document.getElementById('threadDock'),rows=[...el.querySelectorAll('.dock-list:not([hidden]) :is(.step-row,.dock-row)')],i=rows.findIndex(b=>b.getAttribute('aria-current')==='true');
  const row=rows[(i+dir+rows.length)%rows.length];
  if(row&&row!==rows[i])row.click();
  hitAt=dir<0?Math.max(0,hitList.length-1):0;showHit(true);
@@ -18960,46 +19207,64 @@ async function cardWords(card){
 
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, files:[], cards:[], active:'', picked:false, open:false, width:Number(LS.get('thread_dock_width',0))||0,
-  tab:'', step:'', stepPicked:false, query:'', failed:false, full:false
+  session:null, files:[], cards:[], active:'', picked:false, width:Number(LS.get('thread_dock_width',0))||0,
+  // 三个互不牵连的开关：list 列出哪一份清单（steps、files 或空），view 预览开没开，full 预览是否占满内容区。
+  // tab 是预览里放的是步骤还是文件，可以和清单不同；front 是放不下两栏时排在前面的那一栏；last 用来「展开分栏」时恢复。
+  list:'', view:false, full:false, tab:'files', front:'view', last:null,
+  step:'', stepPicked:false, query:'', failed:false,
+  get open(){return !!this.list||this.view;}
 };
+const dockListWidth=300,dockPairWidth=600;
 // 右侧是对话旁边真正的一栏，不盖在对话上面。窗口窄到放不下两栏时，它占满内容区，收起后回到对话。
 const dockNarrow=()=>innerWidth<680;
 function dockBounds(){
   // 860 以下侧栏是抽屉，不占宽度。
   const available=innerWidth-(innerWidth>860?document.getElementById('side').getBoundingClientRect().right:0);
-  const max=Math.max(320,available-Math.min(420,available*.48));
-  // 够宽时留给右侧多一些，列表和内容才并排；窄的时候对话不能被挤没。
-  return {min:Math.min(360,max),max,defaultWidth:Math.min(max,Math.max(368,available*(available>=1120?.58:.5)))};
+  const max=Math.max(320,available-Math.min(380,available*.48));
+  return {available,min:Math.min(360,max),max,defaultWidth:Math.min(max,Math.max(368,available*(available>=1120?.56:.5)))};
+}
+// 清单和预览能不能并排：放大时看整个内容区，否则看对话让得出多少。
+const dockPair=()=>{const {available,max}=dockBounds();return !dockNarrow()&&(threadDock.full?available:max)>=dockPairWidth;};
+// 这一刻真正显示的是哪几栏。放不下两栏时只显示后打开的那一栏，关掉它就露出另一栏。
+function dockShown(){
+  const d=threadDock,both=d.list&&d.view&&!dockPair();
+  return {list:!!d.list&&!(both&&d.front==='view'),view:d.view&&!(both&&d.front==='list')};
 }
 function sizeThreadDock(width){
-  const {min,max,defaultWidth}=dockBounds(),w=Math.round(Math.max(min,Math.min(max,width||defaultWidth)));
+  const {min,max,defaultWidth}=dockBounds(),shown=dockShown(),low=shown.list&&shown.view?dockPairWidth:min;
+  const w=shown.view?Math.round(Math.max(low,Math.min(max,width||defaultWidth))):Math.min(dockListWidth,max);
   const dock=document.getElementById('threadDock');
   dock.style.setProperty('--dock-size',w+'px');
-  const grip=dock.querySelector('[role=separator]');
-  for(const [key,value] of Object.entries({min,max,now:w}))grip.setAttribute('aria-value'+key,Math.round(value));
+  const grip=dock.querySelector('[role=separator]');grip.hidden=!shown.view;
+  for(const [key,value] of Object.entries({min:low,max,now:w}))grip.setAttribute('aria-value'+key,Math.round(value));
   return w;
 }
 const dockGlyph=(path,size=18)=>'<svg width="'+size+'" height="'+size+'" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
 const dockGlyphs={
   full:'<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
   unfull:'<path d="M20 10h-6V4M4 14h6v6M14 10l6.5-6.5M10 14l-6.5 6.5"/>',
-  fold:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7 9.5l2.5 2.5L7 14.5"/>',
-  find:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',clear:'<path d="m7 7 10 10M17 7 7 17"/>',
+  panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>',
+  panelOn:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7 9.5l2.5 2.5L7 14.5"/>',
+  find:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7"/>',clear:'<path d="m7 7 10 10M17 7 7 17"/>',
+  steps:'<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8"/>',
+  files:'<path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/>',
+  prev:'<path d="m15 6-6 6 6 6"/>',next:'<path d="m9 6 6 6-6 6"/>',
   up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="M6 9L12 15M12 15L18 9"/>'
 };
+// 右上角的三个按钮：两份清单各一个，再点一次关闭；最右边收起或展开整个分栏。对话标题行和分栏顶上用同一组，位置不变。
+const dockTools=()=>[['steps','执行过程'],['files','产出文件']].map(([k,name])=>'<button type="button" class="dock-tool" data-tab="'+k+'" aria-pressed="false">'+dockGlyph(dockGlyphs[k])+'</button>').join('')+
+  '<button type="button" class="dock-ic dock-fold" data-thread-ui="files" aria-expanded="false">'+dockGlyph(dockGlyphs.panel)+'</button>';
 function createThreadDock(){
   const el=document.createElement('aside');
   el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','执行过程和产出文件');
-  const pane=(name,label,list)=>'<div class="dock-body" data-pane="'+name+'" role="tabpanel" aria-label="'+label+'"><section class="dock-list" aria-label="'+label+'列表">'+list+'</section><section class="dock-page" aria-label="'+label+'内容" tabindex="0"></section></div>';
+  const pane=(name,label)=>'<div class="dock-body" data-pane="'+name+'"><section class="dock-page" aria-label="'+label+'预览" tabindex="0"></section></div>';
+  const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
-    '<header class="dock-bar"><div class="dock-tabs" role="tablist" aria-label="分栏内容"><button type="button" role="tab" data-tab="steps">执行过程<span class="num"></span></button><button type="button" role="tab" data-tab="files">产出文件<span class="num"></span></button></div>'+
-    '<button type="button" class="dock-all" data-artifact-all aria-label="全部下载，打包为 ZIP">'+artifactDown+'<span>全部下载</span></button>'+
-    '<button type="button" class="dock-ic dock-full"></button><button type="button" class="dock-ic dock-close" title="收起分栏" aria-label="收起分栏">'+dockGlyph(dockGlyphs.fold)+'</button></header>'+
-    '<div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索执行过程和产出文件"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
-    '<button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button>'+
-    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div>'+
-    pane('steps','执行过程','')+pane('files','产出文件','<div class="dock-cols" aria-hidden="true"><span>名称</span><span>类型</span><span>产出时间</span></div><ul></ul>');
+    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+pane('steps','执行过程')+pane('files','产出文件')+
+    '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
+    '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button><button type="button" class="dock-all" data-artifact-all hidden>'+artifactDown+'<span>全部下载</span></button>'+
+    '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div></div>'+
+    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div></div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -19022,7 +19287,6 @@ function createThreadDock(){
   el.addEventListener('keydown',e=>{
     const row=e.target.closest('.dock-row,.step-row');
     if(e.target.matches('.dock-find input')&&e.key==='Enter'&&!e.isComposing){e.preventDefault();return stepHit(e.shiftKey?-1:1);}
-    if(e.target.matches('[role=tab][data-tab]')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();showDockTab(threadDock.tab==='steps'?'files':'steps');el.querySelector('[data-tab='+threadDock.tab+']').focus();return;}
     if(!row||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
     e.preventDefault();
     const rows=[...row.closest('.dock-list').querySelectorAll('.dock-row,.step-row')],i=rows.indexOf(row);
@@ -19033,39 +19297,109 @@ function createThreadDock(){
   input.oninput=()=>searchDock(input.value,true);
   el.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.matches('.dock-close'))return closeDock();
-    if(b.matches('.dock-full')){threadDock.full=!threadDock.full;return paintThreadDock();}
-    if(b.dataset.tab||b.dataset.tabGo)return showDockTab(b.dataset.tab||b.dataset.tabGo);
+    if(b.matches('.dock-shut'))return shutView();
+    if(b.matches('.dock-full'))return fullDock(!threadDock.full);
+    if(b.dataset.turnPage)return turnDock(Number(b.dataset.turnPage));
+    if(b.dataset.tabGo){threadDock.list=b.dataset.tabGo;threadDock.failed=false;return paintThreadDock();}
     if(b.matches('.dock-clear')){searchDock('');return input.focus();}
     if(b.matches('[data-clear-find]')){searchDock('');return input.focus();}
     if(b.matches('.dock-failed')){threadDock.failed=!threadDock.failed;return paintThreadDock();}
     if(b.dataset.hit)return stepHit(Number(b.dataset.hit));
-    if(b.matches('.step-row')){threadDock.step=b.dataset.step;threadDock.stepPicked=true;paintThreadDock();return revealStep(b.dataset.step);}
-    if(b.matches('.dock-row')){if(threadDock.active!==b.dataset.row){threadDock.active=b.dataset.row;threadDock.picked=true;paintThreadDock();}return;}
+    if(b.matches('.step-row')){showInDock('steps',b.dataset.step);return revealStep(b.dataset.step);}
+    if(b.matches('.dock-row')){return showInDock('files',b.dataset.row);}
     if(b.matches('.dock-get')){const one=threadDock.cards.find(c=>c.key===b.dataset.get);if(one)artifactDownload(one);return;}
     if(b.dataset.ioFile)return openThreadWorkspace(b.dataset.ioFile);
     if(b.matches('[data-io-all]')){b.closest('.is-fold').classList.remove('is-fold');}
   });
-  window.addEventListener('resize',()=>{if(threadDock.open){if(dockNarrow()&&threadDock.full)threadDock.full=false;paintThreadDock();}});
+  window.addEventListener('resize',()=>{if(threadDock.open)paintThreadDock();});
   return el;
 }
-// 打开右侧分栏。给了文件就选中它；什么都没给就回到上次看的那一页，第一次打开时有文件看文件，没有就看过程。
+// 预览一项内容：只开预览，清单是开是关维持原样。
+function showInDock(kind,key){
+  const d=threadDock;d.tab=kind;d.view=true;d.front='view';
+  if(kind==='steps'){d.step=key;d.stepPicked=true;}else{d.active=key;d.picked=true;}
+  paintThreadDock();
+}
+// 给了文件就预览它；没给就恢复上次收起前的样子，第一次打开时列出清单。
 function openThreadWorkspace(key){
   const d=threadDock;
   if(d.cards.some(c=>c.key===key)){
-    d.active=key;d.picked=true;d.tab='files';
-    if(d.query&&!foldText(d.cards.find(c=>c.key===key).name).includes(foldText(d.query)))d.query='';
+    // 正在搜索时点了没命中的文件：以点的为准，清空搜索。
+    if(d.list==='files'&&d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
+    return showInDock('files',key);
   }
-  d.tab||=d.cards.length||!stepGroups().length?'files':'steps';
-  d.open=true;paintThreadDock();
+  if(!d.open)Object.assign(d,d.last||{list:d.cards.length||!stepGroups().length?'files':'steps',view:false});
+  paintThreadDock();
 }
-function showDockTab(tab){threadDock.tab=tab;paintThreadDock();}
-function closeDock(){
+// 两份清单的按钮：没开就打开，开着的是另一份就切换，再点一次关闭。
+function toggleList(kind){
+  const d=threadDock,on=dockShown().list&&d.list===kind;
+  if(on)clearList();else{if(d.list!==kind)d.failed=false;d.list=kind;d.front='list';}
+  if(!d.open)d.last=null;
+  paintThreadDock();
+}
+// 清单关掉后，搜索和筛选一并清空，不留看不见的条件。
+function clearList(){Object.assign(threadDock,{list:'',query:'',failed:false});}
+// 关掉预览，焦点回到打开它的地方。
+function shutView(){
   const d=threadDock,from=d.tab==='steps'?'.cot-r[data-step="'+CSS.escape(d.step)+'"]':'.art-open[data-turn="'+d.cards.find(c=>c.key===d.active)?.turn+'"]';
-  // 收起后对话变宽，正在看的那一行留在原来的高度。
-  holdPlace(from,()=>{d.open=false;d.full=false;paintThreadDock();});
-  const back=view.querySelector(from),shown=back&&back.checkVisibility({visibilityProperty:true});
-  (shown?back:view.querySelector('[data-thread-ui=files]')||document.getElementById('ask'))?.focus({preventScroll:true});
+  const row=d.tab==='steps'?'[data-step="'+CSS.escape(d.step)+'"]':'[data-row="'+CSS.escape(d.active)+'"]';
+  holdPlace(from,()=>{d.view=false;d.full=false;if(!d.open)d.last=null;paintThreadDock();});
+  const seen=e=>e&&e.checkVisibility({visibilityProperty:true})&&e;
+  (seen(document.querySelector('#threadDock .dock-side '+row))||seen(view.querySelector(from))||dockButton('.dock-fold'))?.focus({preventScroll:true});
+}
+// 整个收起，记住当时开着哪几栏。
+function closeDock(){
+  const d=threadDock,from='.turn';
+  d.last={list:d.list,view:d.view,front:d.front};
+  holdPlace(from,()=>{clearList();d.view=false;d.full=false;paintThreadDock();});
+  dockButton('.dock-fold')?.focus({preventScroll:true});
+}
+const dockButton=selector=>[...document.querySelectorAll('.thread-controls '+selector+',#threadDock .dock-bar '+selector)].find(b=>b.checkVisibility());
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.dock-tool,.dock-fold');if(!b)return;
+  const pick=b.matches('.dock-fold')?'.dock-fold':'.dock-tool[data-tab='+b.dataset.tab+']';
+  if(b.dataset.tab)toggleList(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
+  dockButton(pick)?.focus({preventScroll:true});
+});
+// 放大：对话让开，预览占满内容区。清单不受影响，仍由右上角的按钮开关。
+function fullDock(on){threadDock.full=on;paintThreadDock();document.querySelector('#threadDock .dock-body:not([hidden]) .dock-full')?.focus({preventScroll:true});}
+// 一份清单里现在有哪几项：开着这份清单时按搜索和筛选后的结果，否则是全部。
+function dockItems(kind){
+  const d=threadDock;
+  if(kind==='files'){const all=d.cards.slice().sort((a,b)=>b.turn-a.turn);return d.list===kind&&d.query?matchFiles(all):all;}
+  const all=stepGroups().flatMap(g=>g.steps),q=d.list===kind?foldText(d.query):'';
+  return all.filter(s=>(d.list!==kind||!d.failed||s.x.st==='err')&&(!q||foldText(stepWords(s)).includes(q)));
+}
+const dockAt=(kind,items)=>items.findIndex(x=>x.key===(kind==='steps'?threadDock.step:threadDock.active));
+function turnDock(dir){
+  const kind=threadDock.tab,items=dockItems(kind),next=items[dockAt(kind,items)+dir];if(!next)return;
+  showInDock(kind,next.key);if(kind==='steps')revealStep(next.key);
+  const body=document.querySelector('#threadDock .dock-body:not([hidden])'),same=body.querySelector('[data-turn-page="'+dir+'"]');
+  (same&&!same.disabled?same:body.querySelector('[data-turn-page]:not(:disabled)'))?.focus({preventScroll:true});
+}
+// 预览标题行右端的按钮，两个页签共用。
+function dockViewTools(){
+  const box=document.createElement('div');box.className='dock-view';
+  box.innerHTML='<div class="dock-turn" role="group" aria-label="切换预览内容"><button type="button" class="dock-ic" data-turn-page="-1"></button><span></span><button type="button" class="dock-ic" data-turn-page="1"></button></div><button type="button" class="dock-ic dock-full"></button><button type="button" class="dock-ic dock-shut" title="关闭预览" aria-label="关闭预览">'+dockGlyph(dockGlyphs.clear)+'</button>';
+  return box;
+}
+function paintViewTools(){
+  const d=threadDock,box=document.querySelector('#threadDock .dock-body:not([hidden]) .dock-view');if(!box)return;
+  const big=box.querySelector('.dock-full'),label=d.full?'退出放大':'放大预览',what=d.tab==='steps'?'步骤':'文件';
+  if(big.title!==label){big.title=label;big.setAttribute('aria-label',label);big.innerHTML=dockGlyph(d.full?dockGlyphs.unfull:dockGlyphs.full);}
+  const rows=dockItems(d.tab),i=dockAt(d.tab,rows),turn=box.querySelector('.dock-turn');
+  // 清单就在旁边时直接点清单，不重复放翻页。
+  turn.hidden=rows.length<2||dockShown().list&&d.list===d.tab;
+  turn.querySelector('span').textContent=(i+1)+' / '+rows.length;
+  turn.querySelectorAll('button').forEach(b=>{const dir=Number(b.dataset.turnPage),text=(dir<0?'上一个':'下一个')+what;b.disabled=!rows[i+dir];if(b.title!==text){b.title=text;b.setAttribute('aria-label',text);b.innerHTML=dockGlyph(dir<0?dockGlyphs.prev:dockGlyphs.next);}});
+}
+// 列表上方的一行：左边是数量，右边是对整份列表的操作。两个页签高度一致，搜索时不增减行。
+function paintDockSum(el){
+  const d=threadDock,files=d.list==='files',all=files?d.cards.length:stepGroups().flatMap(g=>g.steps).length,unit=files?' 个文件':' 步',some=!!foldText(d.query)||d.failed;
+  el.querySelector('.dock-find').hidden=!all;
+  el.querySelector('.dock-count').textContent=some?'找到 '+dockItems(d.list).length+unit:'共 '+all+unit;
+  el.querySelector('.dock-all').hidden=!files||all<2||some;
 }
 function searchDock(text,typing){
   threadDock.query=text;
@@ -19084,15 +19418,15 @@ function toggleArtifact(key){
   const d=threadDock,card=d.cards.find(c=>c.key===key);
   if(!card)return;
   holdPlace('.reply-files [data-artifact="'+CSS.escape(key)+'"]',()=>{
-    if(d.open&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.open=false;d.full=false;paintThreadDock();}
+    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.view=false;d.full=false;paintThreadDock();}
     else openThreadWorkspace(key);
   });
 }
 function dockDownloadButton(card){
   const button=document.createElement('button');
-  button.type='button';button.className='btn';button.textContent='下载';
-  button.dataset.tooltip='下载 '+card.name;
-  button.onclick=()=>artifactDownload(card);
+  button.type='button';button.className='dock-copy dock-down';button.innerHTML=artifactDown+'<span>下载</span>';
+  button.title='下载 '+card.name;button.setAttribute('aria-label',button.title);
+  button.onclick=async()=>{button.disabled=true;await artifactDownload(card);button.disabled=false;};
   return button;
 }
 // 回复里的代码和序列不铺在对话里：每一段变成一份文件，在右侧面板查看和复制。
@@ -19132,23 +19466,32 @@ function pickRow(list,rows,match,head){
 }
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
-  if(!el)return;
-  const visible=d.open&&S.route==='chat',full=visible&&d.full&&!dockNarrow();
-  d.tab||='files';
+  const all={steps:stepGroups().flatMap(g=>g.steps).length,files:d.cards.length};
+  if(d.view&&!all[d.tab]){d.view=false;d.full=false;}
+  const visible=d.open&&S.route==='chat',shown=dockShown(),full=visible&&d.full&&shown.view;
   document.body.classList.toggle('thread-split',visible);document.body.classList.toggle('thread-full',full);
+  document.querySelectorAll('.dock-tool').forEach(b=>{
+    const k=b.dataset.tab,on=visible&&shown.list&&d.list===k,name=k==='steps'?'执行过程':'产出文件';
+    b.setAttribute('aria-pressed',String(on));b.title=name+(all[k]?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
+  });
+  document.querySelectorAll('.dock-fold').forEach(b=>{
+    const label=visible?'收起分栏':'展开分栏';if(b.title===label)return;
+    b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-expanded',String(visible));b.innerHTML=dockGlyph(visible?dockGlyphs.panelOn:dockGlyphs.panel);
+  });
+  if(!el)return;
   el.hidden=!visible;
-  view.querySelector('[data-thread-ui=files]')?.setAttribute('aria-expanded',String(visible));
   if(visible){
     sizeThreadDock(d.width);
-    el.querySelectorAll('[role=tab][data-tab]').forEach(b=>{const on=b.dataset.tab===d.tab;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
-    el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=b.dataset.pane!==d.tab;});
-    const big=el.querySelector('.dock-full'),label=full?'恢复分栏':'放大';
-    if(big.title!==label){big.title=label;big.setAttribute('aria-label',label);big.innerHTML=dockGlyph(full?dockGlyphs.unfull:dockGlyphs.full);}
+    el.classList.toggle('no-list',!shown.list);el.classList.toggle('no-view',!shown.view);
+    el.querySelector('.dock-bar strong').textContent=full?SESSIONS.find(s=>s.id===S.sid)?.title||'':'';
+    el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=!shown.view||b.dataset.pane!==d.tab;});
+    el.querySelectorAll('.dock-list').forEach(b=>{b.hidden=b.dataset.list!==d.list;});
     const input=el.querySelector('.dock-find input');if(input.value!==d.query)input.value=d.query;
-    input.placeholder=d.tab==='steps'?'搜索步骤、脚本或输出':'搜索文件名或内容';
+    input.placeholder=d.list==='steps'?'搜索步骤、脚本或输出':'搜索文件名或内容';input.setAttribute('aria-label',input.placeholder);
     el.querySelector('.dock-clear').hidden=!d.query;
   }
   paintFiles(el,visible);paintSteps();
+  if(visible){if(shown.list)paintDockSum(el);paintViewTools();}
 }
 // 搜索词对应的文件。正文要读文件，先按名称列出来，读完再补上。
 const fileHits={query:'',lines:new Map(),done:true};
@@ -19167,19 +19510,21 @@ function matchFiles(rows){
   return rows.filter(c=>fileHits.lines.has(c.key)||foldText(c.name+cardType(c)).includes(q));
 }
 function paintFiles(el,visible){
-  const d=threadDock,all=d.cards.slice().sort((a,b)=>b.turn-a.turn),rows=matchFiles(all),q=foldText(d.query);
+  const d=threadDock,all=d.cards.slice().sort((a,b)=>b.turn-a.turn),q=d.list==='files'?foldText(d.query):'',rows=q?matchFiles(all):all;
   if(!all.some(c=>c.key===d.active)){d.active=all[0]?.key||'';d.picked=false;}
-  if(q&&rows.length&&!rows.some(c=>c.key===d.active))d.active=rows[0].key;
-  const card=rows.find(c=>c.key===d.active),shown=visible&&d.tab==='files';
-  view.querySelectorAll('.art-open[data-artifact]').forEach(b=>b.setAttribute('aria-expanded',String(shown&&Number(b.dataset.turn)===card?.turn)));
-  const body=el.querySelector('[data-pane=files]'),page=body.querySelector('.dock-page');
-  if(!visible){page.replaceChildren();delete page.dataset.content;return;}
-  el.querySelector('[data-tab=files] .num').textContent=q?all.length?rows.length:'':all.length||'';
-  el.querySelector('.dock-all').hidden=d.tab!=='files'||all.length<2;
-  if(!shown)return;
-  body.classList.toggle('is-empty',!rows.length);
+  const shown=dockShown(),open=visible&&shown.view&&d.tab==='files',card=all.find(c=>c.key===d.active);
+  view.querySelectorAll('.art-open[data-artifact]').forEach(b=>b.setAttribute('aria-expanded',String(open&&Number(b.dataset.turn)===card?.turn)));
+  const page=el.querySelector('[data-pane=files] .dock-page');
+  if(visible&&d.list==='files')paintFileList(el.querySelector('[data-list=files]'),rows,q,open);
+  if(!open||!card){page.replaceChildren();delete page.dataset.content;return;}
+  paintFilePage(page,card,q);
+}
+function paintFileList(list,rows,q,open){
+  const d=threadDock,none=list.querySelector('.dock-empty');
+  none.hidden=!!rows.length;
+  if(!rows.length)none.innerHTML=q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>未找到「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):convOf().some(m=>m._live)?'<p>正在执行，产出文件将在完成后列出</p>':'<p>当前对话暂无产出文件</p>';
   // 列表内容没变就只改选中的那一行，焦点和滚动位置都不动。
-  const list=body.querySelector('.dock-list'),ul=list.querySelector('ul'),stamp=JSON.stringify([d.session,q,rows.map(c=>[c.key,c.name,c.at,q&&fileHits.lines.get(c.key)])]);
+  const ul=list.querySelector('ul'),stamp=JSON.stringify([d.session,q,rows.map(c=>[c.key,c.name,c.at,q&&fileHits.lines.get(c.key)])]);
   if(ul.dataset.stamp!==stamp){
     const focused=ul.contains(document.activeElement)&&document.activeElement.dataset.row;
     if(!ul.dataset.stamp?.startsWith('['+JSON.stringify(d.session)+','))list.scrollTop=0;
@@ -19188,10 +19533,12 @@ function paintFiles(el,visible){
       '<span class="dock-name">'+markText(c.name,d.query)+'</span>'+(line?'<span class="dock-hit">'+line+'</span>':'<span class="dock-type">'+cardType(c)+'</span><time title="'+esc(c.at||'')+'">'+esc(dockTime(c.at))+'</time>')+'</button><button type="button" class="dock-get" data-get="'+esc(c.key)+'" aria-label="下载 '+esc(c.name)+'" data-tooltip="下载">'+artifactDown+'</button></li>';}).join('');
     if(focused)[...ul.querySelectorAll('.dock-row')].find(b=>b.dataset.row===focused)?.focus({preventScroll:true});
   }
-  pickRow(list,'.dock-row',b=>b.dataset.row===d.active,list.firstElementChild.offsetHeight);
+  pickRow(list,'.dock-row',b=>open&&b.dataset.row===d.active,0);
+}
+function paintFilePage(page,card,q){
+  const d=threadDock;
   const previousKey=page.dataset.content,scroll=page.scrollTop;
-  page.dataset.content=d.session+'/'+d.active+(card?'':'/none');
-  if(!card){page.innerHTML='<div class="dock-empty">'+(q&&!fileHits.done?'<p>正在搜索文件内容</p>':q?'<p>产出文件中未找到「'+esc(d.query.trim())+'」</p>'+otherHits('steps'):'<p>当前对话暂无产出文件</p>')+'</div>';paintHits();return;}
+  page.dataset.content=d.session+'/'+d.active;
   // 同一份文件已经打开时原样保留：对话刷新、输入搜索词都不该打断翻页、选区和焦点。
   const same=previousKey===page.dataset.content,source=card.node||card.file?.d?.pages?.()||card.file?.id;
   if(same&&page._source===source&&page.querySelector('.dock-file-head')&&(!card.node||page.contains(card.node))){
@@ -19204,7 +19551,7 @@ function paintFiles(el,visible){
   let box=null;const copy=cardCopy(card,()=>box);
   const plot=window.chartFromFile?.(card);if(plot)header.append(plot);
   if(copy)header.append(dockCopy('复制 '+card.name,copy,()=>box));
-  header.append(dockDownloadButton(card));page.append(header);
+  header.append(dockDownloadButton(card),dockViewTools());page.append(header);
   if(card.node){
     box=document.createElement('div');box.append(card.node);page.append(box);paintHits(!same);
   }else{
@@ -19242,7 +19589,7 @@ function figureExt(node){
   if(node.querySelector('.sb-recipe'))return 'md';
   return node.querySelector('table')&&!node.querySelector('svg:not([aria-hidden]),canvas')?'csv':'png';
 }
-// 把一段对话里的图表、代码和写出的文件整理成一份文件清单，对话里只留一行入口；数据库用同一份清单，两处不会对不上。
+// 把一段对话里的图表、代码和写出的文件整理成一份文件清单，对话里只留一行入口；资料库用同一份清单，两处不会对不上。
 function collectThreadCards(root,files){
   const cards=[],replies=convOf().filter(m=>m.role==='ai'),opened=SESSIONS.find(s=>s.id===S.sid)?.at||'',taken=new Set(files.map(f=>f.name));
   // 同一段对话里不出现两个同名文件，第二个起加序号。
@@ -19319,9 +19666,9 @@ function collectThreadCards(root,files){
 }
 function syncThreadDock(){
   const d=threadDock;
-  if(S.route!=='chat'){d.session=null;d.open=false;d.full=false;paintThreadDock();return;}
+  if(S.route!=='chat'){d.session=null;clearList();d.view=false;d.full=false;d.last=null;paintThreadDock();return;}
   const session=S.sid||'new';
-  if(d.session!==session){Object.assign(d,{session,open:false,full:false,active:'',picked:false,tab:'',step:'',stepPicked:false,query:'',failed:false});}
+  if(d.session!==session){Object.assign(d,{session,list:'',view:false,full:false,front:'view',last:null,active:'',picked:false,tab:'files',step:'',stepPicked:false,query:'',failed:false});}
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开分栏';}
@@ -19353,7 +19700,7 @@ window.threadOutputsReady=true;
       trigger.setAttribute('aria-haspopup','dialog');
       input.before(trigger);
       const paint=()=>{
-        trigger.textContent=input.value||(input.type==='date'?'选择日期':'选择时间');
+        trigger.textContent=input.value||input.dataset.empty||(input.type==='date'?'选择日期':'选择时间');
         trigger.setAttribute('aria-label',label+' '+trigger.textContent);
         trigger.disabled=input.disabled||input.readOnly;
       };
@@ -19395,7 +19742,7 @@ window.threadOutputsReady=true;
           b.setAttribute('aria-label',value);b.setAttribute('aria-pressed',String(value===input.value));
           b.disabled=Boolean(input.min&&value<input.min||input.max&&value>input.max);
         }
-        if(!input.required)button('清除日期',()=>pick(''),box);
+        if(!input.required)button(input.dataset.empty||'清除日期',()=>pick(''),box);
       }
       const headFocus=n=>box.querySelector(n<0?'header button:first-child':'header button:last-child')?.focus();
       calendar();
@@ -19705,4 +20052,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=ff5fded6"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=cf472190"></body></html>
