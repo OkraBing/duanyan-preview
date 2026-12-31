@@ -5882,9 +5882,9 @@ let atFilter;
 function atPanel(){
   if(!AT.open||!AT.list.length)return '';
   const isDoc=AT.mode==='doc';
-  return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'专家、插件和技能'}">
+  return `<div class="atbox mention-list" role="listbox" aria-label="${isDoc?'文件和工具':'工具、插件和技能'}">
     ${AT.list.map((x,i)=>`${x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':''}<button class="at-i${i===AT.i?' is-on':''}" type="button" role="option" aria-selected="${i===AT.i}" data-ati="${i}">
-      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${/^(专家|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>'}</button>`).join('')}
+      ${x.icon||abilIcon({id:'file'})}<span>${esc(x.n)}</span>${/^(工具|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>'}</button>`).join('')}
   </div>`;
 }
 /* 插入符在输入框里的像素位置：拿一个和输入框同字体、同宽、同内边距的影子 div，
@@ -7290,7 +7290,6 @@ V.set=()=>{
     <div class="row wrap" style="align-items:flex-end">
       <div class="col grow" style="gap:6px">
         <h1>模型服务接入</h1>
-        <p class="mut t-md" style="margin:0">自由提问暂未开放。此处添加的配置仅保存在本机，暂不用于对话。</p>
       </div>
       <button class="btn btn-pri" type="button" data-act="msnew">接入外部大模型</button>
     </div>
@@ -8148,7 +8147,7 @@ function researchHistoryList(){
   const key=x=>{const at=String(x.at||'');if(at.startsWith('今天'))return today+' '+at.slice(2).trim();if(at.startsWith('昨天'))return yd+' '+at.slice(2).trim();if(/^\d{4}-/.test(at))return at;if(/^\d{2}-\d{2}/.test(at))return today.slice(0,5)+at;return at;};
   const when=x=>{const k=key(x);if(k.startsWith(today))return k.slice(11,16);if(k.startsWith(yd))return '昨天';return k.slice(5,10);};
   const group=x=>x.pin?'置顶':key(x).startsWith(today)?'今天':key(x).startsWith(yd)?'昨天':'更早';
-  // 等用户处理和正在进行的对话，在时间的位置写状态；悬停仍能看到时间。圆点说明有更新，悬停写明是什么。
+  // 状态图标跟在名称后面，时间单独一列靠右；悬停写明是什么。
   const marks=window.threadMarks?.()||{};
   const sections=[''];
   host.innerHTML=sections.map(g=>{
@@ -8157,12 +8156,17 @@ function researchHistoryList(){
       const projectName='';
       const title=esc(x.title||'未命名对话');
       const meta='';
-      const current=S.route==='chat'&&S.sid===x.id,{dot='',why=''}=marks[x.id]||{};
-      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span></button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><span class="history-mark">${dot?`<span class="history-update-dot" data-mark="${dot}" role="img" aria-label="${esc(why)}" title="${esc(why).replace(/"/g,'&quot;')}"></span>`:''}</span><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>`;
+      const current=S.route==='chat'&&S.sid===x.id,{dot='',kind='',why=''}=marks[x.id]||{};
+      return `<div class="history-item${current?' is-current':''}"><button type="button" class="history-open" data-history-open="${esc(x.id)}" ${current?'aria-current="page"':''}><span class="history-title">${title}</span>${window.threadPlanned?.(x.id)?'<em class="conv-tag">定时</em>':''}${dot?historyMark(dot,kind,why):''}</button><time class="thread-time" title="${esc(x.at||'')}">${esc(when(x))}</time><button type="button" class="history-more" data-history-more="${esc(x.id)}" aria-label="更多操作"><svg width="16" height="16" data-dy-glyph="" viewBox="0 0 24 24" fill="currentColor" stroke="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="more"><circle cx="4.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19.5" cy="12" r="1.5"/></svg></button></div>`;
     }).join(''):'';
   }).join('')||`<p class="history-empty">暂无历史对话，发送问题后将自动保存于此。</p>`;
   host.scrollTop=scroll;
   bindHistoryRows(host);
+}
+// 四种状态：待确认、执行失败、已更新、正在执行。侧栏的对话和项目行共用。
+function historyMark(dot,kind,why,cls=''){
+  const icon=kind?'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/>'+(kind==='wait'?'<path d="M8 4.900v3.6M8 10.900v.1"/>':'<path d="m5.900 5.900 4.200 4.200m0-4.200-4.200 4.200"/>')+'</svg>':'';
+  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'">'+icon+'</span>';
 }
 function bindHistoryRows(host){
   host.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>{
@@ -8424,8 +8428,9 @@ function paintChatGroups(){
     const list=g.members.filter(id=>rows.has(id)&&marks[id]?.dot).map(id=>marks[id].dot);
     const dot=list.includes('need')?'need':list.includes('new')?'new':list[0]||'';
     if(!dot)return '';
-    const why=list.length+' 段对话'+({need:'待处理',new:'有更新',live:'正在执行'})[dot];
-    return '<span class="history-update-dot project-dot" data-mark="'+dot+'" role="img" aria-label="'+why+'" title="'+why+'"></span>';
+    const kind=dot==='need'?g.members.some(id=>marks[id]?.kind==='wait')?'wait':'fail':'',n=list.filter(x=>x===dot).length;
+    const why=n+' 段对话'+({wait:'待处理',fail:'任务执行失败'}[kind]||{new:'有更新',live:'正在执行'}[dot]);
+    return historyMark(dot,kind,why,' project-dot');
   };
   for(const g of sorted){
     const section=document.createElement('section');section.dataset.projectId=g.id;section.classList.toggle('desk-current',g.members.includes(S.sid));
@@ -8606,9 +8611,9 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
     for(const g of NAV){const r=g[2].find(x=>x[0]===k);if(r)return n?[r[0],n,r[2],r[3]]:r}
     return null;
   };
-  const A=[['researchdesk','工作台','M5.8 3.5L8.2 3.5A2.3 2.3 0 0 1 10.5 5.8L10.5 10.7A2.3 2.3 0 0 1 8.2 13L5.8 13A2.3 2.3 0 0 1 3.5 10.7L3.5 5.8A2.3 2.3 0 0 1 5.8 3.5zM15.8 3.5L18.2 3.5A2.3 2.3 0 0 1 20.5 5.8L20.5 6.2A2.3 2.3 0 0 1 18.2 8.5L15.8 8.5A2.3 2.3 0 0 1 13.5 6.2L13.5 5.8A2.3 2.3 0 0 1 15.8 3.5A2.3 2.3 0 0 0 13.5 5.8L13.5 6.2A2.3 2.3 0 0 0 15.8 8.5L18.2 8.5A2.3 2.3 0 0 0 20.5 6.2L20.5 5.8A2.3 2.3 0 0 0 18.2 3.5L15.8 3.5zM15.8 11L18.2 11A2.3 2.3 0 0 1 20.5 13.3L20.5 18.2A2.3 2.3 0 0 1 18.2 20.5L15.8 20.5A2.3 2.3 0 0 1 13.5 18.2L13.5 13.3A2.3 2.3 0 0 1 15.8 11zM5.8 15.5L8.2 15.5A2.3 2.3 0 0 1 10.5 17.8L10.5 18.2A2.3 2.3 0 0 1 8.2 20.5L5.8 20.5A2.3 2.3 0 0 1 3.5 18.2L3.5 17.8A2.3 2.3 0 0 1 5.8 15.5A2.3 2.3 0 0 0 3.5 17.8L3.5 18.2A2.3 2.3 0 0 0 5.8 20.5L8.2 20.5A2.3 2.3 0 0 0 10.5 18.2L10.5 17.8A2.3 2.3 0 0 0 8.2 15.5L5.8 15.5z','工作台'],pick('chat','新建对话'),['tasklist','任务管理',MV_IC.batch,'任务管理']].filter(Boolean);
-  NAVNAME.tasklist='任务管理';NAV_ROUTE.tasklist=1;
-  const C=[pick('data'),pick('shelf','专家工具')].filter(Boolean);
+  const A=[['researchdesk','工作台','M5.8 3.5L8.2 3.5A2.3 2.3 0 0 1 10.5 5.8L10.5 10.7A2.3 2.3 0 0 1 8.2 13L5.8 13A2.3 2.3 0 0 1 3.5 10.7L3.5 5.8A2.3 2.3 0 0 1 5.8 3.5zM15.8 3.5L18.2 3.5A2.3 2.3 0 0 1 20.5 5.8L20.5 6.2A2.3 2.3 0 0 1 18.2 8.5L15.8 8.5A2.3 2.3 0 0 1 13.5 6.2L13.5 5.8A2.3 2.3 0 0 1 15.8 3.5A2.3 2.3 0 0 0 13.5 5.8L13.5 6.2A2.3 2.3 0 0 0 15.8 8.5L18.2 8.5A2.3 2.3 0 0 0 20.5 6.2L20.5 5.8A2.3 2.3 0 0 0 18.2 3.5L15.8 3.5zM15.8 11L18.2 11A2.3 2.3 0 0 1 20.5 13.3L20.5 18.2A2.3 2.3 0 0 1 18.2 20.5L15.8 20.5A2.3 2.3 0 0 1 13.5 18.2L13.5 13.3A2.3 2.3 0 0 1 15.8 11zM5.8 15.5L8.2 15.5A2.3 2.3 0 0 1 10.5 17.8L10.5 18.2A2.3 2.3 0 0 1 8.2 20.5L5.8 20.5A2.3 2.3 0 0 1 3.5 18.2L3.5 17.8A2.3 2.3 0 0 1 5.8 15.5A2.3 2.3 0 0 0 3.5 17.8L3.5 18.2A2.3 2.3 0 0 0 5.8 20.5L8.2 20.5A2.3 2.3 0 0 0 10.5 18.2L10.5 17.8A2.3 2.3 0 0 0 8.2 15.5L5.8 15.5z','工作台'],pick('chat','新建对话'),['tasklist','定时任务','M12 3.5a8.5 8.5 0 1 0 0 17a8.500 8.5 0 0 0 0-17zM12 7.5V12l3 2','定时任务']].filter(Boolean);
+  NAVNAME.tasklist='定时任务';NAV_ROUTE.tasklist=1;
+  const C=[pick('data'),pick('shelf','工具')].filter(Boolean);
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   
@@ -8618,11 +8623,11 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
      MVP 里它是独立入口，解掉这个父子关系。 */
   delete NAV_PARENT.schedules;delete NAV_PARENT.schedulenew;
-  NAV_PARENT.batchdetail='tasklist';
+  NAV_PARENT.batchdetail='researchdesk';
   
 }
 
-/* 当前选中的专家；选择器由 scene-tools.js 提供。 */
+/* 当前选中的工具；选择器由 scene-tools.js 提供。 */
 let MV_EXPERT=null;
 let mvExpertSel=()=>'';
 researchAgentTag=function(){return mvExpertSel()};
@@ -8757,13 +8762,10 @@ const runState = LS.get('research_runs_v1', {runs:[], drafts:{}, refs:{}, plans:
 function savedView(){
   try{return JSON.parse(sessionStorage.getItem('dy_run_view')||'{}');}catch{return {};}
 }
-const ui = Object.assign({tab:'批量任务',query:'',status:'全部',source:'全部',items:'全部',scroll:0,unreadOnly:false,watchId:'',recordPlan:''},savedView());
-if(ui.tab==='运行记录')ui.tab='执行记录';
+const ui = Object.assign({query:'',status:'全部',source:'全部',items:'全部',scroll:0,watchId:''},savedView());
 ui.source=({'批量执行':'批量任务','定时执行':'定时任务'})[ui.source]||(['批量任务','定时任务'].includes(ui.source)?ui.source:'全部');
-if(!['执行记录','批量任务','定时任务'].includes(ui.tab))Object.assign(ui,{tab:'批量任务',status:'全部',source:'全部'});
-if(!Array.isArray(ui.statuses))ui.statuses=['异常待处理','异常任务'].includes(ui.status)?['部分成功','失败']:['排队中','运行中','已完成','部分成功','失败','已停止','已启用','已暂停'].includes(ui.status)?[ui.status]:[];
-// 筛选词跟着界面一起换过，旧的选择对应过来。
-ui.statuses=[...new Set(ui.statuses.map(s=>({'排队中':'进行中','运行中':'进行中','成功':'已完成','部分成功':'待处理','需处理':'待处理','失败':ui.tab==='批量任务'?'待处理':'失败'})[s]||s))].slice(0,1); // 状态筛选是单选，旧存档里多选的只留第一个
+// 旧版本这一页有三个页签，筛选词对不上的不留。
+ui.statuses=(Array.isArray(ui.statuses)?ui.statuses:[]).filter(s=>['已启用','已暂停','已到期'].includes(s)).slice(0,1);
 let managing = false, selected = new Set();
 // 草稿逐字保存到独立的小记录，输入时无需重写所有运行条目。
 Object.assign(runState.drafts,LS.get('review_drafts',{}));
@@ -9011,11 +9013,7 @@ function batchNow(r){
 }
 // 列表里的操作只有这两个。不能下载时说明原因。
 const hasOutput=r=>!!(r.artifact||r.virtualCell||count(r,'完成'));
-function rowActions(r,detail){
-  const running=stateGroup(r.state)==='进行中',ok=!running&&hasOutput(r);
-  return '<div class="batch-row-actions">'+(ok?btn('下载结果','download',r.id,'link'):
-    '<span class="is-off" tabindex="0" role="button" aria-disabled="true" data-tooltip="'+(running?'执行完成后可下载':'本次未产出结果')+'">下载结果</span>')+btn('查看详情',...detail,'link')+'</div>';
-}
+
 const hint=t=>'<p class="rw-hint">'+esc(t)+'</p>';
 const title=(t,sub='',action='')=>'<header class="rw-head"><div><h1>'+esc(t)+'</h1>'+ (sub?hint(sub):'')+'</div>'+action+'</header>';
 const page=html=>'<div class="page rw-page">'+html+'</div>';
@@ -9101,84 +9099,35 @@ function taskIcon(r){
   const byName=[['vcell',/扰动|细胞/],['protein',/蛋白|ΔTm|残基|突变|界面/],['resist',/作物|基因|DNA|候选|评分/],['lit',/检索|文献/],['darkvirome',/病毒|vOTU/i],['sleep',/脑|神经|睡眠/]].find(([,match])=>match.test(r.name))?.[0];
   return toolIcon(toolPaths[MV_DIR[r.session]]?MV_DIR[r.session]:byName||'database');
 }
-// 小圆环只给正在跑的用：跑完、排队、停下的写数量就够了，不画进度条。失败的部分画成琥珀色，接在完成的后面。
-const ringMark=(share,bad=0)=>{
-  const arc=(cls,from,n)=>n>0?'<circle class="'+cls+'" cx="8" cy="8" r="6" pathLength="100" stroke-dasharray="'+Math.max(3,n*100).toFixed(1)+' 100" stroke-dashoffset="'+(-from*100).toFixed(1)+'"/>':'';
-  return '<svg class="ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/>'+arc('on',0,Math.min(1,share))+arc('off',Math.min(1,share),bad)+'</svg>';
-};
-const taskRing=r=>{const n=Math.max(1,r.entries.length);return ringMark(count(r,'完成')/n,(count(r,'失败')+count(r,'输入有误'))/n);};
-const taskProgress=r=>'<div class="task-progress">'+(r.state==='运行中'?taskRing(r):'')+'<span class="task-num">'+count(r,'完成')+' / '+r.entries.length+'</span></div>';
-function taskState(r){
-  const failed=count(r,'失败')+count(r,'输入有误');
-  return tag(r.state,failureText(r))+(failed?'<span class="task-bad">'+failed+' 条失败</span>':'');
-}
-// 每行一个主操作，其余收进「…」。
-function rowActs(key,name,main,items){
-  const id='task-menu-'+key.replace(/[^\w-]/g,'_');
-  return '<div class="task-acts">'+main+'<span class="task-more"><button type="button" class="task-more-btn" data-rw="taskMore" aria-haspopup="true" aria-controls="'+id+'" aria-expanded="false" aria-label="'+esc(name)+'的更多操作">'+
-    '<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>'+
-    '<span class="row-action-menu task-menu" id="'+id+'" popover>'+items.join('')+'</span></span></div>';
-}
-const menuOff=(label,why)=>'<button type="button" disabled>'+label+'<small>'+why+'</small></button>';
-// 主操作叫什么、去哪里：工作台和任务管理用同一份。
-const taskMain=r=>stateGroup(r.state)==='待处理'?['处理异常','taskFix']:r.state==='运行中'?['查看进度','batch']:r.state==='已完成'&&hasOutput(r)?['查看结果','taskResult']:['查看详情','batch'];
-function taskActs(r){
-  const group=stateGroup(r.state),[label,action]=taskMain(r);
-  const running=group==='进行中';
-  return rowActs(r.id,r.name,btn(label,action,r.batch,'link task-main'),[
-    !running&&hasOutput(r)?btn('下载结果','download',r.id,'link'):menuOff('下载结果',running?'执行完成后可下载':'未产出结果'),
-    label==='查看详情'?'':btn('查看详情','batch',r.batch,'link'),
-    liveThread(r.session)?btn('打开来源对话','thread',r.session,'link'):menuOff('打开来源对话',r.session?'对话已删除':'非对话提交')]);
-}
 const threadTitleOf=id=>SESSIONS.find(s=>s.id===id)?.title||'';
-const taskTimeCell=t=>t?'<span class="task-time" data-tooltip="'+stamp(t)+'">'+shortTime(t)+'</span>':'';
-function taskCells(r,small){
-  return ['<div class="task-cell"><span class="task-icon">'+taskIcon(r)+'</span><div class="task-id"><div class="task-name">'+(taskUnread(r)?'<span class="desk-chat-dot" role="img" aria-label="有更新" data-tooltip="有更新"></span>':'')+btn(r.name,'batch',r.batch,'link')+'</div><small>'+small+'</small></div></div>',
-    taskProgress(r),'<div class="task-state">'+taskState(r)+'</div>',taskTimeCell(taskTime(r)),taskActs(r)];
-}
-// 任务管理按任务平铺，名称下面写明它来自哪段对话。
-function batchTaskTable(batches){
-  return table(['任务名称','完成 / 总数','状态','更新于','操作'],batches.map(r=>tr(taskCells(r,'<span>'+esc(batchCode(r.batch))+'</span>'+
-    (liveThread(r.session)?'<button type="button" class="task-from" data-rw="thread" data-id="'+esc(r.session)+'" title="打开来源对话：'+esc(threadTitleOf(r.session)).replace(/"/g,'&quot;')+'">来自对话「'+esc(threadTitleOf(r.session))+'」</button>':'<span>'+(r.session?'来源对话已删除':'没有来源对话')+'</span>'))))).replace('class="rw-table"','class="rw-table batch-table"');
-}
-function taskContent(){
-  if(ui.tab==='定时任务'||ui.tab==='执行记录')return watchListContent();
-  const q=ui.query.trim().toLowerCase();
-  const batches=sortTasks(batchTasks().filter(r=>statusMatches(r.state)&&taskText(r).includes(q)));
-  // 任务很多时先列 50 条，其余点开再看
-  const limit=ui.recordLimit||50;
-  if(batches.length)return batchTaskTable(batches.slice(0,limit))+(batches.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,batches.length-limit)+' 条，共 '+batches.length+' 条','watchMore','','link')+'</div>':'');
-  return '<div class="is-empty-result">'+(q||ui.statuses.length?hint('没有匹配的任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无批量任务。'))+'</div>';
-}
+const taskContent=()=>watchListContent();
 const statusLabel=list=>list[0]||'全部状态';
 function taskPage(){
-  const states=ui.tab==='定时任务'?['已启用','已暂停','已到期']:ui.tab==='执行记录'?['进行中','已完成','失败','已停止','已跳过']:['进行中','已完成','待处理','已停止'];
   const selected=ui.statuses;
-  const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div role="radiogroup" aria-label="状态">'+['全部状态',...states].map((v,i)=>'<label><input type="radio" name="task-state" data-task-state="'+(i?v:'')+'" '+((i?selected[0]===v:!selected.length)?'checked':'')+'><span class="ck">'+CK+'</span><span class="nm">'+v+'</span></label>').join('')+'</div></details>';
-  return page(title('任务管理')+
-    '<nav class="rw-tabs">'+['批量任务','定时任务','执行记录'].map(t=>btn(t,'tab',t,ui.tab===t?'active':'')).join('')+'</nav>'+
-    '<div class="rw-filters"><input type="search" data-rw-query placeholder="'+(ui.tab==='执行记录'?'搜索计划名称或时间':'搜索名称或编号')+'" aria-label="搜索任务" value="'+esc(ui.query)+'">'+filters+
-    (ui.tab==='定时任务'?btn('新建定时任务','watchEdit','','primary watch-create'):ui.tab==='执行记录'?watchRecordTools():'')+
-    '</div>'+'<div id="rw-task-body">'+taskContent()+'</div>');
+  const filters='<details class="task-state-filter"><summary>'+esc(statusLabel(selected))+'</summary><div role="radiogroup" aria-label="状态">'+['全部状态','已启用','已暂停','已到期'].map((v,i)=>'<label><input type="radio" name="task-state" data-task-state="'+(i?v:'')+'" '+((i?selected[0]===v:!selected.length)?'checked':'')+'><span class="ck">'+CK+'</span><span class="nm">'+v+'</span></label>').join('')+'</div></details>';
+  return page(title('定时任务')+'<div class="rw-filters"><input type="search" data-rw-query placeholder="搜索名称或编号" aria-label="搜索定时任务" value="'+esc(ui.query)+'">'+filters+
+    btn('新建定时任务','watchEdit','','primary watch-create')+'</div><div id="rw-task-body">'+taskContent()+'</div>');
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('返回任务管理','list')+hint('未找到该批次。'));
-  return page(detailHeader(btn('← 返回任务管理','list','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
+  if(!r)return page(btn('← 返回工作台','back')+hint('未找到该批次。'));
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
+// 没有来处可回时，定时任务的结果回到定时任务，其余回工作台。
+const backRoute=()=>ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
 function runBackLabel(){
-  const names={tasklist:'任务管理',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
-  return '← 返回'+(names[ui.origin]||NAVNAME[ui.origin]||'任务管理');
+  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
+  return '← 返回'+(names[backRoute()]||NAVNAME[backRoute()]||'工作台');
 }
 function runDetail(){
-  const r=getRun(ui.run);if(!r)return page(btn('返回任务管理','list')+hint('该运行在当前浏览器中不可用。'));
+  const r=getRun(ui.run);if(!r)return page(btn(runBackLabel(),'back')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
-  const next=r.state==='待补充'?btn('补充示例文件','supply',r.id,'primary'):r.state==='排队中'?btn('运行示例','start',r.id,'primary'):r.state==='运行中'?btn('完成剩余示例条目','finish',r.id,'primary'):'';
-  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试失败项。':'')};
+  const next=r.state==='待补充'?btn('补充文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始执行','start',r.id,'primary'):r.state==='运行中'?btn('继续执行','finish',r.id,'primary'):'';
+  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试失败条目。':'')};
   const actions=(r.parent?btn('查看原运行','run',r.parent):'')+
-    (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止剩余工作','stop',r.id):'')+
-    next+(failed?btn('仅重试 '+failed+' 个失败项','retry',r.id,'primary'):'');
+    (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止任务','stop',r.id):'')+
+    next+(failed?btn('重试失败条目（'+failed+'）','retry',r.id,next?'':'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,r.id+' · '+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed],...(count(r,'输入有误')?[['输入有误',count(r,'输入有误')]]:[])].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'</section>'+
@@ -9195,12 +9144,12 @@ function batchRunDetail(r){
   const history=related('batch',r.batch);
   const plan=getPlan(r.plan);
   const child=history.find(x=>x.parent===r.id);
-  const controls={'排队中':['运行示例','start'],'运行中':['完成剩余示例条目','finish'],'待补充':['补充示例文件','supply']};
+  const controls={'排队中':['开始执行','start'],'运行中':['继续执行','finish'],'待补充':['补充文件','supply']};
   const control=r.largeFasta?null:controls[r.state];
   const states=[...new Set(r.entries.map(e=>e.status))];
-  const actions=(waiting&&control?btn('停止剩余工作','stop',r.id):'')+
+  const actions=(waiting&&control?btn('停止任务','stop',r.id):'')+
     (control?btn(control[0],control[1],r.id,'primary'):'')+
-    (failed?btn('重试失败的 '+failed+' 条','retry',r.id,'primary'):'');
+    (failed?btn('重试失败条目（'+failed+'）','retry',r.id,control?'':'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
     '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':esc(r.source))+'</dd></dl></div>'+
@@ -9247,12 +9196,12 @@ function batchExtra(r,done){
 }
 
 const sceneTools=[
-  {key:'protein',expert:'蛋白质专家',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
-  {key:'darkvirome',expert:'暗病毒专家',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'从测序样本中发现病毒序列，交付基因组、蛋白注释和 RdRp 位点。'},
-  {key:'vcell',expert:'虚拟细胞专家',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
-  {key:'resist',expert:'基因测序专家',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
-  {key:'sleep',expert:'脑机理专家',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
-  {key:'lit',expert:'文献专家',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
+  {key:'protein',expert:'蛋白质工具',zh:'蛋白质理解与设计',en:'Protein Analysis & Design',name:'蛋白质理解与设计',scene:'蛋白质',summary:'查看蛋白质功能解读，比较候选方案和已有实验记录。'},
+  {key:'darkvirome',expert:'暗病毒工具',zh:'病毒暗物质挖掘',en:'NexoMiner',name:'NexoMiner',scene:'病毒暗物质',summary:'从测序样本中发现病毒序列，交付基因组、蛋白注释和 RdRp 位点。'},
+  {key:'vcell',expert:'虚拟细胞工具',zh:'虚拟细胞',en:'Virtual Cell',name:'虚拟细胞',scene:'虚拟细胞',summary:'比较不同处理条件下的细胞扰动响应。'},
+  {key:'resist',expert:'基因测序工具',zh:'基因序列分析',en:'CENO',name:'CENO',scene:'基因序列分析',summary:'查看作物候选变异的评分，关联基因注释与表型记录。'},
+  {key:'sleep',expert:'脑机理工具',zh:'脑机理分析',en:'SeekBrain',name:'SeekBrain',scene:'脑机理',summary:'结合神经活动和行为记录，整理统计结果与证据图。'},
+  {key:'lit',expert:'文献工具',zh:'文献检索',en:'Literature Search',name:'文献检索',summary:'围绕研究问题查找相关文献，并查看引用出处。'},
 ];
 // 插件：把表格画成科研图。需要的列、计算和绘制在 desktop/charts.js。
 const chartTools=[
@@ -9270,7 +9219,7 @@ const everyTool=[...sceneTools,...chartTools];
 const isChart=key=>String(key).startsWith('chart-');
 const disabledPlugins=new Set(LS.get('disabled_plugins',[]));
 const pluginEnabled=key=>!disabledPlugins.has(key);
-// 专家、插件、技能共用的启用开关。
+// 工具、插件、技能共用的启用开关。
 function availabilitySwitch(key,name,on,plugin=false){
   const label=on?'停用':'启用',safe=v=>esc(v).replace(/"/g,'&quot;');
   const attrs=plugin?'data-rw="togglePlugin" data-id="'+safe(key)+'"':'data-sk="toggle" data-key="'+safe(key)+'"';
@@ -9283,7 +9232,9 @@ function pluginAction(key,style){
 S.useTools=(S.useTools||[]).filter(name=>!['数据库检索','外部数据库检索','虚拟细胞评测','证据链检索','eviden','Evidence Search'].includes(name));
 function resolveSceneTool(value){
   if(typeof value==='object'&&value?.zh)return value;
-  return everyTool.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value);
+  // 旧记录里的「蛋白质专家」和现在的「蛋白质工具」是同一个。
+  const named=typeof value==='string'?value.replace(/专家$/,'工具'):value;
+  return everyTool.find(t=>t.name===value||t.key===value||t.zh===value||t.en===value||t.expert&&t.expert===named);
 }
 function toolDisplayName(value){
   const t=resolveSceneTool(value);
@@ -9549,7 +9500,7 @@ const exampleTraceSteps={
     {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
       out:'批次条目  3\n状态  运行中'}},
     {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
-      out:'进度可在对话里的任务卡片或「任务管理」查看。'}}],
+      out:'进度可在对话里的任务卡片或「工作台」查看。'}}],
   'example-completed-fasta':[
     {n:'读取任务产物',d:'核对三个文件的完成状态和评分记录。',k:'ctx',det:{
       out:'作物材料_A.fasta  完成\n作物材料_B.fasta  完成\n作物材料_C.fasta  完成'}},
@@ -9600,8 +9551,8 @@ window.exampleProcess=function(message,thread){
   let records=[...steps.slice(0,at),...calls,...steps.slice(at)];
   const model=steps.find(s=>s.det&&!s.det.code&&['calc','exec','tool'].includes(s.k))||steps.find((s,i)=>i&&s.det);
   if(calls.length&&model){
-    const line=(calls.some(c=>c.k==='tool')?'专家  ':'技能  ')+calls.map(c=>c.n).join('、');
-    records=steps.map(s=>s===model&&!/^(插件|专家|技能)  /.test(s.det.args||'')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
+    const line=(calls.some(c=>c.k==='tool')?'工具  ':'技能  ')+calls.map(c=>c.n).join('、');
+    records=steps.map(s=>s===model&&!/^(插件|工具|专家|技能)  /.test(s.det.args||'')?{...s,k:s.det.code||s.k==='out'?s.k:'tool',det:{...s.det,args:line+(s.det.args?'\n'+s.det.args:'')}}:s);
   }
   if(example&&steps.length===0&&exampleTraceSteps[example.id]){
     records=[...calls,...exampleTraceSteps[example.id].map(stepOf)];
@@ -9645,7 +9596,7 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong><div class="thread-controls">'+dockTools()+'</div></header>';
+  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -9666,7 +9617,7 @@ composer=function(){
     controls.prepend(details);
     for(const e of [...controls.querySelectorAll(':scope > .ctl-sel')])details.lastElementChild.append(e);
   }
-  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能和专家，输入 @ 引用文件';
+  const ta=t.content.querySelector('textarea');ta.placeholder='描述研究任务，输入 / 调用技能和工具，输入 @ 引用文件';
   ta.insertAdjacentHTML('beforebegin','<div class="rw-refs">'+referenceChips()+'</div>');
   return t.innerHTML;
 };
@@ -9788,7 +9739,7 @@ const noticeReads=runState.noticeReads||=Object.fromEntries(
 function noticeIsRead(r){return noticeReads[r.id]===r.state;}
 function markNoticeRead(r){noticeReads[r.id]=r.state;}
 V.runview=runDetail;V.tasklist=taskPage;V.batchdetail=batchPage;
-NAV_PARENT.runview='tasklist';NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
+NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return;
@@ -9821,7 +9772,7 @@ function exportEntryList(id,failedOnly){
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
 }
-function changeTab(t,statuses=[]){Object.assign(ui,{tab:t,statuses,query:'',source:'全部',scroll:0,unreadOnly:false,recordLimit:0});managing=false;selected.clear();showList();}
+function changeTab(){Object.assign(ui,{statuses:[],query:'',source:'全部',scroll:0,recordLimit:0});managing=false;selected.clear();showList();}
 const actions={
   entryResult:key=>{
     const [id,index]=key.split('/'),r=batchNow(getRun(id)),e=r.entries[index];
@@ -9857,15 +9808,12 @@ const actions={
   teachingTail:id=>{const r=getRun(id);exportOutput({...r,artifact:{file:'CEN-201-tail.fasta',body:'>CEN-201-tail\nTACGGTAC'}});},
   teachingInterpret:id=>{acceptMessage('解读此候选：LNK-01 · v1');teachingConfirm('interpretation',id);},
   readNotices:()=>{noticeRuns().forEach(markNoticeRead);save();render();},
-  tab:t=>changeTab(t),list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
-  back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';if(route&&route!=='tasklist'&&V[route])go(route);else showList();},
+  list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
+  back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
-  // 处理异常：打开详情，直接看没成功的条目和原因
-  taskFix:id=>{actions.batch(id);const r=batchNow(getRun(ui.run)),bad=['失败','输入有误'].find(s=>r&&count(r,s));if(bad){ui.items=bad;remember();render();}},
-  taskResult:id=>{actions.batch(id);requestAnimationFrame(()=>document.getElementById('task-output')?.scrollIntoView({block:'start'}));},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
-  stop:id=>formDialog('停止剩余工作',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
+  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
   start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
   moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,
@@ -9875,26 +9823,13 @@ const actions={
   chooseTool:chooseSceneTool,
   drawer:()=>toggleDrawer(!document.body.classList.contains('rw-drawer-open'))
 };
-// 「…」菜单：贴着按钮右下角打开，下面放不下就放到上面；滚动、点别处、按 Esc 都会收起。
-actions.taskMore=(id,button)=>{
-  const menu=button.nextElementSibling;
-  if(button._open||menu.matches(':popover-open')){button._open=false;if(menu.matches(':popover-open'))menu.hidePopover();return;}
-  menu.showPopover();button.setAttribute('aria-expanded','true');
-  const b=button.getBoundingClientRect(),w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.setProperty('--menu-x',Math.max(8,Math.min(innerWidth-w-8,b.right-w))+'px');
-  menu.style.setProperty('--menu-y',(b.bottom+4+h<=innerHeight-8?b.bottom+4:Math.max(8,b.top-h-4))+'px');
-};
-// 点按钮收起菜单时，浏览器会先收一次；记下按下那一刻是不是开着，避免又弹出来。
-document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('.task-more-btn');if(b)b._open=b.nextElementSibling.matches(':popover-open');},true);
-document.addEventListener('toggle',e=>{if(e.target.matches?.('.task-menu')&&e.newState==='closed')e.target.previousElementSibling.setAttribute('aria-expanded','false');},true);
-document.addEventListener('scroll',e=>{const menu=document.querySelector('.task-menu:popover-open');if(menu&&!menu.contains(e.target))menu.hidePopover();},true);
 function toggleDrawer(open){
   document.body.classList.toggle('rw-drawer-open',open);document.querySelector('#rw-menu')?.setAttribute('aria-expanded',String(open));
   if(open)document.querySelector('#side .brand button:not(.brand-home),#side button')?.focus();else document.querySelector('#rw-menu')?.focus();
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
-  if(action){e.preventDefault();e.stopPropagation();action.closest('.task-menu')?.hidePopover();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
+  if(action){e.preventDefault();e.stopPropagation();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
   if(row&&!e.target.closest('button,a,input')){showRun(row.dataset.rwRow);return;}
   // 窄屏上，侧栏里任何会换页的入口点完都收起抽屉，焦点交回正文，不用再点一次空白
   if(document.body.classList.contains('rw-drawer-open')&&e.target.closest('#side [data-history-open],#side [data-navid],#side #bell,#side [data-go],#side a[href^="#"],#side .acct-b,#side [data-act],#side [data-service],#side [data-project-id]')){
@@ -9999,7 +9934,6 @@ installSidebarResize();
 seedReview();
 
 document.addEventListener('change',e=>{
-  if(e.target.matches('[data-watch-unread]')){ui.unreadOnly=e.target.checked;remember();render();return;}
   const box=e.target.closest('[data-task-state]');if(!box)return;
   // 状态是单选：选了哪个就只看哪个，「全部状态」是不筛。
   const filter=box.closest('details');
@@ -10187,7 +10121,7 @@ function advanceTeaching(r){
 }
 function teachingBatchDialog(method='protein',initial='',thread=sid()){
   const available=key=>pluginEnabled(['extend','score'].includes(key)?'resist':'protein');
-  if(!available(method))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
+  if(!available(method))return toast('对应的工具已停用，可在「工具」中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
   const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
@@ -10281,7 +10215,7 @@ outputPreview=function(r,compact){
     table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
     (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
     '<footer>'+btn('下载已完成的结果','download',r.id)+btn('下载问题清单','issues',r.id)+
-    (r.entries.some(e=>e.status==='失败')?btn('仅重试失败项','sampleRetry',r.id):'')+'</footer></section>';
+    (r.entries.some(e=>e.status==='失败')?btn('重试失败条目','sampleRetry',r.id):'')+'</footer></section>';
 };
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
@@ -10398,7 +10332,7 @@ for(const r of [...runs()]){
 const startWithRun=actions.teachingStart;
 actions.teachingStart=id=>{
   const c=convOf().flatMap(m=>m.cards||[]).find(c=>c.id===id);
-  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的专家已停用，可在「专家工具」中重新启用。');
+  if(!pluginEnabled(c?.key==='continuation'?'resist':'protein'))return toast('对应的工具已停用，可在「工具」中重新启用。');
   if(!['pastedProtein','hemoglobin'].includes(c?.key))return startWithRun(id);
   if(c.answered)return;
   c.answered=true;push(proteinReply(c.key));save();render();
@@ -10642,7 +10576,7 @@ replyBody=m=>{
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
     const parts=['本批共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
     if(invalid){const e=r.entries.find(e=>e.status==='输入有误');parts.push(e.name+' '+e.reason+'，已跳过。');}
-    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可仅重试失败项。');
+    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试失败条目。');
     if(r.teachingMethod==='extend'&&done)parts.push('每条已完成的序列均新增 8 个碱基，下载的 FASTA 保留原编号。');
     return esc(parts.join(''));
   }
@@ -11706,28 +11640,28 @@ function chartReadme(t){
     '## 产出文件','','- PNG：适用于文档和幻灯片。','- SVG：矢量图，可在 Illustrator、Inkscape 中继续编辑。','- 绘图数据 CSV：图中使用的数值。','',
     '## 计算方法','',...spec.method.map(m=>'- '+m)].join('\n');
 }
-// 领域专家：每位对应一个研究领域，对话时调用该领域的工具。
+// 领域工具：每位对应一个研究领域，对话时调用该领域的工具。
 const domainExperts=[
-  {key:'protein',zh:'蛋白质专家',domain:'蛋白质',summary:'解读蛋白质功能，按用途和长度设计候选序列，比较改造方案。',
+  {key:'protein',zh:'蛋白质工具',domain:'蛋白质',summary:'解读蛋白质功能，按用途和长度设计候选序列，比较改造方案。',
    overview:'面向蛋白质功能与工程问题。确认已有的编号、序列和约束条件后，选择解读功能、设计候选或改造已有蛋白。',
    duties:['说明结论对应的条目、位点和编号依据','设计候选时逐条核对长度与组成','区分「序列符合要求」和「功能已验证」'],needs:'蛋白质编号、氨基酸序列或 FASTA 文件，以及用途、长度等约束'},
-  {key:'darkvirome',zh:'暗病毒专家',domain:'暗病毒',summary:'从测序样本中发现病毒序列，给出基因组、蛋白注释和 RdRp 分类。',
+  {key:'darkvirome',zh:'暗病毒工具',domain:'暗病毒',summary:'从测序样本中发现病毒序列，给出基因组、蛋白注释和 RdRp 分类。',
    overview:'面向宏病毒组中尚未归类的序列。按样本完成候选发现、组装配对、注释和评估，每条记录都能查到序列、命中和判断依据。',
    duties:['列出每条记录的分类、新颖性和完整度依据','核酸与蛋白序列随最终结果一起交付','没有 reads 时注明读段支持未验证'],needs:'组装 FASTA 和 DIAMOND 注释表，质控后的双端 FASTQ 可选；或原始双端 FASTQ'},
-  {key:'sleep',zh:'脑机理专家',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，并附原始片段。',
+  {key:'sleep',zh:'脑机理工具',domain:'脑机理',summary:'对齐神经活动和行为记录，按个体汇总统计，并附原始片段。',
    overview:'面向神经活动与行为的关系。确认实验对象、时间基准和对照条件后进行分组比较，结果关联到原始记录。',
    duties:['按个体汇总，不将试次数视为样本量','统一时间轴，列出被排除的事件','写明结论适用的条件和局限'],needs:'试次表、神经活动记录或脑电记录，以及分组条件'},
-  {key:'vcell',zh:'虚拟细胞专家',domain:'虚拟细胞',summary:'预测药物等扰动后的表达变化，并与对照样本比较分布。',
+  {key:'vcell',zh:'虚拟细胞工具',domain:'虚拟细胞',summary:'预测药物等扰动后的表达变化，并与对照样本比较分布。',
    overview:'面向细胞扰动响应。确认对照样本、处理条件和细胞类型后，预测处理后的表达，并与对照比较。',
    duties:['写明预测所用的对照样本和处理条件','按细胞类型分别比较，不仅比较总体平均','区分模型预测和实测结果'],needs:'未处理细胞的 H5AD 文件，以及药物或基因扰动条件'},
-  {key:'lit',zh:'文献专家',domain:'文献',summary:'按研究问题查找论文，比较数据和方法，标明出处。',
+  {key:'lit',zh:'文献工具',domain:'文献',summary:'按研究问题查找论文，比较数据和方法，标明出处。',
    overview:'面向文献调研。确认研究问题和纳入条件后，按研究对象、数据来源和方法整理论文，每条结论均可追溯至原文位置。',
    duties:['说明每篇论文入选的理由','比较方法时写明所用数据和指标','结论附原文出处'],needs:'研究问题、纳入条件，或要比较的几篇论文'},
-  {key:'resist',zh:'基因测序专家',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量为材料排序。',
+  {key:'resist',zh:'基因测序工具',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量为材料排序。',
    overview:'面向 DNA 序列分析。可续写片段、逐位评分、比较变异前后的分数，也可批量处理多份 FASTA 并按分项得分排序。',
    duties:['核对位点编号与参考碱基','说明分数的计算范围和单位','区分模型分数和表型结论'],needs:'DNA 片段或 FASTA 文件，以及要比较的位点或评分细则'}
 ];
-// 页面和工具菜单里的专家按同一个顺序排。
+// 页面和工具菜单里的工具按同一个顺序排。
 domainExperts.sort((a,b)=>sceneTools.findIndex(t=>t.key===a.key)-sceneTools.findIndex(t=>t.key===b.key));
 const expertTool=x=>sceneTools.find(t=>t.key===x.key);
 function expertReadme(x){
@@ -11735,7 +11669,7 @@ function expertReadme(x){
   return ['## 适用工作','','| 工作 | 提问示例 | 所需输入 | 产出内容 |','| --- | --- | --- | --- |',
     ...scenes.map((s,i)=>'| '+[s.name,questions[i]||s.name,s.input,s.output].join(' | ')+' |'),'',
     '## 分析准则','',...x.duties.map(d=>'- '+d),'',
-    '## 使用说明','','- 点击「开始对话」将新建一段对话；在已有对话中，可从输入框的工具菜单选择该专家。',
+    '## 使用说明','','- 点击「开始对话」将新建一段对话；在已有对话中，可从输入框的工具菜单选择该工具。',
     '- 产出文件可在对话右侧查看和下载。','- 结果中的数值以本次输入为准，示例数据将在界面上标明。'].join('\n');
 }
 function readmeHtml(md){
@@ -11751,34 +11685,34 @@ function readmeHtml(md){
 }
 let currentDetailTool=sessionStorage.getItem('tool-detail-key')||chartTools[0].key;
 if(!isChart(currentDetailTool))currentDetailTool=chartTools[0].key;
-// 原来的分析插件已经并进专家，旧入口直接到专家详情。
+// 原来的分析插件已经并进工具，旧入口直接到工具详情。
 // 从列表进详情再返回，列表回到原来的位置。
 let shelfTop=0;
 const leaveShelf=()=>{shelfTop=S.route==='shelf'?document.getElementById('view').scrollTop:0;};
 actions.toolDetail=key=>{if(!isChart(key))return actions.expertDetail(key);leaveShelf();currentDetailTool=key;sessionStorage.setItem('tool-detail-key',key);go('tooldetail');};
 actions.toolShelfBack=()=>{go('shelf');document.getElementById('view').scrollTop=shelfTop;};
 // 详情分两张卡片：概述（是什么、需要什么）和介绍（能做什么、怎么用）。
-function detailCards(overview,facts,readme){
+function detailCards(overview,facts,readme,html){
   return '<section class="td-intro"><h2>概述</h2><div class="td-card td-overview"><div class="td-lead"><p>'+esc(overview)+'</p>'+
     (facts.length?'<dl>'+facts.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+'</div>'+
-    '</div></section><section class="td-intro"><h2>介绍</h2><div class="td-card td-readme md-view">'+readmeHtml(readme)+'</div></section>';
+    '</div></section><section class="td-intro"><h2>介绍</h2><div class="td-card td-readme md-view">'+(html??readmeHtml(readme))+'</div></section>';
 }
 actions.expertDetail=key=>{leaveShelf();currentExpert=key;sessionStorage.setItem('expert-detail-key',key);go('expertdetail');};
-// 找专家开始：新开一段对话，并带上这个领域的工具。
+// 找工具开始：新开一段对话，并带上这个领域的工具。
 actions.expertChat=key=>{if(!pluginEnabled(key))return;newChat();window.startExpert={thread:sid(),key};chooseSceneTool(key);};
 let currentExpert=sessionStorage.getItem('expert-detail-key')||'protein';
 const expertStart=(x,style)=>pluginEnabled(x.key)?btn('开始对话','expertChat',x.key,style):btn('开始对话','expertChat',x.key,style).replace('<button ','<button disabled ');
 const availableText=(key,name)=>pluginEnabled(key)?'':'<p class="td-off" role="status">'+name+'已停用。启用后方可在对话中选用，已有对话不受影响。</p>';
 V.expertdetail=()=>{
   const x=domainExperts.find(e=>e.key===currentExpert)||domainExperts[0],t=expertTool(x),d=toolDetailContent[x.key]||{},more=d.overview||'';
-  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),x.zh,'领域专家 · '+(toolTaxonomy[x.key]?.group||'文献调研'),
-    availabilitySwitch(x.key,x.zh,pluginEnabled(x.key),true)+expertStart(x,'primary'),'','<span class="td-icon">'+toolIcon(x.key)+'</span>')+availableText(x.key,'该专家')+
-    detailCards(x.overview+more,[['所需输入',x.needs],['分析工具',t.zh+(/^[\x20-\x7e]+$/.test(t.name)?'（'+t.name+'）':'')],...(d.facts?[d.facts]:[])],expertReadme(x))+'</article>');
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回工具','toolShelfBack','','back'),x.zh,'领域工具 · '+(toolTaxonomy[x.key]?.group||'文献调研'),
+    availabilitySwitch(x.key,x.zh,pluginEnabled(x.key),true)+expertStart(x,'primary'),'','<span class="td-icon">'+toolIcon(x.key)+'</span>')+availableText(x.key,'该工具')+
+    detailCards(x.overview+more,[['所需输入',x.needs],['分析能力',t.zh+(/^[\x20-\x7e]+$/.test(t.name)?'（'+t.name+'）':'')],...(d.facts?[d.facts]:[])],expertReadme(x))+'</article>');
 };
-NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='专家详情';NAV_ROUTE.expertdetail=1;
+NAV_PARENT.expertdetail='shelf';NAVNAME.expertdetail='工具详情';NAV_ROUTE.expertdetail=1;
 V.tooldetail=()=>{
   const t=chartTools.find(tool=>tool.key===currentDetailTool)||chartTools[0],spec=window.chartSpec(t.key);
-  return page('<article class="td-sheet">'+detailHeader(btn('← 返回专家工具','toolShelfBack','','back'),t.zh,t.en+' · '+t.group,
+  return page('<article class="td-sheet">'+detailHeader(btn('← 返回工具','toolShelfBack','','back'),t.zh,t.en+' · '+t.group,
     availabilitySwitch(t.key,t.zh,pluginEnabled(t.key),true)+btn('使用示例数据试运行','sampleChart',t.key).replace('<button ',pluginEnabled(t.key)?'<button ':'<button disabled ')+pluginAction(t.key,'primary'),'',
     '<span class="td-icon">'+toolIcon(t.key)+'</span>')+availableText(t.key,'该插件')+
     detailCards(spec.overview,[['需要的列',t.needs],['返回',t.returns]],chartReadme(t))+'</article>');
@@ -12827,7 +12761,7 @@ function skinSplitPickers(root){
 
 /* ── 8 侧栏：入口不跟着历史滚 ────────────────────────────────
    #side 本身不滚，滚的是中间那个 flex:1 的容器——可是四个入口
-   （新建对话 / 批量任务 / 数据库 / 专家工具）和对话历史都在它里面，
+   （新建对话 / 批量任务 / 数据库 / 工具）和对话历史都在它里面，
    所以历史一滚，入口跟着滚走了。
 
    历史是会长到一千多像素的，入口永远只有那四个。把入口挪到滚动区外面，
@@ -12908,7 +12842,7 @@ V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>
 if(typeof sessDel==='function'){
   sessDel=function(x){
     const subs=window.threadTasks?.(x.id)||[],plans=subs.filter(s=>s.plan).length,running=subs.filter(s=>s.group==='进行中').length;
-    const kept=subs.length?'关联的 '+subs.length+' 个任务将保留，可在任务管理中查看'+(plans?'；其中 '+plans+' 个定时任务仍将按时执行':'')+(running?'；进行中的任务不会中断':'')+'。':'';
+    const kept=subs.length?'关联的 '+subs.length+' 个任务将保留，可在工作台中查看'+(plans?'；其中 '+plans+' 个定时任务仍将按时执行':'')+(running?'；进行中的任务不会中断':'')+'。':'';
     modal('删除对话',
       '<p class="t-md" style="margin:0;line-height:1.7">删除「<strong>'+esc(x.title)+
       '</strong>」后，该对话将从列表中移除，且无法恢复。'+
@@ -13536,70 +13470,32 @@ function planCard(p){
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div>'+(p.until?'<div><dt>截止日期</dt><dd>'+esc(p.until)+'</dd></div>':'')+'</dl>'+
     '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>尚未执行</span>')+
-    (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchRecords',p.id,'link'):'')+
-    (liveThread(p.session)?btn('来源对话','thread',p.session,'link task-source'):'')+'</footer></article>';
+    (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchOpen',p.id,'link'):'')+
+    (liveThread(p.session)?btn('查看对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
   return items.length?'<div class="rd-plan-grid">'+items.map(planCard).join('')+'</div>':hint(empty);
 }
 function watchListContent(){
-  if(ui.tab==='执行记录')return watchRecordsContent();
   const query=ui.query.trim().toLowerCase();
   const plans=watchPlans().filter(p=>statusMatches(planState(p),s=>s)&&
     (p.name+' '+p.id+' '+planText(p)).toLowerCase().includes(query));
   if(!plans.length)return '<div class="is-empty-result">'+(query||ui.statuses.length?hint('没有匹配的定时任务。')+btn('清除筛选','clearTaskFilter','','link'):hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','primary'))+'</div>';
   return planCards(plans);
 }
-actions.watchOpen=id=>{ui.watchId=id;remember();go('watchdetail');};
+actions.watchOpen=id=>{ui.watchId=id;ui.recordLimit=0;remember();go('watchdetail');};
 actions.clearTaskFilter=()=>{ui.query='';ui.statuses=[];ui.status='全部';remember();render();document.querySelector('[data-rw-query]')?.focus();};
-actions.watchList=()=>changeTab('定时任务');
+actions.watchList=()=>changeTab();
 actions.chatReadAll=()=>{
   const fresh=threadWork().filter(w=>w.fresh),out=fresh.filter(w=>!w.subs.length&&!w.wait&&!w.live).length;
   for(const w of fresh)readThread(w.id,false);
   save();researchHistoryList();deskKeep(()=>{},'#wb-tasks .wb-tabs [aria-pressed=true]');
   if(fresh.length)toast('已将 '+fresh.length+' 段对话标为已读'+(out?'，其中 '+out+' 段仅有新回复，已从列表移出，仍可在侧栏查看':''));
 };
-// 所有计划的执行记录汇在一页：可以按计划筛、只看未读。
-function watchRecordRows(){
-  const all=runs().filter(isWatchRun).sort((a,b)=>b.at-a.at);
-  const mine=ui.recordPlan?all.filter(r=>r.plan===ui.recordPlan):all;
-  const q=ui.query.trim().toLowerCase();
-  return mine.filter(r=>statusMatches(r.state,stateName)&&(!ui.unreadOnly||watchUnread(r))&&
-    [r.snapshot?.name||r.name,r.id,r.trigger,stamp(r.at)].join(' ').toLowerCase().includes(q));
-}
-const fileMark='<svg class="file-mark" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5l3.2 3.2v9.2H4zM9 1.8V5h3.2M6 8.2h4M6 10.8h4"/></svg>';
-// 这次执行产出了什么：有文件写文件名，没有就说明为什么没有。
-function watchOutput(r){
-  if(r.state==='运行中')return watchLive(r);
-  const file=r.artifact?.file||(count(r,'完成')?outputName(r):'');
-  return file?'<span class="watch-file" title="'+esc(file)+'">'+fileMark+'<span>'+esc(file)+'</span></span>':'<span class="watch-none">'+(r.state==='已跳过'?'未执行':'没有产出')+'</span>';
-}
 const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='待处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
 const watchName=r=>r.snapshot?.name||r.name;
 const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" role="img" aria-label="未读"></span>':'';
-const watchWhen=r=>{const late=r.due&&Math.abs(r.due-r.at)>60000&&r.state!=='已跳过';return '<span class="watch-when"'+(late?' data-tooltip="原定 '+stamp(r.due)+'"':'')+'>'+stamp(r.at)+'</span><small>'+esc(r.trigger||'定时触发')+'</small>';};
-function watchRecordTable(rows){
-  return table(['任务名称','执行时间','用时','状态','产出物','操作'],rows.map(r=>'<tr'+(watchUnread(r)?' class="is-unread"':'')+'>'+[
-    '<div class="watch-name">'+unreadDot(r)+btn(watchName(r),'run',r.id,'link')+'<small title="'+esc(watchLine(r))+'">'+esc(r.state==='运行中'?'正在执行':watchLine(r)||'—')+'</small></div>',
-    watchWhen(r),esc(watchTook(r)),tag(r.state,watchWhy(r)),watchOutput(r),rowActions(r,['run',r.id])
-  ].map(td).join('')+'</tr>')).replace('class="rw-table"','class="rw-table watch-table"');
-}
-window.watchRecordTools=()=>{
-  const unread=runs().filter(watchUnread).length,plan=runState.plans[ui.recordPlan];
-  return (plan?'<span class="watch-filter-chip"><span>'+esc(plan.name)+'</span><button type="button" data-rw="watchRecords" data-id="" aria-label="不再只看这个计划"><svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-icon="close"><path d="M5 5L19 19M5 19L19 5"/></svg></button></span>':'')+
-    '<label class="watch-unread-toggle"><input type="checkbox" data-watch-unread '+(ui.unreadOnly?'checked':'')+(unread||ui.unreadOnly?'':' disabled')+'>只看未读 <span class="num">'+unread+'</span></label>'+
-    '<button type="button" class="rw-btn link watch-read-all" data-rw="watchReadAll"'+(unread?'':' disabled')+' title="不受筛选影响，将这 '+unread+' 条执行记录全部标为已读">全部标为已读'+(unread?'（'+unread+'）':'')+'</button>';
-};
-function watchRecordsContent(){
-  const rows=watchRecordRows();
-  // 记录会越积越多，先列 50 条，其余点开再看
-  const limit=ui.recordLimit||50;
-  if(rows.length)return watchRecordTable(rows.slice(0,limit))+(rows.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,rows.length-limit)+' 条，共 '+rows.length+' 条','watchMore','','link')+'</div>':'');
-  return '<div class="is-empty-result">'+(ui.unreadOnly&&!ui.query&&!ui.statuses.length?hint('没有未读的执行记录。')+btn('查看全部','watchClearRecords','','link'):
-    ui.query||ui.statuses.length||ui.recordPlan?hint('没有匹配的执行记录。')+btn('清除筛选','watchClearRecords','','link'):hint('暂无执行记录。'))+'</div>';
-}
 actions.watchMore=()=>{ui.recordLimit=(ui.recordLimit||50)+50;remember();watchRefresh();};
-actions.watchClearRecords=()=>{ui.query='';ui.statuses=[];ui.unreadOnly=false;ui.recordPlan='';remember();render();};
 // 新建和编辑用同一个弹窗：任务名称、任务描述必填，执行时间三项排成一行。
 // 「每天」和「每周几」合在一个下拉框里，选哪种都是三格，不会忽多忽少。
 const planRepeat=p=>p.period==='weekly'?'weekly-'+(p.weekday??1):'daily';
@@ -13611,7 +13507,7 @@ actions.watchEdit=id=>{
   const when=()=>{const [period,day]=e.repeat.value.split('-');return {period,weekday:Number(day??1),time:e.time.value,zone:'Asia/Shanghai',until:e.until.value||undefined};};
   const d=formDialog(old?'编辑定时任务':'新建定时任务',
     field(need('任务名称'),'<input name="name" aria-label="任务名称" placeholder="输入任务名称" maxlength="80" autocomplete="off" required value="'+esc(p.name)+'">')+
-    '<div class="rw-field"><span>'+need('任务描述')+'</span>'+taskComposerHTML('任务描述','描述任务内容，输入 / 调用技能和专家，输入 @ 引用文件',planText(p),planModelOptions(p))+'</div>'+
+    '<div class="rw-field"><span>'+need('任务描述')+'</span>'+taskComposerHTML('任务描述','描述任务内容，输入 / 调用技能和工具，输入 @ 引用文件',planText(p),planModelOptions(p))+'</div>'+
     '<div class="wc-when">'+field('重复','<select name="repeat" aria-label="重复">'+planRepeats.map(([v,n])=>'<option value="'+v+'"'+(v===now?' selected':'')+'>'+n+'</option>').join('')+'</select>')+
     field('执行时间（北京时间）','<input required type="time" name="time" aria-label="执行时间" value="'+esc(p.time)+'">')+
     field('截止日期','<input type="date" name="until" aria-label="截止日期" data-empty="长期有效" value="'+esc(p.until||'')+'" min="'+watchDate(Date.now())+'">')+'</div>',
@@ -13656,12 +13552,10 @@ actions.watchToggle=id=>{const p=runState.plans[id];if(planExpired(p)){actions.w
 // 删除计划只停掉以后的执行；已经生成的报告和对话都保留。
 actions.watchRemove=id=>{
   const p=runState.plans[id];if(!p)return;
-  confirmRemoval('删除定时任务「'+p.name+'」？删除后不再执行，已有的 '+watchRuns(p).length+' 条执行记录和来源对话将保留。',()=>{
+  confirmRemoval('删除定时任务「'+p.name+'」？删除后不再执行'+(liveThread(p.session)?'，已有的执行结果保留在来源对话中':'')+'。',()=>{
     const live=watchActive(p);if(live)watchEnd(live,'已停止','计划已删除');
     delete runState.plans[id];(runState.removedPlans||=[]).push(id);
-    // 执行记录正按这个计划筛选时一并取消，不然记录会凭空少一截
-    if(ui.recordPlan===id){ui.recordPlan='';remember();}
-    save();changeTab('定时任务');toast('已删除定时任务，执行记录保留');
+    save();changeTab();toast('已删除定时任务');
   });
 };
 actions.watchNow=id=>{
@@ -13676,28 +13570,28 @@ actions.watchAgain=id=>{
   if(watchActive(p))return toast('该计划正在执行');
   showRun(watchStart(p,'重新运行').id);
 };
-actions.watchReadAll=()=>{let n=0;for(const r of runs())if(watchUnread(r)){markNoticeRead(r);n++;}save();researchHistoryList();render();if(n)toast('已将 '+n+' 条执行记录标为已读');};
-actions.watchRecords=id=>{ui.recordPlan=id||'';changeTab('执行记录');};
+actions.watchReadAll=id=>{let n=0;for(const r of runs())if(r.plan===id&&watchUnread(r)){markNoticeRead(r);n++;}save();researchHistoryList();render();if(n)toast('已将 '+n+' 条执行记录标为已读');};
 V.watchdetail=()=>{
   const p=runState.plans[ui.watchId];
-  if(!p)return page(detailHeader(btn('← 返回任务管理','watchList','','back'),'定时任务已删除',''));
+  if(!p)return page(detailHeader(btn('← 返回定时任务','watchList','','back'),'定时任务已删除',''));
   const records=watchRuns(p);
+  const limit=ui.recordLimit||50; // 记录会越积越多，先列 50 条
   const live=watchActive(p),unread=records.filter(watchUnread).length;
   const resume=planExpired(p)?btn('修改截止日期','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+resume+
     (live?btn('停止本次','watchStop',live.id,'primary'):btn('立即运行','watchNow',p.id,'primary'));
-  return page(detailHeader(btn('← 返回任务管理','watchList','','back'),p.name,'定时任务',actions,tag(planState(p)))+
+  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(planState(p)))+
     (live?'<section class="detail-summary watch-running"><h2>正在执行</h2>'+watchLive(live)+hint(live.trigger+' · 开始于 '+stamp(live.at))+'</section>':'')+
     '<section class="detail-summary detail-columns"><div><h2>任务描述</h2>'+planSay(planText(p))+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
     '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
     (p.until?'<dt>截止日期</dt><dd>'+esc(p.until)+'</dd>':'')+'<dt>模型</dt><dd>'+esc(planModelName(p))+'</dd>'+(p.tool?'<dt>工具</dt><dd>'+esc(p.toolName||p.tool)+'</dd>':'')+(p.refs?.length?'<dt>引用文件</dt><dd>'+esc(p.refs.map(x=>x.name).join('、'))+'</dd>':'')+(window.taskGroupName?.(p.session)?'<dt>所属项目</dt><dd>'+esc(taskGroupName(p.session))+'</dd>':'')+'</dl></div></section>'+
     '<section><header class="rd-heading"><h2>'+rhIcon('clock')+'执行记录 <small>'+records.length+'</small></h2>'+
-    (unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+(records.length>1?btn('在执行记录中查看','watchRecords',p.id,'link'):'')+'</header>'+
-    (records.length?'<div class="rd-records">'+records.map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
+    (unread?'<span class="rd-unread">'+unread+' 条未读</span>'+btn('全部标为已读','watchReadAll',p.id,'link'):'')+'</header>'+
+    (records.length?'<div class="rd-records">'+records.slice(0,limit).map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
       unreadDot(r)+btn(r.artifact?.file||(r.state==='已跳过'?'未执行':'执行记录')+' · '+stamp(r.at),'run',r.id,'rd-title')+'</strong>'+
       '<small>'+esc(r.trigger||'定时触发')+' · '+stamp(r.at)+(r.state==='运行中'?'':' · 用时 '+watchTook(r))+'</small>'+
-      '<small class="watch-line">'+esc(watchLine(r)||'')+'</small></div>'+(r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state,watchWhy(r)))+'</article>').join('')+'</div>':hint('暂无执行记录。'))+'</section>');
+      '<small class="watch-line">'+esc(watchLine(r)||'')+'</small></div>'+(r.state==='运行中'?tag(r.state)+watchLive(r):tag(r.state,watchWhy(r)))+'</article>').join('')+'</div>'+(records.length>limit?'<div class="watch-more">'+btn('再显示 '+Math.min(50,records.length-limit)+' 条，共 '+records.length+' 条','watchMore','','link')+'</div>':''):hint('暂无执行记录。'))+'</section>');
 };
 const regularReview=V.runview;
 V.runview=()=>{
@@ -13728,7 +13622,7 @@ actions.watchThread=id=>{
   if(!liveThread(r.session))return showRun(id);
   selectThread(r.session);
   const show=()=>{const card=[...document.querySelectorAll('#view [data-run-card="'+CSS.escape(id)+'"]')].pop();card?.scrollIntoView({block:'center'});return card;};
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();if(card){card.classList.add('is-target');setTimeout(()=>card.classList.remove('is-target'),1600);}}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const card=show();markSource(card);}));
 };
 // 等用户确认的卡片。以后增加新的确认类型，在这里登记一条，工作台、侧栏和摘要会自动跟上；返回空表示已经确认过。
 const waitingCards={
@@ -13793,8 +13687,9 @@ function threadWork(){
 const subRank=s=>s.group==='待处理'?1:s.fresh?2:s.group==='进行中'?3:4;
 // 圆点的说明：等确认排在最前，其余按新回复、任务、定时任务写。
 function markWhy(w,plans=true){
-  const done=w.subs.filter(s=>s.fresh),late=plans?w.plans.filter(p=>p.fresh):[];
-  return [w.wait&&'待确认：'+w.wait.name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
+  const done=w.subs.filter(s=>s.fresh&&s.group!=='待处理'),late=plans?w.plans.filter(p=>p.fresh):[];
+  const bad=w.subs.filter(s=>s.group==='待处理');
+  return [w.wait&&'待确认：'+w.wait.name,!w.wait&&bad.length&&'任务执行失败：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
 }
 // 侧栏、项目行和工作台共用的一列圆点。三种，按要紧程度取第一个：
 //   need 琥珀实心 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
@@ -13807,12 +13702,12 @@ const markDot=w=>{
 const dotWhy={need:'待处理',new:'有更新',live:'正在执行'};
 window.threadMarks=()=>Object.fromEntries(threadWork().filter(w=>w.id).map(w=>{
   const dot=markDot(w);
-  return [w.id,{dot,why:markWhy(w)||dotWhy[dot]||''}];
+  return [w.id,{dot,kind:dot!=='need'?'':w.wait?'wait':'fail',why:markWhy(w)||dotWhy[dot]||''}];
 }).filter(([,m])=>m.dot));
 window.threadTasks=id=>{const w=threadWork().find(w=>w.id===id);return w?[...w.subs,...w.plans]:[];};
 const atMs=at=>{const t=Date.parse(String(at||'').replace(' ','T'));return Number.isFinite(t)?t:0;};
 // 工作台：左边任务列表按对话分组，右边定时任务。要紧的任务逐条列，跑完看过的合成一行。
-const deskGroups=['全部','有更新','待处理','进行中','已完成'],deskFirst=4,deskStep=20,deskMax=60;
+const deskGroups=['全部','有更新','待处理','进行中','已完成'],deskFirst=3,deskStep=20,deskMax=60;
 const desk={group:'全部',query:'',find:false,limit:deskMax,more:{},top:0}; // top 是列表自己的滚动位置
 // 重画后保持原来的滚动位置；内容变短时先把差的高度补上，避免页面往回跳。
 function deskKeep(change,focus){
@@ -13838,7 +13733,7 @@ actions.deskRefresh=()=>{
 // 一段对话在某个筛选下有没有要显示的内容。筛选上的数字和列表用同一个判断，两边不会对不上。
 const deskHas={
   全部:w=>w.wait||w.live||w.reply||w.subs.length,
-  有更新:w=>w.wait||w.fresh,
+  有更新:w=>w.fresh,
   待处理:w=>w.wait||w.subs.some(s=>s.group==='待处理'),
   进行中:w=>w.live||w.subs.some(s=>s.group==='进行中'),
   已完成:w=>w.subs.some(s=>s.group==='已完成')
@@ -13855,8 +13750,8 @@ function deskFound(all=threadWork(),g=desk.group){
   return list.sort((a,b)=>rank(a)-rank(b)||b.at-a.at);
 }
 const projectOf=id=>chatGroups.find(g=>g.members.includes(id))?.name||'';
-actions.deskMore=id=>deskKeep(()=>{desk.more[id]=desk.more[id]?0:deskFirst;},()=>document.querySelector('#wb-tasks [data-rw=deskMore][data-id="'+CSS.escape(id)+'"]'));
-actions.deskNext=id=>{const n=desk.more[id];deskKeep(()=>{desk.more[id]=n+deskStep;},()=>document.querySelectorAll('#wb-tasks .wb-sub[data-of="'+CSS.escape(id)+'"]')[n]?.querySelector('.wb-subname'));};
+actions.deskMore=id=>deskKeep(()=>{desk.more[id]=0;},()=>document.querySelector('#wb-tasks [data-rw=deskNext][data-id="'+CSS.escape(id)+'"]'));
+actions.deskNext=id=>{const n=deskFirst+(desk.more[id]||0);deskKeep(()=>{desk.more[id]=(desk.more[id]||0)+deskStep;},()=>document.querySelectorAll('#wb-tasks .wb-sub[data-of="'+CSS.escape(id)+'"] .wb-subname')[n]);};
 actions.deskRest=()=>{const n=desk.limit;deskKeep(()=>{desk.limit=n+deskMax;},()=>document.querySelectorAll('#wb-tasks .wb-conv')[n]?.querySelector('button'));};
 // 从任务页打开来源对话：停在提交这个任务的那张卡片上，卡片底下垫一层浅蓝色块，两秒后淡去；侧边栏同时露出当前对话。
 const taskPages=['tasklist','batchdetail','runview','watchdetail'];
@@ -13872,7 +13767,10 @@ actions.thread=id=>{
   const ids=row?[...row.querySelectorAll('[data-rw][data-id]')].map(b=>b.dataset.id):from==='watchdetail'?[ui.watchId]:[ui.run];
   const mine=taskPages.includes(from)?ids.flatMap(x=>{const r=getRun(x);return r?.batch?[x,...related('batch',r.batch).map(y=>y.id)]:[x,...related('batch',x).map(y=>y.id)];}).filter(Boolean):[];
   selectThread(id);
-  if(!mine.length||S.route!=='chat')return;
+  if(mine.length&&S.route==='chat')showInThread(mine);
+};
+// 在对话里停到这些任务的卡片上，并标出来。
+function showInThread(mine){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-fasta-task="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
     const last=[...document.querySelectorAll('#view .turn-ai')].at(-1); // 对话里没有任务卡片时，落在最后一条回答上
@@ -13880,13 +13778,29 @@ actions.thread=id=>{
     if(card){card.scrollIntoView({block:'center'});markSource(card);}
     document.querySelector('#side .history-item.is-current')?.scrollIntoView({block:'nearest'});
   }));
+}
+// 工作台上点任务：回到对话里那张任务卡片；对话没了就进任务详情。
+actions.deskTask=id=>{
+  const r=getRun(id);if(!r)return;
+  if(!liveThread(r.session))return showRun(id);
+  selectThread(r.session);showInThread([id,...related('batch',r.batch).map(x=>x.id)]);
 };
+// 点定时任务：进它的对话，停在最近一次结果；没有对话的进详情。
+actions.deskPlan=id=>{
+  const p=planItems().find(p=>(p.plan?.id||p.r?.plan)===id);if(!p)return;
+  if(p.r&&(liveThread(p.r.session)||!liveThread(p.session)))return actions.watchThread(p.r.id);
+  if(p.r){markNoticeRead(p.r);save();}
+  if(liveThread(p.session))selectThread(p.session);else actions.watchOpen(id);
+};
+// 定时任务所在的对话，名称后面带「定时」。
+window.threadPlanned=id=>watchPlans().some(p=>p.session===id)||runs().some(r=>r.session===id&&isWatchRun(r));
+const planTag=id=>id&&threadPlanned(id)?'<em class="conv-tag">定时</em>':'';
 // 去确认：回到对话，停在等待确认的那张卡片。
 actions.deskConfirm=id=>{
   selectThread(id);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     const last=[...document.querySelectorAll('#view .turn-ai')].at(-1),card=last?.querySelector('.turn-b>[data-kind],.card-actions')||last;
-    card?.scrollIntoView({block:'center'});card?.classList.add('is-target');setTimeout(()=>card?.classList.remove('is-target'),1600);
+    card?.scrollIntoView({block:'center'});markSource(card);
     card?.querySelector('button.primary,textarea,button')?.focus({preventScroll:true});
   }));
 };
@@ -13895,8 +13809,6 @@ const saySpan=text=>'<span title="'+attr(text)+'">'+esc(text)+'</span>';
 const wbGo='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L20 12M13 5L20 12M20 12L13 19"/></svg>';
 const deskFold='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9L12 15M12 15L18 9"/></svg>';
 const deskChat='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.5h13a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H12l-4.5 3.5V17h-2a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/></svg>';
-// 工作台每一行最后都是同一个「查看详情」：对话行去对话（等确认的停在那张卡片），只有一个任务的直接进任务，任务行进任务。
-const wbDetail=(action,id,about,cls='')=>'<button type="button" class="rw-btn wb-act'+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" aria-label="'+attr('查看详情：'+about)+'">查看详情</button>';
 // 搜索命中的字标出来；没在搜索时原样输出。
 function wbHit(text){
   const q=desk.query.trim().toLowerCase(),low=String(text).toLowerCase();
@@ -13924,46 +13836,27 @@ function convIcon(id){
   if(Object.hasOwn(groupIconPaths,g.icon))return projectIcon(g.icon);
   return window.projectSymbol?.(g.name)||projectIcon('文件夹');
 }
-// 一条行只写一个状态：等确认、失败、部分失败、进行中、排队中、已停止、已完成，取最要紧的那个。
-const wbOrder=['待确认','失败','部分成功','待补充','运行中','排队中','已停止','已完成'];
-// 几个任务合成一句：各种状态有几个，要紧的写在前面。
-function wbCount(subs){
-  const n={},order=['失败','部分失败','待补充','进行中','排队中','已停止','已完成'];
-  for(const s of subs){const k=stateName(s.r.state);n[k]=(n[k]||0)+1;}
-  return subs.length+' 个任务：'+Object.keys(n).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(k=>n[k]+' 个'+k).join('、');
-}
 const replyText=w=>{const m=(CONV[w.id]||[]).findLast(m=>m.role==='ai');return String(m?.text||'').replace(/[#*`>]/g,'').replace(/\s+/g,' ').trim().slice(0,120);};
-// 展开后的任务：任务名、原因或产出、状态、查看详情。和上一条原因一样的写「同上」。
-function wbSub(s,w,last,same){
-  const main=taskMain(s.r),name=nameOf(s,w),say=taskSayText(s.r);
-  return '<li class="wb-sub'+(last?' is-last':'')+'" data-of="'+attr(w.id)+'" data-rw="'+main[1]+'" data-id="'+attr(s.r.batch)+'">'+wbName('wb-subname',name,main[1],s.r.batch,name,'')+
-    '<span class="wb-subsay" title="'+attr(say)+'">'+(same?'同上':esc(say))+'</span><span class="wb-state">'+tag(s.r.state)+'</span><span class="wb-do">'+wbDetail(main[1],s.r.batch,name,' is-text')+'</span></li>';
+// 任务卡片：名称、状态、一句现状。待确认的事和正在回答的也各是一张。
+function wbItem(w,rw,id,name,say,state,mark=''){
+  return '<li class="wb-sub" data-of="'+attr(w.id)+'" data-rw="'+rw+'" data-id="'+attr(id)+'"><div class="wb-line">'+wbName('wb-subname',name,rw,id,name,'')+mark+'<span class="wb-state">'+tag(state)+'</span></div><div class="wb-say">'+say+'</div></li>';
 }
-// 一段对话一条行：图标、名称、一句现状、状态标签、查看详情。任务多于一个时可以展开。
-function wbConv(w,first){
-  const g=desk.group,waitOn=!!w.wait&&['全部','有更新','待处理'].includes(g),liveOn=!!w.live&&['全部','进行中'].includes(g),subs=w.shown,one=subs.length===1?subs[0]:null;
-  const has=new Set(subs.map(s=>s.r.state));if(waitOn)has.add('待确认');if(liveOn)has.add('运行中');
-  const state=wbOrder.find(s=>has.has(s))||[...has][0]||'',say=[];
-  if(waitOn)say.push(saySpan('待确认：'+w.wait.name+(w.wait.why?'，'+w.wait.why:'')));
-  if(liveOn)say.push('<span class="wb-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>');
-  if(one)say.push(saySpan(nameOf(one,w)+' · '+taskSayText(one.r)));
-  else if(subs.length)say.push(saySpan((waitOn||liveOn?'另有 ':'')+wbCount(subs)));
-  if(!say.length)say.push(saySpan(replyText(w)||'新回复'));
-  const open=subs.length>1?desk.more[w.id]||0:0,shown=open?subs.slice(0,open):[],left=subs.length-shown.length;
-  const mark=w.reply?'新回复':subs.some(s=>s.fresh&&s.group==='已完成')?'刚完成':'';
-  const go=waitOn?['deskConfirm',w.id]:one?[taskMain(one.r)[1],one.r.batch]:w.id?['thread',w.id]:['deskMore',w.id];
-  let prev='';
-  return '<li class="wb-conv'+(first?' is-first':'')+'" data-of="'+attr(w.id)+'"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'><span class="wb-tile">'+(w.id?convIcon(w.id):rhIcon('layers'))+'</span>'+
-    '<div class="wb-text"><div class="wb-line">'+(w.id?wbName('wb-name',w.title,'thread',w.id,w.title,''):'<b class="wb-name"><span>'+esc(w.title)+'</span></b>')+(mark?'<em class="wb-new">'+mark+'</em>':'')+
-    (subs.length>1?'<button type="button" class="wb-fold" data-rw="deskMore" data-id="'+attr(w.id)+'" aria-expanded="'+!!open+'" aria-label="'+(open?'收起':'展开')+' '+subs.length+' 个任务">'+deskFold+'</button>':'')+(w.id?'<i class="wb-go" aria-hidden="true">'+wbGo+'</i>':'')+'</div>'+
-    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+'</div></div>'+
-    '<span class="wb-state">'+(state?tag(state):'')+'</span><span class="wb-do">'+wbDetail(go[0],go[1],w.title)+'</span></li>'+
-    shown.map((s,i)=>{const say=taskSayText(s.r),same=say===prev;prev=say;return wbSub(s,w,i===shown.length-1&&left<=0,same);}).join('')+
-    (open&&left>0?'<li class="wb-rest" data-of="'+attr(w.id)+'"><button type="button" class="rw-btn link wb-more" data-rw="deskNext" data-id="'+attr(w.id)+'"><span>另有 '+left+' 个任务</span><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>':'');
+// 对话卡片：一段对话一张，里面是它的任务卡片。点对话到最下方，点任务到那张任务卡片。
+function wbConv(w){
+  const g=desk.group,items=[],extra=desk.more[w.id]||0;
+  if(w.wait&&['全部','待处理'].includes(g))items.push(wbItem(w,'deskConfirm',w.id,w.wait.name,saySpan(w.wait.why||'核对后继续'),'待确认'));
+  if(w.live&&['全部','进行中'].includes(g))items.push(wbItem(w,'thread',w.id,'正在回答','<span class="wb-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>','运行中'));
+  const room=Math.max(0,deskFirst-items.length)+extra,shown=w.shown.slice(0,room),left=w.shown.length-shown.length;
+  for(const s of shown)items.push(wbItem(w,'deskTask',s.r.id,nameOf(s,w),saySpan(taskSayText(s.r)),s.r.state,s.fresh&&s.group==='已完成'?'<em class="wb-new">刚完成</em>':''));
+  const more=left>0?['deskNext','另有 '+left+' 个任务']:extra?['deskMore','收起']:null,from=w.session&&projectOf(w.id);
+  return '<li class="wb-conv" data-of="'+attr(w.id)+'"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'><header><span class="wb-tile">'+(w.id?convIcon(w.id):rhIcon('layers'))+'</span>'+
+    (w.id?wbName('wb-name',w.title,'thread',w.id,w.title,''):'<b class="wb-name"><span>'+esc(w.title)+'</span></b>')+planTag(w.id)+(w.reply?'<em class="wb-new">新回复</em>':'')+
+    '<span class="wb-meta">'+(from?'<span>'+wbHit(from)+'</span>':'')+(w.at?'<time title="'+stamp(w.at)+'">'+shortTime(w.at)+'</time>':'')+'</span></header>'+
+    (items.length?'<ul class="wb-subs">'+items.join('')+'</ul>':'<div class="wb-say">'+saySpan(replyText(w)||'新回复')+'</div>')+
+    (more?'<button type="button" class="rw-btn link wb-more" data-rw="'+more[0]+'" data-id="'+attr(w.id)+'" data-of="'+attr(w.id)+'"><span>'+more[1]+'</span></button>':'')+'</li>';
 }
-const wbRank=w=>deskHas.待处理(w)?1:w.fresh?2:deskHas.进行中(w)?3:4;
 function deskList(list){
-  if(list.length){let prev=0;return '<ul class="wb-convs">'+list.slice(0,desk.limit).map(w=>{const r=wbRank(w),first=prev&&r!==prev;prev=r;return wbConv(w,first);}).join('')+'</ul>'+(list.length>desk.limit?'<button type="button" class="rw-btn link wb-more is-end" data-rw="deskRest" data-id=""><span>再显示 '+Math.min(deskMax,list.length-desk.limit)+' 段对话</span></button>':'');}
+  if(list.length)return '<ul class="wb-convs">'+list.slice(0,desk.limit).map(wbConv).join('')+'</ul>'+(list.length>desk.limit?'<button type="button" class="rw-btn link wb-more is-end" data-rw="deskRest" data-id=""><span>再显示 '+Math.min(deskMax,list.length-desk.limit)+' 段对话</span></button>':'');
   const q=desk.query.trim(),text=q?'未找到「'+q+'」。':{全部:'暂无需要查看的任务。对话有新回复或从对话中提交任务后，将显示在此处。',有更新:'暂无更新。',待处理:'暂无待处理的任务。',进行中:'暂无进行中的任务。',已完成:'暂无已完成的任务。'}[desk.group];
   return '<div class="wb-empty"><span class="wb-tile">'+(q?'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>':desk.group==='待处理'?'<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':deskChat)+'</span>'+hint(text)+(q?btn('清除筛选','deskClear','',''):desk.group==='全部'?btn('新建对话','newThread','',''):'')+'</div>';
 }
@@ -13978,7 +13871,7 @@ function planNextText(p){
 // 停用的计划不在工作台列出（去「管理」里看）；刚有结果还没看过、或者还在跑的照常列。
 const planOff=p=>!!p.plan&&!p.plan.enabled&&!p.fresh&&p.r?.state!=='运行中';
 function wbPlan(p){
-  const r=p.r,main=!r?['watchOpen',p.plan.id]:['run',r.id];
+  const r=p.r,main=['deskPlan',p.plan?.id||r.plan]; // 整张卡片进对话
   const next=p.plan?.enabled&&p.plan.next?'\n下次执行 '+stamp(p.plan.next)+'，'+stPlan(p.plan):'';
   const say=!r?saySpan('尚未执行'):r.state==='运行中'?'<span class="wb-live" data-watch-say="'+attr(r.id)+'">'+planStage(r)+'</span>':
     saySpan(stateGroup(r.state)==='待处理'?watchWhy(r)||'没有记录失败原因':(p.plan?'':'计划已删除，')+(watchLine(r)||stateName(r.state)));
@@ -13990,8 +13883,7 @@ function wbPlan(p){
 const planShow=6;
 function deskPlanCard(){
   const list=planItems().filter(p=>!planOff(p));
-  return '<section id="wb-plans" aria-labelledby="wb-plans-title"><header class="wb-head"><h2 id="wb-plans-title">定时任务'+(list.length?' <span class="num">'+list.length+'</span>':'')+'</h2><div class="wb-tools">'+
-    btn('执行记录','tab','执行记录','link')+btn('管理','watchList','','link')+'</div></header>'+
+  return '<section id="wb-plans" aria-labelledby="wb-plans-title"><header class="wb-head"><h2 id="wb-plans-title">定时任务'+(list.length?' <span class="num">'+list.length+'</span>':'')+'</h2></header>'+
     (list.length?'<ul class="wb-cards">'+list.slice(0,planShow).map(wbPlan).join('')+'</ul>'+(list.length>planShow?'<button type="button" class="rw-btn link wb-more is-end" data-rw="watchList" data-id=""><span>查看全部 '+list.length+' 个</span></button>':''):
       '<div class="wb-empty is-card">'+hint('暂无定时任务。')+btn('新建定时任务','watchEdit','','')+'</div>')+'</section>';
 }
@@ -13999,11 +13891,11 @@ function deskTasks(all){
   const list=deskFound(all),fresh=all.some(w=>w.fresh);
   const filters=deskGroups.map(g=>{const n=deskFound(all,g).length;return '<button type="button" class="'+(n||g==='全部'?'':'is-zero')+'" data-rw="deskGroup" data-id="'+g+'" title="'+({'全部':'有任务或有新回复的对话','有更新':'有新回复，或任务状态刚发生变化','待处理':'待确认，或有失败任务需处理','进行中':'排队中和正在执行的任务','已完成':'已执行完成的任务'}[g]||'')+'" aria-pressed="'+(desk.group===g)+'">'+g+' <span class="num'+(g==='待处理'&&n?' is-need':'')+'">'+n+'</span></button>';}).join('');
   // 搜索向左展开，「全部标为已读」一直在最右，位置不动。
-  return '<section id="wb-tasks" aria-labelledby="wb-tasks-title"><header class="wb-head"><h2 id="wb-tasks-title">任务列表</h2><div class="wb-tools">'+
+  return '<section id="wb-tasks" aria-label="任务列表"><header class="wb-head"><div class="wb-tabs" role="group" aria-label="按状态筛选">'+filters+'</div><div class="wb-tools">'+
     (desk.find?'<input type="search" data-desk-query value="'+attr(desk.query)+'" placeholder="对话、项目或任务" aria-label="搜索对话和任务">':'')+
     '<button type="button" class="wb-ic" data-rw="deskFind" aria-label="'+(desk.find?'收起搜索':'搜索对话和任务')+'" aria-expanded="'+desk.find+'"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true">'+(desk.find?'<path d="m6 6 12 12M18 6 6 18"/>':'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>')+'</svg></button>'+
     '<button type="button" class="rw-btn link" data-rw="chatReadAll" data-id=""'+(fresh?'':' disabled')+'>全部标为已读</button>'+
-    '</div></header><div class="wb-tabs" role="group" aria-label="按状态筛选">'+filters+'</div><div class="wb-list">'+deskList(list)+'</div></section>';
+    '</div></header><div class="wb-list">'+deskList(list)+'</div></section>';
 }
 document.addEventListener('input',e=>{
   if(!e.target.matches('[data-desk-query]'))return;
@@ -14048,7 +13940,7 @@ setInterval(()=>{
   const now=document.querySelector('[data-desk-clock]');
   if(now&&now.textContent!==text)now.textContent=text;
 },3000);
-NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';NAVNAME.watchdetail='定时任务详情';
+NAVNAME.researchdesk='工作台';NAV_ROUTE.researchdesk=NAV_ROUTE.watchdetail=1;NAV_PARENT.watchdetail='tasklist';Object.defineProperty(NAV_PARENT,'runview',{configurable:true,enumerable:true,get:()=>getRun(ui.run)?.plan?'tasklist':'researchdesk'});NAVNAME.watchdetail='定时任务详情';
 function tickWatch(){
   let changed=false;
   for(const p of watchPlans()){
@@ -14816,17 +14708,14 @@ menu=function(anchor){
   if(m){if(anchor.matches('.ctl-dd'))m.style.setProperty('min-width',a.width+'px','important');
    const w=m.offsetWidth,edge=(anchor.closest('.rw-section-head,dialog,.dock-page')||document.body).getBoundingClientRect().right;
    if(a.left+w>edge&&a.right-w>10){m.style.left='auto';m.style.right=document.documentElement.clientWidth-a.right+'px';}else m.style.left=a.left+'px';
-   // 弹窗自带模糊背景时，菜单的坐标从弹窗算起；按实际落点补回差值。
-   const home=anchor.closest('dialog[open]');
-   if(home){
-    const probe=home.appendChild(document.createElement('i'));probe.style.cssText='position:fixed;left:0;top:0;width:0;height:0';
-    const zero=probe.getBoundingClientRect();probe.remove();
-    // 弹窗会裁掉伸出去的部分：下面放不下就往上开，两边都放不下就在空间大的一边滚动。
-    const box=home.getBoundingClientRect(),below=Math.min(box.bottom,innerHeight)-a.bottom-14,above=a.top-Math.max(box.top,0)-14;
-    m.dataset.side=m.offsetHeight>below&&above>below?'top':'bottom';
-    m.style.setProperty('max-height',Math.max(120,m.dataset.side==='top'?above:below)+'px','important');m.style.overflowY='auto';
-    const top=m.dataset.side==='top'?a.top-6-m.offsetHeight:a.bottom+6;
-    m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)-zero.left+'px';m.style.top=Math.max(10,top)-zero.top+'px';
+   // 弹窗会裁掉伸出去的部分，菜单放到最上层，坐标从窗口算起；下面放不下就往上开，两边都放不下就在空间大的一边滚动。
+   if(anchor.closest('dialog[open]')){
+    m.popover='manual';m.style.margin='0';m.style.bottom='auto';m.showPopover();
+    const below=innerHeight-a.bottom-16,above=a.top-16,up=m.offsetHeight>below&&above>below;
+    m.dataset.side=up?'top':'bottom';m.style.transformOrigin=up?'50% 100%':'50% 0';
+    m.style.setProperty('max-height',Math.min(360,up?above:below)+'px','important');m.style.overflowY='auto';
+    m.style.right='auto';m.style.left=(a.left+w>edge&&a.right-w>10?a.right-w:a.left)+'px';m.style.top=(up?a.top-6-m.offsetHeight:a.bottom+6)+'px';
+    m.querySelector('[aria-checked=true]')?.scrollIntoView({block:'nearest'});
    }}
  }
 };
@@ -15119,11 +15008,22 @@ function addSkillExample(){
   const at=nowStamp();
   SESSIONS.unshift({id:exampleId,title:'安装本地技能 · 示例',at,example:true});
   CONV[exampleId]=[{role:'me',at,text:'请帮我安装 D:\\Research\\Skills\\paper-notes 这个 skill。'},
-   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「专家工具 → 技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
+   {role:'ai',at,text:'已成功安装并启用「paper-notes」。你可以在「工具 → 技能」管理它，或在输入框的「工具 → 技能」里选择它。'}];
   keepSoon();
  }
 }
 if(!LS.get('skill_example_added',false)){addSkillExample();LS.set('skill_example_added',true)}
+// 「专家」改叫「工具」：旧回答里的名称一并换掉，用户自己写的话不动。
+{
+ let renamed=false;
+ for(const list of Object.values(CONV))for(const m of Array.isArray(list)?list:[]){
+  if(m.role!=='ai')continue;
+  const old=JSON.stringify(m);if(!old.includes('专家'))continue;
+  const now=old.replaceAll('专家工具','工具').replace(/(蛋白质|暗病毒|虚拟细胞|基因测序|脑机理|文献)专家/g,'$1工具').replace(/(^|"|\\n)专家  /g,'$1工具  ');
+  if(now!==old){Object.assign(m,JSON.parse(now));renamed=true;}
+ }
+ if(renamed)keepSoon();
+}
 // This historical example is independent of the user's installed skills.
 {
  const sample={"file":"10x_pbmc68k_reduced.h5ad","sha256":"e71d41e737c941559b7c57c9243bdb3d2c889c2adfdf00e3422ac6b46783676f","source":"https://github.com/scverse/scanpy/blob/1.10.4/src/scanpy/datasets/10x_pbmc68k_reduced.h5ad","scanpy":"1.13.1","shape":[700,765],"groups":[["Dendritic",240],["CD14+ Monocyte",129],["CD19+ B",95],["CD4+/CD25 T Reg",68],["CD8+ Cytotoxic T",54],["CD8+/CD45RA+ Naive Cytotoxic",43],["CD56+ NK",31],["CD4+/CD45RO+ Memory",19],["CD34+",13],["CD4+/CD45RA+/CD25- Naive T",8]],"clusters":11,"points":[[-1.9919,8.5764,1],[-3.2487,7.9999,0],[-3.5931,-2.2268,6],[-7.8037,-3.9645,3],[5.0283,-1.7671,0],[-10.0345,-1.4544,2],[-1.2097,6.4762,0],[6.9658,-3.6324,0],[-4.899,-4.6269,4],[-2.7087,8.8335,1],[-4.7794,-3.7618,4],[-6.3101,-6.5174,7],[-11.6483,-6.3216,2],[-8.5607,-5.9481,2],[-2.3531,8.1711,1],[-12.4931,-5.9419,2],[5.9363,-1.3615,0],[-4.831,-6.5803,5],[-7.58,-5.723,3],[-2.814,7.9049,1],[-2.8171,7.0853,0],[-2.3139,6.757,1],[-1.7012,6.5437,0],[5.4753,-2.0046,0],[-7.1561,-5.7245,5],[5.1852,-8.7026,0],[-7.8745,-3.9434,3],[-2.7043,9.6827,1],[-2.2102,6.1658,0],[-3.4329,8.0658,0],[-7.492,-5.9346,9],[5.0898,0.484,0],[4.9499,0.3813,1],[-5.7931,-6.953,4],[6.0168,-2.1163,0],[-4.1226,-5.8407,5],[-2.0115,6.2468,4],[-6.187,-7.535,3],[-5.6398,-5.7266,5],[5.1105,0.0202,0],[-10.4245,-0.4515,2],[-9.5144,-2.4478,2],[-5.3046,-6.0188,5],[-11.5267,-6.0872,2],[5.9692,-0.829,0],[-0.8133,7.5792,1],[-4.5339,-2.9716,6],[-11.0725,-5.8291,2],[-4.7564,-5,4],[-1.6727,9.0908,1],[-5.4476,-6.1425,3],[-4.3459,9.8323,1],[3.8181,-0.0023,0],[5.4274,-2.8469,0],[-1.1095,8.4259,1],[-11.6579,-6.3492,2],[3.6729,-0.9387,0],[7.0218,-2.644,0],[-4.2677,-6.2059,5],[-3.3637,6.9868,1],[-3.0216,9.4984,0],[-4.0335,8.6754,0],[6.3846,-1.4944,0],[-12.3792,-6.0048,2],[-1.0689,7.0604,1],[-7.1216,-6.4935,3],[7.0209,-3.7037,0],[-4.8628,8.598,0],[-12.0147,-6.318,2],[4.4132,-9.3532,0],[-1.3653,6.3418,0],[-2.1226,9.6209,1],[-4.4509,-5.8824,5],[-4.3502,-2.6827,6],[4.8083,-10.0409,0],[4.5594,-8.9715,0],[5.2354,-1.1774,0],[-7.0067,-5.1532,4],[5.1539,0.3654,0],[-2.4421,9.0129,0],[-6.9462,-5.2942,3],[6.1139,-2.6758,0],[-0.6218,6.724,0],[-4.3012,8.0018,0],[-5.5335,-5.1192,4],[-6.1875,-6.3249,3],[-2.667,7.9368,1],[-4.0266,-2.575,6],[-12.3729,-4.1676,2],[-4.507,-5.6809,5],[-2.428,5.6093,0],[-5.6283,-3.6628,4],[-9.7441,-1.9958,2],[7.3053,-1.9905,0],[-1.9066,8.9054,1],[3.6382,0.005,1],[-10.1255,-0.753,2],[-7.7375,-6.3917,3],[-12.7781,-6.066,2],[4.0254,-0.0884,0],[-12.1319,-4.7815,4],[-4.5143,-6.1193,5],[-3.5619,7.1768,1],[4.784,0.3075,0],[4.9561,-0.2127,0],[-12.2137,-5.4899,2],[-4.0805,-2.3752,6],[6.9106,-1.4007,0],[-4.4748,-1.9694,6],[-2.1514,7.1804,1],[-2.4348,9.8052,1],[-11.6825,-4.9781,2],[-3.494,7.7282,1],[5.3371,-1.4367,0],[5.7558,-3.8486,0],[-0.5815,6.8714,1],[6.8549,-1.4841,0],[7.0193,-1.8583,0],[-7.3797,-4.5027,5],[-10.312,-1.6742,2],[-5.332,-4.3051,4],[-7.8537,-5.5077,3],[-4.0173,-2.8994,6],[6.757,-3.8555,0],[-2.3782,8.4192,1],[7.1337,-2.7001,0],[-7.5584,-6.3789,5],[-8.0889,-5.4011,3],[8.0316,-0.4985,0],[-6.1339,-6.7438,4],[-1.0789,7.4569,1],[-5.9977,-5.846,3],[-5.6058,-7.1976,4],[7.0632,-2.9903,0],[-0.859,6.3186,0],[-4.24,-5.9664,5],[-6.3143,-7.3095,3],[-5.1884,-4.6254,5],[1.5496,-6.5746,8],[1.4385,-6.564,8],[4.8474,-8.3383,0],[-5.1742,-5.2788,4],[-2.9787,8.8534,1],[-4.8973,-5.117,5],[6.1337,-3.3293,0],[5.4306,-0.9995,0],[-2.9798,9.9044,1],[-2.9954,9.2408,1],[-2.4906,8.484,1],[0.7504,-7.0832,8],[-9.8907,-1.8122,9],[-10.5695,-1.3515,2],[5.5415,-2.1704,0],[-7.3298,-6.7942,7],[-12.212,-6.2914,2],[-5.9282,-5.5295,4],[-12.2393,-6.154,2],[-3.5875,9.0375,1],[5.1347,-1.6735,0],[7.7808,-0.4127,0],[-2.4635,8.4172,1],[-1.4068,7.6546,1],[-1.0709,6.2679,0],[-5.19,-5.9142,5],[-3.6254,9.7695,1],[-7.1304,-5.7598,3],[-7.6058,-5.6037,3],[7.6846,-0.6355,0],[-11.6364,-6.2751,2],[-11.9839,-4.3972,2],[-2.7653,6.5465,0],[-12.0769,-5.1502,2],[-5.5464,-6.1763,4],[4.5684,-9.9174,0],[-7.7285,-6.3832,3],[5.196,-1.9771,0],[6.2181,-3.2017,0],[-6.1324,-6.5872,7],[-7.6455,-3.4718,7],[6.4099,-2.5452,0],[1.2204,-6.8507,8],[-4.1441,8.7282,0],[-5.9394,-4.6092,4],[5.7403,-2.614,0],[6.9973,-1.96,0],[-9.9544,-1.6156,2],[5.4895,-1.7297,0],[-3.4668,7.8191,1],[-2.07,5.7085,0],[-9.674,-1.8958,2],[-4.0215,-2.6463,6],[-7.3843,-5.6068,3],[-7.5149,-3.8281,3],[-6.1746,-3.3615,4],[7.2307,-3.1868,0],[4.5183,-9.9618,0],[-4.5052,8.9425,1],[4.1708,-1.3212,0],[4.2098,-1.106,0],[-5.8718,-7.5184,7],[-2.2736,5.7532,4],[-1.5987,8.459,1],[-7.1117,-4.7651,4],[-1.1411,8.6095,1],[-4.2586,7.5753,0],[-3.5896,-2.2718,6],[-10.4757,-0.6765,2],[-1.2434,5.9372,7],[-12.5111,-6.2293,2],[-6.3785,-6.4846,7],[-4.791,-5.9443,5],[-6.6431,-7.5201,3],[-5.8184,-2.8556,4],[-12.7316,-5.8175,2],[5.3214,-2.024,0],[-5.5771,-7.6437,3],[-6.6229,-7.374,3],[-1.4347,7.4296,1],[-5.0106,-6.8558,5],[-3.0437,8.161,1],[4.6314,-9.6276,0],[-3.3943,9.4681,1],[-0.8261,6.7203,0],[4.7884,-9.5657,0],[4.8664,-8.9965,0],[-11.8755,-4.3371,2],[6.4642,-3.8787,0],[4.3706,-0.5579,0],[4.466,-0.4759,0],[5.0902,-1.2012,0],[-10.6732,-0.308,2],[-4.4676,-4.525,5],[-5.6617,-6.2559,5],[-2.6037,9.9361,1],[-11.2542,-3.5782,2],[6.6385,-2.4515,0],[4.3788,-9.4741,0],[-3.4274,9.126,1],[-5.9766,-3.1786,5],[-4.5294,-6.6473,5],[-2.7447,8.2083,1],[7.8199,-0.3751,0],[-6.343,-4.732,4],[4.3302,0.4767,1],[-10.1682,-1.087,2],[-5.1587,-4.6911,4],[5.3214,-9.2361,0],[-3.4168,8.7899,1],[-3.7186,-2.052,6],[5.2243,-8.5741,0],[-0.2288,6.5749,1],[-5.0105,-5.4082,4],[-3.8249,-2.4036,6],[-12.1185,-4.119,2],[-6.1197,-7.8306,9],[-1.8771,6.8307,0],[-5.2039,-2.4278,6],[-0.4321,7.4959,0],[-11.0857,-3.8596,1],[-6.6681,-6.6794,3],[5.5558,-0.2936,0],[-12.5048,-4.7708,2],[-10.7132,-0.2456,2],[-5.0213,-4.7321,3],[-7.2306,-5.3493,3],[-6.8921,-5.3689,3],[-1.5914,8.5491,1],[6.9251,-2.6918,0],[5.8633,-1.2677,0],[-12.4062,-6.3578,2],[-11.9075,-5.9379,2],[-1.9547,8.0423,1],[-4.2245,-1.9643,6],[-12.4767,-4.8441,2],[1.1436,-6.9655,8],[-2.0273,5.5948,0],[4.795,-8.6106,0],[-1.0175,8.0429,1],[-4.106,-6.3666,5],[6.7821,-3.3865,0],[-4.6953,-6.0723,5],[-1.4128,6.4558,0],[6.3476,-1.9061,0],[-7.7544,-6.6339,3],[6.8056,-3.1194,0],[4.7657,-2.0193,0],[-4.2523,-2.9442,6],[-4.7068,8.9339,1],[-3.9126,-2.0479,6],[-4.0849,-3.2492,4],[6.9615,-3.1403,0],[-4.0657,8.4077,1],[6.4802,-2.0224,0],[5.2997,-9.3874,0],[-9.983,-1.4105,2],[8.4496,-0.2477,0],[-10.8931,-4.2364,9],[-5.2,-2.5439,6],[-6.9043,-5.3926,7],[6.8931,-2.5952,0],[-5.1074,-4.0171,4],[-11.1738,-5.9038,2],[-6.7026,-4.5494,7],[-6.842,-5.2144,5],[-5.1064,-6.0365,5],[-4.7254,8.3518,1],[-7.6444,-5.7109,3],[-9.6343,-1.7028,2],[6.0903,-1.4035,0],[6.264,-2.7759,0],[-8.0722,-3.7066,5],[-4.1362,-3.5113,4],[-7.8613,-4.1212,9],[6.9412,-3.6456,0],[-11.7994,-6.5062,2],[-3.8418,-3.3387,6],[7.0845,-1.9568,0],[-4.4108,7.8501,1],[4.9777,0.0367,0],[-5.7238,-5.4745,5],[-3.0287,8.1184,1],[-11.6511,-5.2126,2],[-2.8617,8.2138,1],[-2.754,8.2198,1],[-3.6099,8.5265,1],[-6.2847,-6.0483,3],[-4.4674,8.3238,0],[-7.4351,-6.2186,3],[-4.5969,8.3334,1],[5.719,-2.0086,0],[-5.7164,-7.6026,3],[-2.0291,8.4365,1],[5.1689,-3.3265,0],[-5.671,-7.257,3],[-7.8403,-5.682,3],[5.1814,-0.5407,0],[-4.5789,9.0303,1],[4.2944,-0.2372,0],[-7.0433,-6.2714,2],[-10.1516,-1.1969,2],[-2.6655,8.9374,1],[-1.6522,6.0984,0],[4.3249,-9.0379,0],[-5.8017,-6.6406,6],[-4.3804,9.0463,1],[-5.0794,-3.9629,4],[5.8949,-0.9833,0],[-2.1349,9.4213,1],[-6.1041,-6.5734,3],[-3.5275,7.9905,1],[-11.9911,-5.6342,2],[-3.9132,9.8414,1],[5.0585,-9.7869,0],[-11.5324,-5.194,2],[-12.5774,-5.5794,2],[4.7014,-9.2239,0],[5.6985,-2.9865,0],[6.8392,-2.4596,0],[-1.9213,9.0942,1],[-2.9568,8.3917,1],[-7.0215,-6.6546,7],[-5.0714,-3.9558,4],[6.9413,-2.3561,0],[-4.2445,-2.6593,4],[5.5772,-1.3183,0],[3.5384,-0.1613,0],[-5.113,-4.0566,4],[-8.0496,-3.7985,3],[-9.5919,-3.1413,2],[5.7986,-2.9538,0],[-4.2522,9.4317,1],[-2.5165,9.5059,1],[3.9376,-0.5634,0],[1.5215,-6.7022,8],[-10.8532,-5.893,2],[0.9941,-6.9674,8],[5.1994,-2.36,0],[-3.4141,9.4964,1],[4.0828,-0.8149,0],[4.644,-1.6313,0],[-3.0148,7.2824,1],[-2.6135,7.9206,1],[6.5994,-0.7486,0],[5.7456,-1.4396,0],[-5.6666,-3.2895,4],[-6.8494,-3.3267,7],[4.3114,-9.4133,0],[-4.8238,-5.4853,7],[4.8713,-8.8321,0],[5.7955,-1.6689,0],[6.5749,-1.0948,0],[-4.0952,-2.4568,6],[6.3521,-2.8991,0],[-11.569,-5.9971,2],[5.7377,-2.8362,0],[-4.0188,-2.4892,6],[-12.1173,-4.1643,2],[6.3391,-1.0783,0],[4.8634,-1.3803,0],[-4.8916,-3.1657,4],[-1.8,9.0973,0],[-3.1323,8.9337,1],[-5.6814,-6.44,4],[-3.6743,7.4208,1],[7.1822,-2.8349,0],[-5.4052,-5.3831,5],[5.1517,-9.6864,0],[-4.4073,-4.0076,4],[-3.853,-6.2778,5],[4.8708,-9.7866,0],[-12.0852,-5.3539,4],[-1.0099,6.8999,0],[-1.3423,7.8234,1],[-7.5644,-4.338,7],[5.4847,0.0207,0],[-2.832,7.6668,0],[6.4806,-3.2048,0],[-12.1871,-6.7487,2],[6.6383,-2.9978,0],[-2.3988,7.6675,1],[-3.9738,7.6897,1],[0.8908,-7.2416,8],[-3.7778,-2.6431,4],[-6.714,-5.7528,2],[-3.314,7.1299,0],[-7.5643,-5.8886,3],[6.7872,-3.1912,0],[-12.3323,-6.4497,2],[6.1618,-3.4771,0],[-3.6001,-2.5664,6],[6.4465,-2.2399,0],[5.3964,0.2466,0],[-10.9634,-0.5271,2],[4.5937,-9.9923,0],[-2.8801,9.1613,1],[-4.3602,-4.2098,5],[6.0669,-2.4486,0],[6.6186,-3.1057,0],[-11.933,-4.4524,2],[-4.5133,9.7032,1],[4.3752,-9.7873,0],[-7.8823,-5.5901,3],[-8.3069,-4.0262,3],[-12.1905,-4.9668,4],[-4.2713,-5.9627,5],[-1.1956,6.5444,1],[-3.862,8.6214,1],[-4.9892,-6.0615,4],[-4.2997,9.6905,1],[4.7847,-9.0372,0],[5.9451,-2.8998,0],[-1.6431,8.7081,1],[-3.5664,9.093,1],[-0.5687,6.2596,1],[-2.7783,9.5948,1],[7.1938,-2.4499,0],[6.196,-2.6756,0],[-4.3612,9.1151,1],[-4.7978,-3.801,4],[-1.5028,6.3255,1],[4.1642,-0.7283,0],[5.1377,-0.0704,0],[5.1072,-2.661,0],[-2.1154,5.9632,0],[-4.9396,-2.1607,6],[-2.9141,6.9659,0],[-5.6678,-6.0014,3],[-4.7443,-6.4755,5],[7.2246,-0.596,0],[6.4058,-2.6003,0],[-6.3124,-7.569,3],[-6.6033,-7.2442,3],[-5.2402,-4.096,4],[-3.3312,8.1854,1],[-11.16,-0.8037,2],[4.8875,-1.3142,0],[-2.3299,8.7171,1],[3.9057,-0.3721,1],[-9.9553,-1.5312,2],[4.744,0.131,1],[-5.5207,-6.4334,3],[-8.0386,-5.7864,3],[-0.1632,6.7994,0],[-3.557,7.1258,0],[-2.24,7.829,1],[-3.7903,8.891,1],[-6.6223,-4.6167,3],[5.7117,-3.6442,0],[8.1605,-0.3865,0],[-4.6567,-2.1648,6],[5.2072,-0.3166,0],[-11.0337,-0.4979,2],[-6.2527,-6.5481,3],[-3.7845,9.3203,1],[-11.8808,-5.5695,2],[-3.8614,9.3519,1],[-2.4259,6.5118,4],[-2.5505,8.6873,1],[5.4908,-3.2722,0],[4.3396,-1.3959,0],[7.0072,-0.8981,0],[4.8871,-9.4668,0],[-10.8054,-1.6122,2],[0.9281,-7.1592,8],[4.9152,-0.6584,0],[-6.1955,-7.3684,5],[-3.4615,8.777,1],[-3.047,9.1349,1],[-2.4101,5.9725,0],[-1.9958,6.8936,1],[-4.8321,-2.8363,6],[-12.1435,-5.6088,2],[-4.6823,-6.7726,3],[4.9373,-0.5217,0],[5.3839,-8.7392,0],[-4.8789,-6.8666,0],[-8.2474,-4.4031,3],[-11.9935,-4.7517,2],[-5.0724,-3.6782,4],[-6.4902,-5.066,7],[-6.7335,-6.813,2],[-10.3332,-1.4693,2],[-3.3242,8.6922,1],[-1.1611,8.3125,1],[7.9517,-0.3941,0],[-5.7939,-2.9833,4],[-3.1922,7.5585,1],[3.7859,-0.8885,0],[-11.2805,-4.9898,2],[-0.1813,6.6321,0],[-11.4698,-5.7731,2],[-4.8084,-4.1665,4],[4.7332,-0.7717,0],[5.9228,-0.7162,0],[5.4823,-1.88,0],[6.163,-1.9304,0],[-5.2818,-4.0287,4],[1.273,-6.642,8],[7.9343,-0.9325,0],[4.6677,-9.7422,0],[-2.7578,7.521,1],[-10.8792,-1.0736,2],[-7.9739,-5.1549,3],[-2.2944,7.7509,1],[-11.4641,-6.2205,2],[-4.6899,-4.9005,5],[-6.4812,-6.0381,9],[6.0274,-1.6756,0],[-10.7673,-0.9453,2],[-6.4408,-7.0899,3],[-4.1397,8.0781,1],[-7.1747,-6.9941,3],[-2.8084,7.0645,1],[-4.3188,7.4865,1],[-2.5351,8.2421,1],[-2.3537,7.6305,0],[-3.6339,7.6484,1],[-7.2559,-5.3937,3],[-2.5765,6.2739,0],[-0.8162,6.6063,1],[-3.6253,8.4193,0],[-12.5264,-4.8836,2],[-7.2923,-5.5854,3],[-11.4528,-6.0203,2],[6.1852,-1.69,0],[5.3088,-2.7661,0],[-0.8197,6.7616,1],[-4.1945,-6.4576,5],[-3.213,8.4657,1],[-11.0107,-5.17,2],[-4.3962,-2.9411,6],[-7.4486,-6.6353,3],[0.8291,-7.2022,8],[5.68,-2.7961,0],[-7.6145,-3.7158,3],[-11.8239,-5.6316,2],[-3.1483,8.2156,1],[-11.1027,-0.823,2],[-4.819,-3.354,4],[7.2886,-3.4787,0],[6.0532,-0.5869,0],[-0.3595,7.0648,1],[-7.6649,-4.076,3],[-6.4127,-5.7685,3],[-6.6682,-5.531,5],[4.8389,-0.1944,0],[4.7889,-0.1133,0],[-6.2657,-7.0281,3],[-5.8969,-7.1191,7],[-11.1002,-0.5588,2],[-7.6722,-4.3488,3],[4.0745,-0.3009,1],[-1.6808,6.9571,1],[-3.9498,-6.1385,5],[-5.9273,-3.2135,4],[-11.8434,-5.2137,2],[-5.1533,-6.4111,5],[-3.0941,7.4804,0],[-3.8642,-2.1989,6],[5.0366,-8.9302,0],[-5.9324,-6.2934,5],[-4.4945,-3.6314,4],[-6.1852,-4.2331,3],[4.8871,-9.9235,0],[8.1607,-0.6553,0],[-1.3683,6.8163,0],[-7.2017,-4.9016,5],[-1.9167,7.2955,1],[-2.1691,5.7325,0],[-6.5135,-5.6357,4],[6.2299,-2.8903,0],[5.3081,-8.6351,0],[-11.5943,-5.3796,2],[-11.9904,-4.1913,2],[-1.8626,6.3805,0],[-5.2504,-5.2704,5],[-1.6337,6.8845,1],[3.6066,-0.8323,0],[-6.2055,-5.3632,4],[-1.1357,6.4054,0],[-7.4565,-4.4447,7],[-12.6945,-6.4379,2],[-5.7073,-2.8974,4],[-4.4085,-2.1925,6],[-2.2957,5.779,0],[-0.972,7.4217,0],[-7.859,-6.0258,3],[6.1216,-1.2504,0],[-0.5053,6.2183,0],[-11.6464,-6.1667,2],[5.5111,-2.2792,0],[-8.1556,-5.2067,3],[-8.2604,-4.6945,3],[-7.1906,-5.3666,3],[-4.3365,-2.2417,6],[5.3453,-1.9198,0],[4.9266,-8.4478,0],[-10.4573,-1.6176,9],[-2.5064,9.2206,0],[6.4489,-3.8523,0],[5.0509,-9.5945,0],[5.7551,-0.5034,0],[3.8606,-0.5684,0],[-0.707,6.4506,1],[6.0888,-1.9795,0],[-4.1527,-2.1124,6],[-12.5785,-4.3841,2],[-5.7861,-7.0755,7],[-7.3297,-6.9482,3],[4.8592,-9.3124,0],[-12.2986,-4.8302,2],[-1.4797,8.0719,1],[-4.16,-3.2976,6],[-7.1888,-5.8086,7],[-2.362,9.4878,1],[5.9555,-2.7562,0],[-6.475,-5.9504,7],[-11.3774,-4.0648,2],[-5.4782,-6.408,3],[5.4178,-9.5589,0],[-4.3446,-5.538,5],[6.464,-0.4665,0],[1.073,-7.2029,8],[-4.599,9.3377,1],[-4.6887,-4.3102,4],[6.3712,-2.0641,0],[-3.0997,8.6316,1],[-5.1451,-3.5546,4],[-1.9218,7.5372,1],[-10.9915,-0.612,2],[-5.7579,-6.1166,9],[-10.7403,-0.3557,2],[-7.7829,-3.6085,3],[1.0022,-7.1303,8],[6.6761,-3.0955,0],[-12.8036,-6.0628,2],[-4.6359,8.3452,1],[-4.145,7.3108,1],[-5.6873,-7.0697,3],[-12.309,-4.506,2],[-0.9041,6.6453,0],[-10.6539,-1.3607,2],[-3.6323,-3.1223,6],[-7.9309,-6.0174,3],[-3.1129,9.6753,1],[7.1561,-1.4759,0],[-5.2061,-3.5554,4],[-11.3986,-5.7177,2],[-6.0369,-5.3615,5],[-11.4611,-4.7641,2],[6.1152,-2.0109,0],[-3.8194,8.2929,0],[-12.7714,-6.5383,2],[4.3073,-0.2904,0],[-1.3654,7.0334,1],[6.1377,-3.6433,0],[-2.7397,9.8251,0],[-5.9835,-5.8693,3],[-12.3507,-4.434,2],[5.9065,-3.5761,0]]};
@@ -15194,8 +15094,8 @@ function localInfo(entry,dir){
  return {...entry,key:'local:'+dir+(native?.mac?'/':'\\')+entry.id,name:field('name')||body.match(/^#\s+(.+)$/m)?.[1]||entry.id,
   summary:field('description')||body.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||entry.id,icon:'skill-any'};
 }
-const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="专家工具">'+
- [['experts','专家'],['plugins','插件'],['skills','技能'],['connectors','连接器']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
+const tabs=()=>'<nav class="db-tabs is-flat skill-tabs" aria-label="工具">'+
+ [['experts','领域工具'],['plugins','插件'],['skills','技能'],['connectors','连接器']].map(([key,label])=>'<button type="button" class="db-tab '+(tab===key?'on':'')+'" data-sk="tab" data-key="'+key+'" aria-pressed="'+(tab===key)+'">'+label+'</button>').join('')+'</nav>';
 const action=(cmd,label,s,cls='link')=>'<button type="button" class="rw-btn '+cls+'" data-sk="'+cmd+'" data-key="'+quoted(s?.key||'')+'">'+label+'</button>';
 function skillRow(s){
  return '<li class="skill-row" data-kind="'+(s.id?'local':'system')+'"><span class="skill-icon">'+toolIcon(s.icon)+'</span><div class="skill-label"><strong>'+esc(s.name)+'</strong><p>'+esc(s.summary)+'</p></div>'+
@@ -15211,7 +15111,7 @@ function skillBody(){
  (error?'<p class="skill-note" role="alert">'+esc(error)+'</p>':'')+
  '</section>';
 }
-// 专家：按领域分的子 Agent，能力、启用开关都在这里；点开看能交给它什么，或直接开始对话。
+// 工具：按领域分的子 Agent，能力、启用开关都在这里；点开看能交给它什么，或直接开始对话。
 let expertQuery='';
 function expertBody(){
  const q=expertQuery.trim().toLowerCase();
@@ -15221,7 +15121,7 @@ function expertBody(){
   return '<li class="expert-card'+(on?'':' is-off')+'" data-rw="expertDetail" data-id="'+x.key+'"><header><span class="skill-icon">'+toolIcon(x.key)+'</span><div><strong>'+esc(x.zh)+'</strong><small>'+esc(toolTaxonomy[x.key]?.group||'文献调研')+'</small></div>'+availabilitySwitch(x.key,x.zh,on,true)+'</header>'+
    '<p>'+esc(x.summary)+'</p><ul class="expert-skills" aria-label="擅长">'+skills+'</ul>'+
    '<footer>'+btn('查看详情','expertDetail',x.key,'link')+expertStart(x,'primary')+'</footer></li>';
- }).join('')+'</ul>':'<div class="skill-empty">暂无匹配的专家</div>';
+ }).join('')+'</ul>':'<div class="skill-empty">暂无匹配的工具</div>';
 }
 actions.openExperts=()=>{tab='experts';go('shelf');};
 actions.openPlugins=()=>{tab='plugins';go('shelf');};
@@ -15272,19 +15172,19 @@ function connectorList(){
    const local=x.type==='stdio';
    return '<li class="skill-row" data-connector="'+quoted(x.id)+'"><span class="skill-icon">'+toolIcon(local?'lit':'database')+'</span>'+
     '<div class="skill-label"><strong>'+esc(x.name)+'</strong><p>'+esc(local?'STDIO · '+x.command:'Streamable HTTP · '+x.url)+'</p></div>'+
-    '<div class="skill-actions"><button class="rw-btn link" data-service="edit">查看详情</button>'+
+    '<div class="skill-actions"><button class="rw-btn link" data-service="detail">查看详情</button>'+
     '<button type="button" data-service="toggle" class="skill-switch" role="switch" aria-checked="'+x.enabled+'" aria-label="'+quoted((x.enabled?'停用':'启用')+x.name)+'"></button></div></li>';
  }).join('');
  return '<section class="skill-section"><header><h2>我的连接器</h2><span>'+list.length+'</span></header>'+
  (rows?'<ul>'+rows+'</ul>':'<div class="skill-empty">'+(connectorQuery?'暂无匹配的连接器':'暂无连接器')+'</div>')+'</section>';
 }
 function connectorPage(){
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></div><div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
+ return page('<header class="rw-head skill-head"><h1>工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-connector-query value="'+quoted(connectorQuery)+'" placeholder="搜索连接器名称或地址" aria-label="搜索连接器"></div></div></div><div class="shelf-list" id="connector-list">'+connectorList()+'</div>');
 }
 function refreshConnectors(list){
  if(list)LS.set(connectorKey,list);
  const host=document.getElementById('connector-list');
- if(host)host.innerHTML=connectorList();
+ if(host)host.innerHTML=connectorList();else if(S.route==='connectordetail')render();
 }
 document.addEventListener('input',e=>{
  if(e.target.matches('[data-connector-query]')){connectorQuery=e.target.value;refreshConnectors()}
@@ -15295,10 +15195,38 @@ document.addEventListener('click',e=>{
 
  const id=target.closest('[data-connector]').dataset.connector,list=connectors(),item=list.find(x=>x.id===id);
  if(!item)return;
- if(target.dataset.service!=='toggle')return connectorDialog(item);
+ if(target.dataset.service!=='toggle'){leaveShelf();currentConnector=id;sessionStorage.setItem('connector-detail-key',id);return go('connectordetail');}
  item.enabled=!item.enabled;refreshConnectors(list);
  document.querySelector('#connector-list [data-connector="'+CSS.escape(id)+'"] [role=switch]')?.focus({preventScroll:true});
 });
+// 连接器详情：和领域工具同一个结构。环境变量和请求头可能含密钥，只列名称。
+let currentConnector=sessionStorage.getItem('connector-detail-key')||'';
+const connectorOf=()=>connectors().find(x=>x.id===currentConnector);
+actions.connectorEdit=()=>connectorDialog(connectorOf());
+actions.connectorRemove=async()=>{
+ const item=connectorOf();if(!item)return;
+ if(!await showDialog('卸载「'+item.name+'」？','<p>卸载后将删除此连接器的配置。</p>',true))return;
+ LS.set(connectorKey,connectors().filter(x=>x.id!==item.id));actions.toolShelfBack();toast('已卸载「'+item.name+'」。');
+};
+actions.connectorToggle=()=>{
+ const list=connectors(),item=list.find(x=>x.id===currentConnector);if(!item)return;
+ item.enabled=!item.enabled;LS.set(connectorKey,list);render();document.querySelector('#view .detail-actions .skill-switch')?.focus({preventScroll:true});
+};
+V.connectordetail=()=>{
+ const x=connectorOf();
+ if(!x)return page('<article class="td-sheet">'+detailHeader(backToShelf(),'连接器详情','')+hint('未找到该连接器，可能已被卸载。')+'</article>');
+ const local=x.type==='stdio',kind=local?'STDIO':'Streamable HTTP';
+ const rows=(local?['args','env','pass']:['headers']).map(key=>{
+  const list=x[key]||[],secret=['env','headers'].includes(key);
+  return '<h2>'+parameterKinds[key][0]+'</h2>'+(list.length?'<ul>'+list.map(v=>'<li><code>'+esc(Array.isArray(v)?v[0]:v)+'</code>'+(secret?'　值已设置':'')+'</li>').join('')+'</ul>':'<p>未设置</p>');
+ }).join('');
+ return page('<article class="td-sheet">'+detailHeader(backToShelf(),x.name,'连接器 · '+kind,
+  btn('编辑','connectorEdit')+btn('卸载','connectorRemove','','danger')+
+  '<button type="button" class="skill-switch" role="switch" aria-checked="'+!!x.enabled+'" data-rw="connectorToggle" aria-label="'+quoted((x.enabled?'停用':'启用')+x.name)+'" data-tooltip="'+(x.enabled?'停用':'启用')+'"></button>','','<span class="td-icon">'+toolIcon(local?'lit':'database')+'</span>')+
+  (x.enabled?'':'<p class="td-off" role="status">该连接器已停用。</p>')+
+  detailCards(local?'本机 MCP 服务，通过启动命令连接。':'远程 MCP 服务，通过服务地址连接。',local?[['启动命令',x.command],['工作目录',x.cwd||'未设置']]:[['服务地址',x.url]],'',rows)+'</article>');
+};
+NAV_PARENT.connectordetail='shelf';NAVNAME.connectordetail='连接器详情';NAV_ROUTE.connectordetail=1;
 const parameterKinds={
  args:['参数','添加参数','参数值'],env:['环境变量','添加环境变量','变量名','值'],
  pass:['环境变量传递','添加变量','变量名'],headers:['请求头','添加请求头','名称','值']
@@ -15318,11 +15246,10 @@ function connectorDialog(item){
  '<label>服务器类型<select data-dressed="1" name="type" class="input" disabled><option value="http">Streamable HTTP</option><option value="stdio" '+(type==='stdio'?'selected':'')+'>STDIO</option></select></label></div>'+
  '<fieldset data-transport="http">'+input('url','服务地址','https://example.com/mcp',true)+group('headers')+'</fieldset>'+
  '<fieldset data-transport="stdio">'+input('command','启动命令','输入可执行文件名称或路径',true)+group('args')+group('env')+group('pass')+input('cwd','工作目录','~/code')+'</fieldset></form>';
- showDialog(item.name+' · MCP',html,false,d=>{
+ showDialog('编辑「'+item.name+'」',html,false,d=>{
    const form=d.querySelector('form'),fields=form.elements;
    d.classList.add('connector-dialog');
-   d.insertAdjacentHTML('beforeend','<footer>'+(item?'<button type="button" class="rw-btn" data-uninstall>'+trashIcon+'卸载</button>':'')+
-     '<button class="rw-btn" data-close>取消</button><button class="rw-btn primary" form="connector-form">保存</button></footer>');
+   d.insertAdjacentHTML('beforeend','<footer>'+'<button class="rw-btn" data-close>取消</button><button class="rw-btn primary" form="connector-form">保存</button></footer>');
    function change(){
      for(const section of form.querySelectorAll('fieldset'))section.hidden=section.disabled=section.dataset.transport!==fields.type.value;
    }
@@ -15332,11 +15259,6 @@ function connectorDialog(item){
      if(b.hasAttribute('data-remove'))b.parentNode.remove();
      else if(b.hasAttribute('data-add')){
        b.insertAdjacentHTML('beforebegin',paramRow(b.parentNode.dataset.params));b.previousElementSibling.firstElementChild.focus();
-     }
-   };
-   if(item)d.querySelector('[data-uninstall]').onclick=async()=>{
-     if(await showDialog('卸载「'+item.name+'」？','<p>卸载后将删除此连接器的配置。</p>',true)){
-       d.close();refreshConnectors(connectors().filter(x=>x.id!==item.id));
      }
    };
    function invalid(el,msg){
@@ -15373,7 +15295,7 @@ function connectorDialog(item){
          record[key].push(values.length===1?values[0]:values);
        }
      }
-     d.close();connectorQuery='';document.querySelector('[data-connector-query]').value='';
+     d.close();connectorQuery='';const find=document.querySelector('[data-connector-query]');if(find)find.value='';
      refreshConnectors(list.map(x=>x.id===item.id?record:x));
    };
  });
@@ -15381,9 +15303,9 @@ function connectorDialog(item){
 
 V.shelf=()=>{
  if(tab==='connectors')return connectorPage();
- if(tab==='experts')return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索专家或领域" aria-label="搜索专家"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
+ if(tab==='experts')return page('<header class="rw-head skill-head"><h1>工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" data-expert-query value="'+quoted(expertQuery)+'" placeholder="搜索工具或领域" aria-label="搜索工具"></div></div></div><div class="shelf-list" id="expert-list">'+expertBody()+'</div>');
  const plugins=tab==='plugins',name=plugins?'插件':'技能';
- return page('<header class="rw-head skill-head"><h1>专家工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
+ return page('<header class="rw-head skill-head"><h1>工具</h1></header><div class="tool-bar">'+tabs()+'<div class="ds-bar"><div class="rw-filters"><input type="search" '+(plugins?'data-tool-query':'data-skill-query')+' value="'+quoted(plugins?pluginQuery:query)+'" placeholder="'+(plugins?'搜索图表或数据类型':'搜索技能名称或用途')+'" aria-label="搜索'+name+'"></div></div></div>'+'<div class="shelf-list" id="'+(plugins?'plugin-list':'skill-list')+'">'+(plugins?pluginBody():skillBody())+'</div>');
 };
 function paint(){
  const host=document.getElementById('skill-list');
@@ -15405,7 +15327,7 @@ function refreshSkills(){
   const next=JSON.stringify(data);
   if(snapshot===next)return;
   snapshot=next;root=data.root;error='';invalid=data.invalid||[];
-  local=data.items.map(e=>localInfo(e,root));paint();
+  local=data.items.map(e=>localInfo(e,root));paint();if(S.route==='skilldetail')render();
  }).catch(e=>{
   if(error===e.message)return;
   snapshot='';error=e.message;local=[];paint();
@@ -15416,9 +15338,31 @@ async function syncAfterWrite(){await inFlight;await refreshSkills()}
 onStorageChanged=async()=>{
  snapshot='';root='';local=[];paint();await syncAfterWrite();
 };
+// 技能详情：和领域工具同一个结构。本地技能的说明每次进来重新读，读到之前先写明状态。
+let currentSkill=sessionStorage.getItem('skill-detail-key')||'',skillText={};
+function skillIntro(s){
+ if(!s.id)return renderSkillInstructions(s.body);
+ if(skillText.key!==s.key||skillText.stamp!==s.stamp){
+  const mine=skillText={key:s.key,stamp:s.stamp};
+  call('skillRead',s.id).then(body=>{mine.html=renderSkillInstructions(body)||'<p>该技能暂无使用说明。</p>';},e=>{mine.html='<p role="alert">'+esc(e.message||'使用说明读取失败')+'</p>';})
+   .then(()=>{if(skillText===mine&&S.route==='skilldetail')render();});
+ }
+ return skillText.html||'<p>正在读取使用说明</p>';
+}
+const backToShelf=()=>btn('← 返回工具','toolShelfBack','','back');
+V.skilldetail=()=>{
+ const s=get(currentSkill);
+ if(!s)return page('<article class="td-sheet">'+detailHeader(backToShelf(),'技能详情','')+hint(inFlight?'正在读取本地技能':'未找到该技能，可能已被卸载或移出技能目录。')+'</article>');
+ const on=enabled(s),start=action('start','开始对话',s,'primary');
+ return page('<article class="td-sheet">'+detailHeader(backToShelf(),s.name,'技能 · '+(s.id?'本地':'内置'),
+  (s.id?action('open','打开文件夹',s,'')+action('remove','卸载',s,'danger'):'')+availabilitySwitch(s.key,s.name,on)+(on?start:start.replace('<button ','<button disabled ')),'','<span class="td-icon">'+toolIcon(s.icon)+'</span>')+
+  (on?'':'<p class="td-off" role="status">该技能已停用。启用后方可在对话中选用，已有对话不受影响。</p>')+
+  detailCards(s.summary,[['来源',s.id?'本地技能目录':'端砚内置'],...(s.id?[['位置',shortPath(s)]]:[])],'',skillIntro(s))+'</article>');
+};
+NAV_PARENT.skilldetail='shelf';NAVNAME.skilldetail='技能详情';NAV_ROUTE.skilldetail=1;
 if(native){
  refreshSkills();
- setInterval(()=>{if(!document.hidden&&['shelf','chat'].includes(S.route))refreshSkills()},3500);
+ setInterval(()=>{if(!document.hidden&&['shelf','chat','skilldetail'].includes(S.route))refreshSkills()},3500);
  window.addEventListener('focus',refreshSkills);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSkills()});
 }
@@ -15503,14 +15447,14 @@ async function operate(button){
   render();document.getElementById('ask')?.focus();return;
  }
  if(cmd==='detail'){
-  const body=s.id?await call('skillRead',s.id):s.body;
-  return showDialog(s.name,'<div class="skill-meta">'+(enabled(s)?'已启用':'已停用')+'</div><p>'+esc(s.summary)+'</p>'+(s.id?'<code class="skill-path">'+esc(shortPath(s))+'</code>':'')+'<h3>使用说明</h3><article class="skill-markdown">'+renderSkillInstructions(body)+'</article>');
+  leaveShelf();currentSkill=key;skillText={};sessionStorage.setItem('skill-detail-key',key);return go('skilldetail');
  }
  if(cmd==='open')return call('skillOpen',s.id);
- if(cmd==='remove')return toast(await removeSkill(s));
+ if(cmd==='start'){if(!enabled(s))return;newChat();S.useTools=[key];go('chat');document.getElementById('ask')?.focus();return}
+ if(cmd==='remove'){const said=await removeSkill(s);if(S.route==='skilldetail'&&!get(key))actions.toolShelfBack();return toast(said)}
  if(cmd==='toggle'){
   if(enabled(s))disabled.add(key);else disabled.delete(key);
-  LS.set('disabled_skills',[...disabled]);paint();
+  LS.set('disabled_skills',[...disabled]);if(S.route==='skilldetail')render();else paint();
   [...document.querySelectorAll('.skill-switch')].find(el=>el.dataset.key===key)?.focus({preventScroll:true});
  }
 }
@@ -15523,7 +15467,7 @@ function skillOptions(){
  const list=all().filter(enabled);
  return list.map(s=>'<button type="button" data-sk="pick" data-key="'+quoted(s.key)+'" aria-pressed="'+(picked()===s.key)+'">'+toolIcon(s.icon)+'<span>'+esc(s.name)+'</span></button>').join('')||'<small>暂无已启用的技能</small>';
 }
-// @ 列文件、专家、插件和技能，/ 不列文件；两边的名称、图标和选用结果一致。
+// @ 列文件、工具、插件和技能，/ 不列文件；两边的名称、图标和选用结果一致。
 const pickOther=atPick;
 atFilter=function(query,mode){
  const q=query.trim().toLowerCase();
@@ -15538,7 +15482,7 @@ atFilter=function(query,mode){
    }
  })).filter(match);
  const pickable=(list,kind)=>list.filter(t=>pluginEnabled(t.key)).map(t=>({k:'review-tool:'+t.key,n:toolDisplayName(t),alias:'工具 '+t.zh+' '+t.en,kind,icon:toolIcon(t.key)})).filter(match);
- const experts=pickable(sceneTools,'专家'),plugins=pickable(chartTools,'插件');
+ const experts=pickable(sceneTools,'工具'),plugins=pickable(chartTools,'插件');
  const skills=all().filter(enabled).map(s=>({k:s.key,n:s.name,kind:'技能',alias:'工具',icon:toolIcon(s.icon),pick(){
    if(enabled(get(s.key))){S.useTools=[s.key];MV_EXPERT=null}
    render();
@@ -15546,9 +15490,9 @@ atFilter=function(query,mode){
  const files=refs;
  // Keep each group reachable by name and keep tools above the long tail of files.
  const group=(label,rows)=>rows.map((row,i)=>({...row,section:i===0?label:''}));
- if(mode!=='doc')return [...group('技能',skills),...group('专家',experts),...group('插件',plugins)];
+ if(mode!=='doc')return [...group('技能',skills),...group('工具',experts),...group('插件',plugins)];
  const head=experts.length||plugins.length||skills.length?2:files.length;
- return [...group('文件',[...browse,...files.slice(0,head)]),...group('专家',experts),...group('插件',plugins),
+ return [...group('文件',[...browse,...files.slice(0,head)]),...group('工具',experts),...group('插件',plugins),
    ...group('技能',skills),...group('更多文件',files.slice(head))];
 };
 atPick=function(index){
@@ -15576,7 +15520,7 @@ mvExpertSel=function(){
   if(label){label.textContent=current.name;label.title=current.name;label.nextElementSibling.ariaLabel='移除 '+current.name}
  }
  const picks=[...panel.children];panel.replaceChildren();
- for(const [label,own] of [['专家',b=>!isChart(b.dataset.id)],['插件',b=>isChart(b.dataset.id)]]){
+ for(const [label,own] of [['工具',b=>!isChart(b.dataset.id)],['插件',b=>isChart(b.dataset.id)]]){
   const list=picks.filter(own);if(!list.length)continue;
   const box=document.createElement('div');box.className='plugin-options';box.append(...list);
   panel.insertAdjacentHTML('beforeend','<div class="picker-group">'+label+'</div>');panel.append(box);
@@ -15657,7 +15601,7 @@ agentSend=function(){
   if(thread===sid()&&S.route==='chat'){render();scrollEnd()}
  });
 };
-// 定时任务的输入框。能力与对话输入框一致：输入 / 调用技能和专家，输入 @ 引用文件，
+// 定时任务的输入框。能力与对话输入框一致：输入 / 调用技能和工具，输入 @ 引用文件，
 // 添加文件、选择工具、选择项目、选择模型。候选列表、文件引用和工具清单都用对话输入框的那一份，
 // 区别只在选中的内容写进这份任务草稿，不影响当前对话。
 {
@@ -15702,7 +15646,7 @@ window.mountTaskComposer=(dialog,{tool='',refs=[],session='',onchange=()=>{}}={}
   const on=everyTool.filter(t=>pluginEnabled(t.key)),pick=chart=>on.filter(t=>isChart(t.key)===chart).map(t=>row(t.key,t.key,toolDisplayName(t)));
   const name=state.tool?taskToolName(state.tool):'';
   tools.innerHTML='<span class="rw-picker"><button type="button" class="tc-icon rw-picker-toggle" aria-expanded="false" aria-label="选择工具" title="选择工具">'+toolIcon('tool')+'</button>'+
-   '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+group('专家',pick(false))+group('插件',pick(true))+
+   '<span popover="manual" id="rw-tool-choices" role="group" aria-label="工具设置">'+group('工具',pick(false))+group('插件',pick(true))+
    group('技能',all().filter(enabled).map(s=>row(s.key,s.icon,s.name)))+'</span></span>'+
    (name?'<span class="rw-chosen-tool"><span class="rw-tool-name" title="'+esc(name)+'">'+esc(name)+'</span><button type="button" data-tc="untool" aria-label="移除 '+esc(name)+'" title="移除工具">'+cross+'</button></span>':'');
  }
@@ -15720,9 +15664,9 @@ window.mountTaskComposer=(dialog,{tool='',refs=[],session='',onchange=()=>{}}={}
   token=atToken(ask);const next=token?atFilter(token.q,token.mode):[];
   if(!next.length)return shut();
   if(next.map(x=>x.k).join()!==list.map(x=>x.k).join())at=0;
-  list=next;panel.setAttribute('aria-label',token.mode==='doc'?'文件和工具':'专家、插件和技能');
+  list=next;panel.setAttribute('aria-label',token.mode==='doc'?'文件和工具':'工具、插件和技能');
   panel.innerHTML=list.map((x,i)=>(x.section?'<div class="mention-heading" role="presentation">'+esc(x.section)+'</div>':'')+
-   '<button class="at-i'+(i===at?' is-on':'')+'" type="button" role="option" id="tc-at-'+i+'" aria-selected="'+(i===at)+'" data-tc="at" data-id="'+i+'">'+x.icon+'<span>'+esc(x.n)+'</span>'+(/^(专家|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>')+'</button>').join('');
+   '<button class="at-i'+(i===at?' is-on':'')+'" type="button" role="option" id="tc-at-'+i+'" aria-selected="'+(i===at)+'" data-tc="at" data-id="'+i+'">'+x.icon+'<span>'+esc(x.n)+'</span>'+(/^(工具|插件|技能)$/.test(x.kind)?'':'<small>'+esc(x.kind)+'</small>')+'</button>').join('');
   if(!panel.matches(':popover-open'))panel.showPopover();
   const c=caretXY(ask,token.start),box=ask.getBoundingClientRect(),line=box.top+c.y,below=innerHeight-line-c.lh-18,above=line-18,under=below>=260||below>=above;
   panel.style.maxHeight=Math.min(360,under?below:above)+'px';
@@ -16050,13 +15994,13 @@ window.tryQuestions=text=>{
  return (quickTopics.find(([label])=>label===name)?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0])).slice(0,3);
 };
 function quickResearch(){
- // 虚拟细胞和文献专家各有一个完整示例，没有对应照片，用一行文字。
+ // 虚拟细胞和文献工具各有一个完整示例，没有对应照片，用一行文字。
  const own=window.startExpert,solo=own?.thread===sid()&&['vcell','lit'].includes(own.key)&&pluginEnabled(own.key)?own.key:'';
  if(solo)return '<div class="quick-research is-plain" role="group" aria-label="示例问题"><div class="quick-bar"><span>示例问题</span></div><button type="button" class="quick-line" data-rw="startPrompt" data-id="'+solo+'" aria-pressed="'+(S.ask===promptFor(solo)[1])+'"><b>'+esc(promptFor(solo)[0])+'</b><span>'+esc(promptFor(solo)[1])+'</span></button></div>';
  const topic=startTopic();
  if(quickTopic!==(topic?.[0]||'')){quickTopic=topic?.[0]||'';quickPage=0;}
  const ids=(topic?.[2]||quickMix).filter(id=>pluginEnabled(id.split('/')[0]));
- if(!ids.length)return '<div class="quick-none"><p>'+(topic?'该领域的专家已停用，暂无示例问题。':'专家均已停用，暂无可用的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理专家</button></div>';
+ if(!ids.length)return '<div class="quick-none"><p>'+(topic?'该领域的工具已停用，暂无示例问题。':'工具均已停用，暂无可用的示例问题。')+'</p><button type="button" class="rw-btn" data-rw="openExperts">管理工具</button></div>';
  const start=quickPage%Math.ceil(ids.length/3)*3,batch=ids.slice(start,start+3);
  // 最后一批不满 3 个时，用前面照片不重复的问题补齐。
  for(const id of ids)if(batch.length<3&&!batch.some(k=>cardPhoto[k]===cardPhoto[id]))batch.push(id);
@@ -16081,7 +16025,7 @@ function placeFields(){
 }
 new MutationObserver(placeFields).observe(document.getElementById('view'),{childList:true,subtree:true});
 new MutationObserver(placeFields).observe(document.body,{attributes:true,attributeFilter:['class']});
-// 示例问题和推荐跟着领域走：先看项目，没有选项目时用所选专家的领域。
+// 示例问题和推荐跟着领域走：先看项目，没有选项目时用所选工具的领域。
 function startTopic(){
  const name=currentGroup()?.name||'',from=window.startExpert;
  return quickTopics.find(([,match])=>match.test(name))||(!name&&from?.thread===sid()?quickTopics.find(topic=>topic[2].some(id=>id.split('/')[0]===from.key)):undefined);
@@ -17107,6 +17051,8 @@ const stepsOf={
   {n:'校验碱基',d:'只含 A、C、G、T。',k:'check',det:{code:'print(set(seq) <= set("ACGT"))',out:'True'}},
   {n:'计算整体评分',d:'第 2–840 位取平均。',k:'calc',det:{out:'参与位数  839\n整体评分  -1.4002 nats/base'}}]
 };
+// 执行过程在外层作用域，步骤里的工具名从这里取。
+window.stepToolName=name=>{const t=resolveSceneTool(name);return t&&!isChart(t.key)?toolDisplayName(t):'';};
 const exampleReplies=[
  ['protein',startPrompts.protein[1],()=>proteinReply('hemoglobin')],
  ['resist',startPrompts.resist[1],()=>{
@@ -17163,13 +17109,23 @@ for(const [id,tool,project,title,ask,scope,call] of [
  if(!old){
   const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
-  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「任务管理」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
-    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「任务管理」里查看。'}}]}];
+    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
   if(group&&!group.members.includes(thread))group.members.push(thread);
  }
  r.session=thread;
+}
+// 待确认和执行失败的示例各一段，只补一次。
+if(!runState.stateExamples){
+ runState.stateExamples=true;
+ const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
+ put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对本批输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
+ const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
+ const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
+ Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
+ put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交 4 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交批量任务',d:'候选评分，共 4 条。',k:'out',det:{out:'批次  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
@@ -18668,7 +18624,7 @@ const FILL={
   '序列比不出来，换结构这条路':{think:'这条 vOTU 有预测模型可用，平均 pLDDT 81.4，够做结构比对。两端是低置信区，拿它们去撞库只会撞出噪声，所以只取中间的高置信核心区。'},
   '取结构预测模型':{code:'model = load_pdb("vOTU_00417_rdrp_model.pdb")\nplddt = [r.b_factor for r in model["A"]]\nprint(len(plddt), round(mean(plddt), 1))'},
   '先看置信度能不能用':{code:'core = longest_run([i for i, v in enumerate(plddt, 1) if v >= 85])\nprint(core[0], core[-1], round(mean(plddt[core[0] - 1:core[-1]]), 1))'},
-  '结构比对，比 PDB 与 AFDB 代表集':{args:'专家  暗病毒专家\n查询  核心区 残基 201–468\n比对库  PDB 代表集、AFDB 代表集\n采信线  TM-score ≥ 0.5',
+  '结构比对，比 PDB 与 AFDB 代表集':{args:'工具  暗病毒工具\n查询  核心区 残基 201–468\n比对库  PDB 代表集、AFDB 代表集\n采信线  TM-score ≥ 0.5',
     code:'hits = tmalign(core_pdb, ["PDB_rep", "AFDB_rep"])\nprint(hits[["pdb", "family", "tm", "rmsd"]].head(4).to_string(index=False))'},
   '定保守基序':{args:'查找范围  核心区 残基 201–468\n基序      RdRp motif A / B / C',
     code:'for name, pattern in MOTIFS.items():\n    m = re.search(pattern, core_seq)\n    print(name, m.start() + 201, m.end() + 200, m.group())'},
@@ -18728,9 +18684,9 @@ const FILL={
   /* ---- 批量任务 ---- */
   '核对批量输入':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
     out:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'},
-  '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序专家")\nprint(batch.id, len(batch.entries), batch.state)'},
-  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、任务管理',
-    code:'print("进度可在对话里的任务卡片或「任务管理」查看。")'},
+  '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序工具")\nprint(batch.id, len(batch.entries), batch.state)'},
+  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、工作台',
+    code:'print("进度可在对话里的任务卡片或「工作台」查看。")'},
   '读取任务产物':{args:'批次  3 个条目\n产物  每个条目的评分记录',
     code:'for e in batch.entries:\n    print(e.name, e.status)'},
   '生成结果排名':{args:'来源  3 个条目的评分记录\n排序  总分降序',
@@ -18740,7 +18696,7 @@ const FILL={
 const lineOf=(text,key)=>(String(text||'').split('\n').find(l=>l.startsWith(key))||'').split(/ {2,}/)[1]||'';
 const BY_ARGS={
   '读取输入清单':x=>{const n=lineOf(x.det?.args,'条数');return {code:'items = read_snapshot("本地输入快照")\nprint(len(items), len(set(items)))',out:n?n+' '+n:''};},
-  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'专家')||'专家')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
+  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
   '读取已引用的数据':()=>({}),
 };
 // 模型调用工具前的思考。示例只补有判断的步骤，纯读写的步骤没有这一段。
@@ -18787,7 +18743,7 @@ window.stepFill=function(x){
   const name=stepParts(x)[1],k=x.k,d=x.det?.think||!THINK[name]?x.det||{}:{...x.det,think:THINK[name]};
   let fill=FILL[name]||BY_ARGS[name]?.(x)||null;
   // 没有登记过的步骤（含旧版本存档）：按它自己记下的名字给出调用参数，不补数字。
-  if(!fill&&['tool','skill'].includes(k)&&!d.args&&!d.code)fill={args:'专家  '+(stepParts(x)[0]||name)};
+  if(!fill&&['tool','skill'].includes(k)&&!d.args&&!d.code)fill={args:'工具  '+(stepParts(x)[0]||name)};
   if(!fill)return d;
   const out={...d};
   for(const key of ['args','code','out','think'])if(fill[key]&&!out[key])out[key]=fill[key];
@@ -18804,7 +18760,7 @@ const isShell=code=>/^\s*(pip|npm|cd|ls|cat|grep|python3?|bash)\s/.test(code);
 // 「NexoMiner · 聚类定种」里前半是工具名，只取动作；前半是中文的两段都是动作。
 const stepParts=x=>{const [head,...rest]=String(x.n).split(' · ');return rest.length&&/^[\x20-\x7e]+$/.test(head)?[head,rest.join(' ')]:['',[head,...rest].join('，')]};
 const stepName=x=>['tool','skill'].includes(x.k)&&!x.det&&!x.d?'调用 '+x.n:stepParts(x)[1];
-const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^插件 {2,}(.+)$/gm,(all,n)=>{const t=resolveSceneTool(n);return t&&!isChart(t.key)?'专家  '+toolDisplayName(t):all;}).replace(/^(状态 {2,})(\S+)$/gm,(all,head,s)=>head+({部分成功:'部分失败',运行中:'进行中'}[s]||s));
+const stepText=text=>String(text??'').replace(/\n+$/,'').replace(/^(插件|专家|工具) {2,}(.+)$/gm,(all,k,n)=>{const t=window.stepToolName?.(n);return t?'工具  '+t:k==='专家'?'工具  '+n:all;}).replace(/^(状态 {2,})(\S+)$/gm,(all,head,s)=>head+({部分成功:'部分失败',运行中:'进行中'}[s]||s));
 // 动作后面带上它处理的文件，最多两个；动作里已经写了就不重复。没有文件的，露出脚本里真正干活的第一行。
 // 补齐示例脚本后再读，行上写的和点开看到的是同一份。
 const stepDet=x=>window.stepFill?window.stepFill(x):(x.det||{});
@@ -20248,4 +20204,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=3ccf665d"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=9e636048"></body></html>
