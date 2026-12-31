@@ -13595,7 +13595,7 @@ const waitingCards={
   choosePurpose:()=>({name:'选择处理方式',why:'续写或评分'}),
   teachingConfirm:c=>runs().some(r=>r.confirmation===c.id)?null:{name:teachingCases[c.key]?.name||'核对输入',why:'核对输入后开始'},
   missingProtein:()=>({name:'补充蛋白质输入',why:'填写编号或粘贴序列'}),
-  reviewRun:c=>{const r=getRun(c.run);return r?.state==='待补充'?{name:r.name,why:r.need||'补充输入文件后继续'}:null;}
+  reviewRun:c=>{const r=getRun(c.run);return r?.state==='待补充'?{name:r.name,why:(r.need||'补充输入文件后继续').replace(/[。.]$/,''),state:'待补充'}:null;}
 };
 // 只认最后一条回答：用户接着往下问了，前面的确认就不再等。
 function waitingOf(id){
@@ -13654,7 +13654,7 @@ const subRank=s=>s.group==='待处理'?1:s.fresh?2:s.group==='进行中'?3:4;
 function markWhy(w,plans=true){
   const done=w.subs.filter(s=>s.fresh&&s.group!=='待处理'),late=plans?w.plans.filter(p=>p.fresh):[];
   const bad=w.subs.filter(s=>s.group==='待处理');
-  return [w.wait&&'待确认：'+w.wait.name,!w.wait&&bad.length&&'任务执行失败：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
+  return [w.wait&&(w.wait.state||'待确认')+'：'+w.wait.name,!w.wait&&bad.length&&'任务执行失败：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
 }
 // 侧栏、项目行和工作台共用的一列圆点。三种，按要紧程度取第一个：
 //   need 琥珀实心 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
@@ -13809,7 +13809,7 @@ function wbItem(w,rw,id,name,say,state,mark=''){
 // 对话卡片：一段对话一张，里面是它的任务卡片。点对话到最下方，点任务到那张任务卡片。
 function wbConv(w){
   const g=desk.group,items=[],extra=desk.more[w.id]||0;
-  if(w.wait&&['全部','待处理'].includes(g))items.push(wbItem(w,'deskConfirm',w.id,w.wait.name,saySpan(w.wait.why||'核对后继续'),'待确认'));
+  if(w.wait&&['全部','待处理'].includes(g))items.push(wbItem(w,'deskConfirm',w.id,w.wait.name,saySpan(w.wait.why||'核对后继续'),w.wait.state||'待确认'));
   if(w.live&&['全部','进行中'].includes(g))items.push(wbItem(w,'thread',w.id,'正在回答','<span class="wb-live" data-chat-live="'+attr(w.id)+'">'+deskStage(w.live)+'</span>','运行中'));
   const room=Math.max(0,deskFirst-items.length)+extra,shown=w.shown.slice(0,room),left=w.shown.length-shown.length;
   for(const s of shown)items.push(wbItem(w,'deskTask',s.r.id,nameOf(s,w),saySpan(taskSayText(s.r)),s.r.state,s.fresh&&s.group==='已完成'?'<em class="wb-new">刚完成</em>':''));
@@ -17085,14 +17085,28 @@ for(const [id,tool,project,title,ask,scope,call] of [
  r.session=thread;
 }
 // 待确认和执行失败的示例各一段，只补一次。
+{
+const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
 if(!runState.stateExamples){
  runState.stateExamples=true;
- const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
  put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
  const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
  const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
  Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
  put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交任务，共 4 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交任务',d:'候选评分，共 4 条。',k:'out',det:{out:'任务编号  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
+}
+// 已停止和待补充的示例各一段，只补一次。
+if(!runState.moreStates){
+ runState.moreStates=true;
+ const said='已提交任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',step=(from,n,name,no,state)=>[{n:'读取输入清单',d:from,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+n}},{n:'提交任务',d:name+'，共 '+n+' 条。',k:'out',det:{out:'任务编号  '+no+'\n条数  '+n+'\n状态  '+state}}];
+ const at=Date.now()-72e5,stop=record({id:'RUN-soluble',name:'突变体溶解度预测',source:'批量执行',batch:'b7',session:'example-task-stopped',state:'已停止',at,scope:'突变体清单，60 条',
+  entries:Array.from({length:60},(_,i)=>({name:'MUT-'+String(i+1).padStart(2,'0'),version:'v1',status:i<22?'完成':'已停止',reason:'',records:null,...(i<22?{score:(.38+(i*37%50)/100).toFixed(2)}:{})}))});
+ Object.assign(stop,{about:'预测 60 条突变体序列的溶解度',metric:'溶解度评分',started:at,ended:at+26e4});noticeReads[stop.id]='已停止';
+ put('example-task-stopped','protein','蛋白质序列研究','突变体的溶解度筛选','请预测这 60 条突变体的溶解度。',{text:said,steps:step('突变体清单，60 条。',60,'溶解度预测',batchCode('b7'),'已停止'),cards:[card('reviewRun',{run:stop.id})]});
+ const need=record({id:'RUN-matrix',name:'表达矩阵差异比较',source:'对话分析',session:'example-task-need',state:'待补充',at:Date.now()-18e5,scope:'对照组_matrix.csv',entries:[{name:'对照组_matrix.csv',version:'v1',status:'完成',records:null}]});
+ Object.assign(need,{about:'比较两组细胞的基因表达矩阵，找出差异基因',need:'需要两份矩阵文件，目前已引用 1 份。'});noticeReads[need.id]='待补充';
+ put('example-task-need','vcell','虚拟细胞','两组表达矩阵的差异','请比较这两组表达矩阵，找出差异基因。',{text:'目前只引用了一份矩阵文件，补充另一份后即可开始比较。',steps:[{n:'读取输入文件',d:'对照组_matrix.csv，1 份。',k:'ctx',det:{args:'来源  本地输入快照\n文件数  1'}}],cards:[card('reviewRun',{run:need.id})]});
+}
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
@@ -17150,7 +17164,6 @@ if(!runState.oneTask){
 
 // 任务卡片：对话里和右侧任务列表用同一张。数字和状态都从运行记录里算，不另存。
 const tvAttr=text=>esc(text??'').replace(/"/g,'&quot;');
-const tvTook=ms=>ms<1000?'':ms<60000?Math.round(ms/1000)+' 秒':ms<36e5?Math.floor(ms/60000)+' 分钟'+(ms%60000>=1000?' '+Math.floor(ms%60000/1000)+' 秒':''):Math.floor(ms/36e5)+' 小时'+(Math.floor(ms%36e5/6e4)?' '+Math.floor(ms%36e5/6e4)+' 分钟':'');
 // 重试归入原任务：旧存档里重试生成的卡片，看到的也是原任务的最新结果。
 const tvRoot=r=>r?.parent&&r.batch?related('batch',r.batch).find(x=>!x.parent)||r:r;
 // 描述回答「对什么做什么」，不写状态和原因。
@@ -17165,47 +17178,47 @@ function taskAbout(r){
 }
 const taskOver=r=>!['排队中','运行中','待补充'].includes(r.state);
 function taskFacts(raw){
- const r=batchNow(raw),watch=isWatchRun(r),total=r.entries.length,done=count(r,'完成'),failed=count(r,'失败')+count(r,'输入有误'),stopped=count(r,'已停止'),running=r.state==='运行中';
- const took=r.started?tvTook((running?Date.now():r.ended||0)-r.started):'';
- return {r,watch,total,done,failed,stopped,running,took,name:watch?watchName(r):r.name,about:taskAbout(r),
-  unit:r.largeFasta||r.virtualCell||r.tool==='文件质量检查'?'个文件':'条',
-  why:watch?watchWhy(r):'',result:taskOver(r)&&(watch?!!r.watchReport:hasOutput(r))};
+ const r=batchNow(raw),watch=isWatchRun(r),total=r.entries.length,done=count(r,'完成'),running=r.state==='运行中';
+ const share=watch?(r.steps?.length?Math.min(r.step||0,r.steps.length)/r.steps.length:0):total?done/total:0;
+ return {r,watch,running,percent:running&&share>=.01?Math.floor(share*100):null,name:watch?watchName(r):r.name,about:taskAbout(r),
+  unit:r.largeFasta||r.virtualCell||r.tool==='文件质量检查'?'个文件':'条',result:taskOver(r)&&(watch?!!r.watchReport:hasOutput(r))};
 }
-// 圆环：已完成的比例。进行中写百分比，结束后换成对应的图形，不只靠颜色区分。
-function taskRing(f){
- const {r}=f,len=2*Math.PI*17,now=f.watch?(r.steps?.length?Math.min(r.step||0,r.steps.length)/r.steps.length:f.running?0:1):f.total?f.done/f.total:0,ended=taskOver(r),good=r.state==='已完成';
- const kind=good?'ok':r.state==='失败'?'error':r.state==='部分成功'||r.state==='待补充'?'warn':ended?'neutral':'run',share=good||r.state==='失败'?1:now;
- const mark={ok:'<path d="m14.5 20.5 4 4 7.5-8.500"/>',error:'<path d="m15.500 15.5 9 9M24.500 15.5l-9 9"/>',warn:'<path d="M20 13.5v7.500M20 25.800v.1"/>',neutral:'<path d="M16 16h8v8h-8z"/>'}[kind];
- return '<span class="task-ring" data-tone="'+kind+'" role="img" aria-label="'+(f.watch||!f.total?stateName(r.state):'已完成 '+Math.floor(now*100)+'%')+'"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="is-rail" cx="20" cy="20" r="17"/><circle class="is-done" cx="20" cy="20" r="17" stroke-dasharray="'+(len*share).toFixed(1)+' '+len.toFixed(1)+'" transform="rotate(-90 20 20)"/>'+(mark||'')+'</svg>'+(mark?'':'<b>'+(r.state==='排队中'?'0':Math.floor(now*100))+'<i>%</i></b>')+'</span>';
-}
-// 一行现状：数量，有失败的跟着写原因，跑完的写用时。
-function taskLine(f){
+// 进展都写在右上角的标签里，进行中带百分比。
+const taskState=f=>f.percent===null?tag(f.r.state):tag(f.r.state).replace('</span>',' '+f.percent+'%</span>');
+// 一句话说明原因：失败、部分失败、已跳过写原因，待补充写缺什么；其他状态没有这一行。
+function taskWhy(f){
  const {r}=f;
- if(r.state==='待补充')return '<span>'+esc(r.need||'需要补充一份输入文件或示例文件清单。')+'</span>';
- if(f.watch)return f.running?watchLive(r):'<span'+(f.why?' class="is-bad"':'')+'>'+esc(f.why||watchLine(r)||'')+'</span>';
- const why=[...new Set(failureReasons(r).flatMap(g=>[...g.details]))].slice(0,2).join('；'),out=[];
- if(f.done||!f.failed)out.push('<span>'+f.done+' / '+f.total+' '+f.unit+'</span>');
- if(f.failed)out.push('<span class="is-bad">'+f.failed+' '+f.unit+'失败'+(!f.running&&why?'：'+esc(why):'')+'</span>');
- else if(f.took)out.push('<span data-task-took="'+tvAttr(r.id)+'">'+(f.running?'已用 ':'用时 ')+f.took+'</span>');
- return out.join('');
+ if(r.state==='待补充')return r.need||'需要补充一份输入文件或示例文件清单';
+ if(r.state==='已跳过')return watchLine(r)||'';
+ if(!['失败','部分成功'].includes(r.state))return f.watch&&r.state==='已停止'?r.reason||'':'';
+ const first=f.watch&&r.reason||[...failureReasons(r)[0]?.details||[]][0];
+ return first?(r.state==='部分成功'?'部分条目失败：':'')+first:'没有记录失败原因';
 }
-// 最多两个按钮，第一个是主操作：进行中停止，跑完看结果和下载，失败重试。
+// 重试和查看结果不同时出现：失败、部分失败只能重试，已完成的部分从「产出文件」或任务详情看。
 function taskButtons(f){
- const {r}=f,bad=f.watch?r.state==='失败'&&!!runState.plans[r.plan]:taskOver(r)&&count(r,'失败')>0,out=[];
- if(r.state==='待补充')out.push(btn('补充文件','supply',r.id,'primary'));
- if(bad)out.push(btn('重试任务',f.watch?'watchAgain':'retry',r.id,'primary'));
- if(f.result)out.push(btn('查看结果','taskResult',r.id,out.length?'':'primary'));
- if(f.result&&!bad)out.push(btn('下载结果','taskDownload',r.id));
- if(f.watch?f.running:!taskOver(r)&&(count(r,'等待')||count(r,'运行中')))out.push(btn('停止任务',f.watch?'watchStop':'stop',r.id));
- return out.join('');
+ const {r}=f,bad=f.watch?r.state==='失败'&&!!runState.plans[r.plan]:taskOver(r)&&count(r,'失败')>0;
+ if(r.state==='待补充')return btn('补充文件','supply',r.id,'primary');
+ if(bad)return btn('重试任务',f.watch?'watchAgain':'retry',r.id,'primary');
+ if(f.result)return btn('查看结果','taskResult',r.id,'primary')+btn('下载结果','taskDownload',r.id);
+ return (f.watch?f.running:!taskOver(r)&&(count(r,'等待')||count(r,'运行中')))?btn('停止任务',f.watch?'watchStop':'stop',r.id):'';
+}
+// 中间一行按状态换：完成的写结果文件，失败的写原因，待补充的写缺什么，已停止的写停在哪一步。
+const taskMark={ok:'M6 3h8l4 4v14H6z M14 3v4h4 M9 14l2 2 4-4',bad:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 7.5v5.5 M12 16.4v.1',need:'M14 3H6v18h12V7z M14 3v4h4 M12 11v6 M9 14h6',stop:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M9.5 9.5h5v5h-5z'};
+const taskNote=(kind,text,title)=>'<p class="task-note" data-kind="'+kind+'" title="'+tvAttr(title||text)+'"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="'+taskMark[kind==='part'?'bad':kind]+'"/></svg><span>'+esc(text)+'</span></p>';
+function taskLine(f,why,full){
+ const {r}=f;
+ if(why)return r.state==='待补充'?taskNote('need',why):stateGroup(r.state)==='待处理'?taskNote(r.state==='部分成功'?'part':'bad',why,full):taskNote('stop',why);
+ if(r.state==='已完成'&&f.result){const name=outputName(taskResultOf(r));return '<button type="button" class="task-note" data-kind="ok" data-rw="taskFile" data-id="'+tvAttr(r.id)+'" title="查看结果：'+tvAttr(name)+'"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="'+taskMark.ok+'"/></svg><span>'+esc(name)+'</span></button>';}
+ return r.state==='已停止'&&f.result?taskNote('stop','剩余条目已停止，已完成的结果已保留'):'';
 }
 // 点名称：对话里进任务详情，列表里回到对话中的位置。
 function taskCard(raw,listed){
- const f=taskFacts(raw),{r}=f,line=taskLine(f),acts=taskButtons(f),why=f.failed&&!f.watch?failureText(r):'';
- return '<section class="rw-run-card task-card" data-task-card="'+tvAttr(r.id)+'"'+(f.watch?' data-run-card="'+tvAttr(r.id)+'"':'')+(listed?' data-rw="taskLocate" data-id="'+tvAttr(r.id)+'"':'')+'>'+taskRing(f)+
-  '<div class="task-main"><header><button type="button" class="task-name" data-rw="'+(listed?'taskLocate':'run')+'" data-id="'+tvAttr(r.id)+'" title="'+(listed?'定位到对话：':'查看详情：')+tvAttr(f.name)+'">'+(listed?listed(f.name):esc(f.name))+'</button>'+tag(r.state)+'</header>'+
-  (f.about?'<p class="task-about" title="'+tvAttr(f.about)+'">'+esc(f.about)+'</p>':'')+(line?'<div class="task-line"'+(why?' title="'+tvAttr(why)+'"':'')+'>'+line+'</div>':'')+
-  (acts?'<footer>'+acts+'</footer>':'')+'</div></section>';
+ const f=taskFacts(raw),{r}=f,why=taskWhy(f).replace(/[。.]$/,''),acts=taskButtons(f),full=!f.watch&&failureText(r)||why;
+ return '<section class="rw-run-card task-card" data-task-card="'+tvAttr(r.id)+'" data-state="'+tvAttr(stateName(r.state))+'"'+(f.watch?' data-run-card="'+tvAttr(r.id)+'"':'')+(listed?' data-rw="taskLocate" data-id="'+tvAttr(r.id)+'"':'')+'>'+
+  '<header><button type="button" class="task-name" data-rw="'+(listed?'taskLocate':'run')+'" data-id="'+tvAttr(r.id)+'" title="'+(listed?'定位到对话：':'查看详情：')+tvAttr(f.name)+'">'+(listed?listed(f.name):esc(f.name))+'</button>'+taskState(f)+'</header>'+
+  (f.about?'<p class="task-about" title="'+tvAttr(f.about)+'">'+esc(f.about)+'</p>':'')+
+  taskLine(f,why,full)+
+  (acts?'<footer>'+acts+'</footer>':'')+'</section>';
 }
 // 即时返回的单条回答不是任务，只显示图和后续操作；其余都是任务卡片。
 CARD.reviewRun=c=>{
@@ -17231,13 +17244,10 @@ const taskNews=runState.taskNews||={};
 window.taskNewsOf=tasks=>{const list=tasks.filter(t=>taskNews[t.key]===t.state);return {n:list.length,bad:list.some(t=>stateGroup(t.state)==='待处理')};};
 window.taskNewsSeen=tasks=>{const hit=tasks.filter(t=>t.key in taskNews);for(const t of hit)delete taskNews[t.key];if(hit.length)save();};
 actions.taskResult=id=>{const r=tvRoot(getRun(id));if(!r)return;if(S.route!=='chat'||!window.openTaskResult?.(r.id))showRun(r.id);};
+actions.taskFile=id=>actions.taskResult(id);
 actions.taskDownload=id=>{const r=tvRoot(getRun(id));if(r)exportOutput(taskResultOf(r));};
 // 点右侧的任务：对话停到它的卡片上，卡片垫一层色块。
 actions.taskLocate=id=>{window.dockAside?.();showInThread([id]);};
-// 已用时间每秒走一次，只换这几个字。
-setInterval(()=>{
- for(const el of document.querySelectorAll('[data-task-took]')){const r=getRun(el.dataset.taskTook);if(r?.state==='运行中'){const t='已用 '+(tvTook(Date.now()-r.started)||'1 秒');if(el.textContent!==t)el.textContent=t;}}
-},1000);
 
 // 对话的过程：先走步骤，再出文字，最后给文件。可以停止、重新生成；没有模型时给出能直接运行的示例。
 // 回答的完整内容从一开始就在消息里，这里只控制它显示到哪一步，所以中途切走或刷新都不会丢。
@@ -19944,7 +19954,7 @@ function collectThreadCards(root,files){
     const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;c.at=replies[ti]?.at||opened;});
     // 只有任务结果这一个文件时，卡片上的「查看结果」就是入口，不再重复列一行。
     const sole=mine.length===1&&taskOfFile(mine[0]);
-    if(mine.length&&!(sole&&turn.querySelector('[data-task-card="'+CSS.escape(sole)+'"]')))slot.innerHTML=artifactEntry(mine);else slot.remove();
+    if(mine.length&&!(sole&&turn.querySelector('[data-task-card="'+CSS.escape(sole)+'"] [data-rw=taskResult]')))slot.innerHTML=artifactEntry(mine);else slot.remove();
   });
   return {cards};
 }
@@ -20337,4 +20347,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=1388ff8d"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=fcede408"></body></html>

@@ -2267,50 +2267,47 @@ html body #app #threadDock#threadDock .dock-find .dock-all:not([hidden]):not(#a)
 html body #app #threadDock#threadDock:not([hidden]):not(#a){border-left:0 !important;}
 }
 
-html body #app .task-card:not(.rd-plan,#a#a){display:grid !important;grid-template-columns:40px minmax(0,1fr) !important;gap:0 14px !important;box-sizing:border-box !important;width:100% !important;max-width:440px !important;margin:0 !important;padding:16px !important;border:0 !important;border-radius:var(--v3-radius-panel) !important;background:var(--v3-glass) !important;box-shadow:var(--v3-shadow-glass) !important;color:var(--v3-text-primary) !important;text-align:left !important;}
-html body #app .task-card:not(.rd-plan,#a#a) :is(p,header,footer,.task-main,.task-line){min-width:0 !important;min-height:0 !important;height:auto !important;max-width:100% !important;margin:0 !important;padding:0 !important;border:0 !important;}
-html body #app .task-card:not(.rd-plan,#a#a) header{display:flex !important;flex-wrap:nowrap !important;align-items:baseline !important;gap:12px !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-name{flex:0 1 auto !important;min-width:0 !important;height:auto !important;min-height:0 !important;margin:0 auto 0 0 !important;padding:0 !important;overflow:hidden !important;border:0 !important;border-radius:4px !important;background:transparent !important;box-shadow:none !important;color:var(--v3-text-primary) !important;font:600 14px/22px var(--sans) !important;text-align:left !important;text-overflow:ellipsis !important;white-space:nowrap !important;cursor:pointer !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a){display:flex !important;flex-direction:column !important;gap:0 !important;box-sizing:border-box !important;width:100% !important;max-width:440px !important;margin:0 !important;padding:20px !important;border:0 !important;border-radius:var(--v3-radius-panel) !important;background:var(--v3-glass) !important;box-shadow:var(--v3-shadow-glass) !important;color:var(--v3-text-primary) !important;text-align:left !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>:is(p,header,footer){min-width:0 !important;min-height:0 !important;height:auto !important;max-width:100% !important;margin:0 !important;padding:0 !important;border:0 !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header{display:flex !important;flex-wrap:nowrap !important;align-items:center !important;justify-content:space-between !important;gap:16px !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header>:is(.task-name,strong){flex:0 1 auto !important;min-width:0 !important;height:auto !important;min-height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;border:0 !important;border-radius:4px !important;background:transparent !important;box-shadow:none !important;color:var(--v3-text-primary) !important;font:600 15px/24px var(--sans) !important;text-align:left !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+html body #app .task-card:not(.rd-plan,#a#a) .task-name{cursor:pointer !important;}
 html body #app .task-card:not(.rd-plan,#a#a) .task-name:hover{color:var(--v3-text-link) !important;}
 html body #app .task-card:not(.rd-plan,#a#a) .task-name:focus-visible{outline:2px solid var(--v3-border-focus) !important;outline-offset:2px !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .rw-status{flex:none !important;margin:0 !important;font:500 13px/20px var(--sans) !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-about{overflow:hidden !important;color:var(--v3-text-secondary) !important;font:400 13px/20px var(--sans) !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-main>.task-line{margin-top:2px !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-line{display:flex !important;flex-wrap:wrap !important;gap:0 12px !important;color:var(--v3-text-tertiary) !important;font:400 13px/20px var(--sans) !important;font-variant-numeric:tabular-nums !important;overflow-wrap:anywhere !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-line>.is-bad{display:-webkit-box !important;overflow:hidden !important;color:var(--v3-status-danger) !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;}
-html body #app .task-card:not(.rd-plan,#a#a) .task-main>footer{display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;gap:8px !important;margin-top:12px !important;}
-html body #app .task-card:not(.rd-plan,#a#a) footer .rw-btn{flex:none !important;box-sizing:border-box !important;height:32px !important;min-height:32px !important;margin:0 !important;padding:0 14px !important;font:500 13px/20px var(--sans) !important;}
-html body #app .task-card:not(.rd-plan,#a#a) footer [data-rw=taskResult][aria-pressed=true]{background:var(--v3-bg-selected) !important;color:var(--v3-action-primary) !important;box-shadow:inset 0 0 0 1px var(--v3-border-strong) !important;}
-
-html body #app .task-ring:not(#a#a){position:relative !important;display:grid !important;place-items:center !important;width:40px !important;height:40px !important;margin-top:2px !important;color:var(--v3-action-primary) !important;}
-html body #app .task-ring:not(#a#a)>svg{display:block !important;grid-area:1/1 !important;width:40px !important;height:40px !important;fill:none !important;stroke:currentColor !important;stroke-width:2 !important;stroke-linecap:round !important;stroke-linejoin:round !important;}
-html body #app .task-ring:not(#a#a) circle{stroke-width:3 !important;stroke-linecap:butt !important;}
-html body #app .task-ring:not(#a#a) .is-rail{stroke:var(--v3-border-default) !important;}
-html body #app .task-ring:not(#a#a)>b{grid-area:1/1 !important;font:600 12px/16px var(--sans) !important;font-variant-numeric:tabular-nums !important;}
-html body #app .task-ring:not(#a#a)>b>i{font:500 10px/16px var(--sans) !important;}
-html body #app .task-ring:not(#a#a)[data-tone=ok]{color:var(--v3-status-success) !important;}
-html body #app .task-ring:not(#a#a)[data-tone=warn]{color:var(--v3-status-warning) !important;}
-html body #app .task-ring:not(#a#a)[data-tone=error]{color:var(--v3-status-danger) !important;}
-html body #app .task-ring:not(#a#a)[data-tone=neutral]{color:var(--v3-text-tertiary) !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header>.rw-status{flex:none !important;margin:0 !important;padding:0 10px !important;border-radius:12px !important;background:color-mix(in srgb,currentColor 10%,transparent) !important;font:500 12px/24px var(--sans) !important;font-variant-numeric:tabular-nums !important;white-space:nowrap !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>:is(.task-about,.rw-hint){display:-webkit-box !important;margin-top:8px !important;overflow:hidden !important;color:var(--v3-text-secondary) !important;font:400 13px/20px var(--sans) !important;overflow-wrap:anywhere !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button){display:flex !important;align-items:flex-start !important;gap:8px !important;margin-top:12px !important;padding:8px 12px !important;border-radius:var(--v3-radius-control) !important;background:var(--v3-bg-subtle) !important;box-sizing:border-box !important;width:100% !important;height:auto !important;min-height:36px !important;border:0 !important;box-shadow:none !important;text-align:left !important;color:var(--v3-text-primary) !important;font:400 13px/20px var(--sans) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>button.task-note{cursor:pointer !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>button.task-note:hover{background:var(--v3-bg-selected) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>button.task-note:focus-visible{outline:2px solid var(--v3-border-focus) !important;outline-offset:2px !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)>svg{flex:none !important;width:16px !important;height:16px !important;margin-top:2px !important;fill:none !important;stroke:currentColor !important;stroke-width:1.6 !important;stroke-linecap:round !important;stroke-linejoin:round !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)>span{display:-webkit-box !important;min-width:0 !important;overflow:hidden !important;overflow-wrap:anywhere !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)[data-kind=ok]>svg{color:var(--v3-status-success) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)[data-kind=bad]{background:var(--v3-status-danger-bg) !important;color:var(--v3-status-danger) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)[data-kind=need]>svg{color:var(--v3-status-warning) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)[data-kind=part]>svg{color:var(--v3-status-danger) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>.task-note:is(p,button)[data-kind=stop]{background:var(--v3-bg-surface) !important;color:var(--v3-text-secondary) !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header>.rw-status[data-tone=ok]{background:var(--v3-status-success-bg) !important;color:var(--v3-status-success) !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header>.rw-status[data-tone=warn]{background:var(--v3-status-warning-bg) !important;color:var(--v3-status-warning) !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>header>.rw-status[data-tone=error]{background:var(--v3-status-danger-bg) !important;color:var(--v3-status-danger) !important;}
+html body #app .task-card:not(.rd-plan,#a#a)>header>.rw-status[data-tone=run]{background:var(--v3-bg-selected) !important;color:var(--v3-action-primary) !important;}
+body[data-route=chat] #view#view .turn-ai .turn-b>[data-kind]:has(>:is(.task-card,.watch-chat-card)){margin-top:4px !important;}
+html body #app .task-card:not(.rd-plan,#a#a)[data-state=已停止]{background:var(--v3-bg-subtle) !important;box-shadow:0 0 0 1px var(--v3-border-default) !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>footer{display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;gap:8px !important;margin-top:20px !important;}
+html body #app :is(.task-card:not(.rd-plan),.watch-chat-card):not(#a#a)>footer .rw-btn{flex:none !important;box-sizing:border-box !important;height:32px !important;min-height:32px !important;margin:0 !important;padding:0 16px !important;font:500 13px/20px var(--sans) !important;}
+html body #app .task-card:not(.rd-plan,#a#a) footer [data-rw=taskResult][aria-pressed=true]{background:var(--v3-bg-surface) !important;color:var(--v3-action-primary) !important;box-shadow:inset 0 0 0 1.5px var(--v3-action-primary) !important;}
 body[data-route=chat] #view#view .turn-ai [data-kind=virtualCell]:has(>.task-card){padding:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important;}
 
-#threadDock#threadDock [data-list=tasks]>ul{display:grid !important;gap:12px !important;padding:12px !important;}
+#threadDock#threadDock [data-list=tasks]>ul{display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:12px !important;padding:12px !important;}
 #threadDock#threadDock[data-list=tasks]:not(.no-view) .dock-main{grid-template-columns:300px minmax(0,1fr) !important;}
-html body #app #threadDock .task-card:not(.rd-plan,#a#a){max-width:none !important;padding:14px !important;background:var(--v3-bg-surface) !important;box-shadow:0 0 0 1px var(--v3-border-default) !important;cursor:pointer !important;}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a){max-width:none !important;padding:16px !important;background:var(--v3-bg-surface) !important;box-shadow:0 0 0 1px var(--v3-border-default) !important;cursor:pointer !important;}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a)[data-state=已停止]{background:var(--v3-bg-subtle) !important;}
+html body #app #threadDock .task-card:not(.rd-plan,#a#a) footer .rw-btn.primary[data-rw=taskResult]:not([aria-pressed=true]){background:var(--v3-bg-selected) !important;color:var(--v3-text-selected) !important;}
 html body #app #threadDock .task-card:not(.rd-plan,#a#a):hover{box-shadow:0 0 0 1px var(--v3-border-strong) !important;}
 #threadDock#threadDock .rw-status[data-tone=ok]{color:var(--v3-status-success) !important;}
 #threadDock#threadDock .rw-status[data-tone=run]{color:var(--v3-status-running) !important;}
 #threadDock#threadDock .rw-status[data-tone=warn]{color:var(--v3-status-warning) !important;}
 #threadDock#threadDock .rw-status[data-tone=error]{color:var(--v3-status-danger) !important;}
-html body #app #threadDock .task-card:not(.rd-plan,#a#a) .task-about{display:-webkit-box !important;white-space:normal !important;-webkit-box-orient:vertical !important;-webkit-line-clamp:2 !important;}
-
-#view#view#view .turn-ai .watch-chat-card{box-sizing:border-box !important;max-width:440px !important;padding:16px !important;}
-#view#view#view .watch-chat-card>header{display:flex !important;flex-wrap:nowrap !important;align-items:baseline !important;justify-content:space-between !important;gap:12px !important;margin:0 !important;}
-#view#view#view .watch-chat-card>header strong{min-width:0 !important;overflow:hidden !important;font:600 14px/22px var(--sans) !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
-#view#view#view .watch-chat-card>header .rw-status{flex:none !important;font:500 13px/20px var(--sans) !important;}
-#view#view#view .watch-chat-card>.rw-hint{margin:0 !important;font:400 13px/20px var(--sans) !important;}
-html body #app #view .watch-chat-card:not(#a#a)>footer{display:flex !important;flex-wrap:wrap !important;justify-content:flex-start !important;gap:8px !important;margin:12px 0 0 !important;padding:0 !important;border:0 !important;}
-html body #app #view .watch-chat-card:not(#a#a)>footer .rw-btn{box-sizing:border-box !important;height:32px !important;min-height:32px !important;margin:0 !important;padding:0 14px !important;font:500 13px/20px var(--sans) !important;}
 html body #app #view#view .batch-head .rw-btn:not(.primary,:disabled):hover,
 html body #app :is(.task-card,.watch-chat-card):not(#a#a) footer .rw-btn:not(.primary,[aria-pressed=true]):hover{background:#ccd9e3 !important;}
 
