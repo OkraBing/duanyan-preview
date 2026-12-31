@@ -8617,7 +8617,7 @@ document.documentElement.setAttribute('data-mvp-skin','graphite');
   NAV.length=0;
   NAV.push(['A','研究',A],['B','',[]],['C','资源',C]);
   
-  NAVNAME.batchdetail='批量任务';
+  NAVNAME.batchdetail='任务详情';
 
   NAV_PARENT.batchdetail='batchjobs';
   /* 完整版里定时任务挂在工作台底下，所以侧栏会把工作台也标成当前页。
@@ -8671,7 +8671,7 @@ let MV_BATCH=[
  {id:'b2',n:'Barnase 界面残基扫描',k:'protein',st:'done',tool:'结构预测',
   all:96,done:96,fail:0,at:'昨天 14:05',from:'结合界面上哪几个残基最保守',
   note:'界面上每个位点各跑一次'},
- {id:'b3',n:'同源序列批量检索',k:'protein',st:'queued',tool:'同源检索',
+ {id:'b3',n:'同源序列检索',k:'protein',st:'queued',tool:'同源检索',
   all:48,done:0,fail:0,at:'今天 11:20',from:'检索同源序列',
   note:'48 条序列各查一次同源'},
  {id:'b5',n:'K562 扰动预测对基线',k:'vcell',st:'partial',tool:'虚拟细胞',
@@ -8868,7 +8868,8 @@ function retryRun(r,items=r.entries){
   const entries=items.filter(e=>e.status==='失败').map(e=>({...e,status:'完成',reason:''}));
   if(!entries.length)return null;
   const retry=record({name:r.name,session:r.session,batch:r.batch,plan:r.plan,parent:r.id,source:'重试',entries,state:'已完成',scope:r.scope});
-  if(liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败的条目已重试完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
+  // 任务的重试并回原来那张卡片；定时执行的重试另起一条回答。
+  if(!r.batch&&liveThread(r.session))convOf(r.session).push({role:'ai',text:'失败的条目已重试完成。',cards:[{t:'reviewRun',id:uid('card'),run:retry.id}]});
   save();return retry;
 }
 const liveThread=id=>!!id&&SESSIONS.some(s=>s.id===id);
@@ -9056,17 +9057,9 @@ function outputPreview(r,compact=false){
 function runSummary(r){
   return count(r,'完成')+' 份完成 · '+count(r,'失败')+' 份失败'+(count(r,'输入有误')?' · '+count(r,'输入有误')+' 份输入有误':'')+(count(r,'等待')?' · '+count(r,'等待')+' 份等待':'');
 }
-function runCard(r){
-  if(!r)return hint('本次运行的本地记录暂不可用。');
-  if(r.artifact)return outputPreview(r)+btn('查看任务','run',r.id);
-  return '<section class="rw-run-card"><small>'+(executionType(r)||'任务')+'</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.state==='待补充'?(r.need||'仍需补充一份输入文件或示例文件清单。'):runSummary(r))+
-    btn('查看任务','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
-}
-CARD.reviewRun=c=>runCard(getRun(c.run));
-function executionType(r){return r.plan?'定时任务':r.batch?'批量任务':'';}
+function executionType(r){return r.plan?'定时任务':'任务';}
 function runTable(records){
-  if(!records.length)return hint('暂无匹配的运行。可调整筛选条件，或从对话发起任务。');
+  if(!records.length)return hint('暂无执行记录。');
   return table(['执行记录 / 时间','任务类型','已完成 / 总数','状态'],records.slice().sort((a,b)=>b.at-a.at).map(r=>
     '<tr data-rw-row="'+esc(r.id)+'">'+[
       btn(r.name,'run',r.id,'link')+'<small>'+stamp(r.at)+' · '+esc(r.id)+'</small>',esc(executionType(r))+(r.parent?' · 重试':''),
@@ -9092,8 +9085,10 @@ function sortTasks(list,needFirst){
   const rank=r=>['待处理','进行中'].indexOf(stateGroup(r.state))+1||3,time=new Map(list.map(r=>[r.id,taskTime(r)]));
   return list.sort((a,b)=>(needFirst?rank(a)-rank(b):0)||time.get(b.id)-time.get(a.id)||b.at-a.at);
 }
-const batchTasks=()=>runs().filter(r=>r.batch&&!r.parent).map(batchNow);
-const taskText=r=>[r.name,r.id,r.batch,batchCode(r.batch)].join(' ').toLowerCase();
+// 提交后在后台执行的才是任务；即时返回的单条回答不算，定时执行单独列。
+const isTask=r=>!r.parent&&!r.plan&&!!(r.batch||r.virtualCell);
+const batchTasks=()=>runs().filter(isTask).map(batchNow);
+const taskText=r=>[r.name,r.id,r.batch,r.batch?batchCode(r.batch):''].join(' ').toLowerCase();
 // 图标按研究领域：先看来源对话，再看名称。
 function taskIcon(r){
   const byName=[['vcell',/扰动|细胞/],['protein',/蛋白|ΔTm|残基|突变|界面/],['resist',/作物|基因|DNA|候选|评分/],['lit',/检索|文献/],['darkvirome',/病毒|vOTU/i],['sleep',/脑|神经|睡眠/]].find(([,match])=>match.test(r.name))?.[0];
@@ -9110,29 +9105,29 @@ function taskPage(){
 }
 function batchPage(){
   const records=related('batch',ui.batch),r=records.find(r=>!r.parent)||records[0];
-  if(!r)return page(btn('← 返回工作台','back')+hint('未找到该批次。'));
+  if(!r)return page(btn('← 返回工作台','back')+hint('未找到该任务。'));
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 // 没有来处可回时，定时任务的结果回到定时任务，其余回工作台。
 const backRoute=()=>ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
 function runBackLabel(){
-  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'批量任务详情'};
+  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情'};
   return '← 返回'+(names[backRoute()]||NAVNAME[backRoute()]||'工作台');
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn(runBackLabel(),'back')+hint('该运行在当前浏览器中不可用。'));
   if(r.batch)return batchRunDetail(r);
   const failed=count(r,'失败'),waiting=count(r,'等待'),child=runs().find(x=>x.parent===r.id);
-  const next=r.state==='待补充'?btn('补充文件','supply',r.id,'primary'):r.state==='排队中'?btn('开始执行','start',r.id,'primary'):r.state==='运行中'?btn('继续执行','finish',r.id,'primary'):'';
-  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试失败条目。':'')};
+  const next=r.state==='待补充'?btn('补充文件','supply',r.id,'primary'):'';
+  const message={'排队中':'正在排队。','待补充':r.need||'请补充输入文件。','已停止':'剩余条目已停止，已完成的结果仍可使用。','失败':(r.entries.find(e=>e.reason)?.reason||'没有记录失败原因')+'。'+(r.entries.some(e=>e.status==='失败')?'可重试任务，仅重新执行失败的条目。':'')};
   const actions=(r.parent?btn('查看原运行','run',r.parent):'')+
     (waiting&&['排队中','运行中','待补充'].includes(r.state)?btn('停止任务','stop',r.id):'')+
-    next+(failed?btn('重试失败条目（'+failed+'）','retry',r.id,next?'':'primary'):'');
+    next+(failed&&taskOver(r)?btn('重试任务','retry',r.id,next?'':'primary'):'');
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,r.id+' · '+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary"><div class="rw-metrics">'+[['输入文件',r.entries.length],['已完成',count(r,'完成')],['失败',failed],...(count(r,'输入有误')?[['输入有误',count(r,'输入有误')]]:[])].map(([n,v])=>'<div><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div>'+
     (message[r.state]?hint(message[r.state]):'')+'</section>'+
     '<h2>结果预览</h2>'+outputPreview(r)+'<h2>步骤与输入来源</h2><section class="rw-panel">'+hint(r.scope)+
-    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(r.batch?btn('所属批次','batch',r.batch):'')+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
+    '<p>登记输入　→　逐项检查　→　生成汇总表</p><div class="rw-actions">'+(liveThread(r.session)?btn('来源对话','thread',r.session):'')+'</div></section>'+
     '<div class="rw-section-head"><h2>输入条目</h2><input data-sample-find aria-label="查找样本编号" placeholder="查找样本编号" value="'+esc(ui.sampleQuery||'')+'"><select aria-label="条目状态" data-rw-filter="items">'+options(['全部','完成','失败','等待','已停止','输入有误'],ui.items)+'</select></div>'+
     '<div data-sample-rows>'+itemRows(r)+'</div>');
 }
@@ -9144,15 +9139,15 @@ function batchRunDetail(r){
   const history=related('batch',r.batch);
   const plan=getPlan(r.plan);
   const child=history.find(x=>x.parent===r.id);
-  const controls={'排队中':['开始执行','start'],'运行中':['继续执行','finish'],'待补充':['补充文件','supply']};
+  const controls={'待补充':['补充文件','supply']};
   const control=r.largeFasta?null:controls[r.state];
   const states=[...new Set(r.entries.map(e=>e.status))];
-  const actions=(waiting&&control?btn('停止任务','stop',r.id):'')+
+  const actions=((waiting||count(r,'运行中'))&&!taskOver(r)?btn('停止任务','stop',r.id):'')+
     (control?btn(control[0],control[1],r.id,'primary'):'')+
-    (failed?btn('重试失败条目（'+failed+'）','retry',r.id,control?'':'primary'):'');
-  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'批量任务 · ')+stamp(r.at),actions,tag(r.state))+
+    (failed&&taskOver(r)?btn('重试任务','retry',r.id,'primary'):'');
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,(r.batch?'任务编号 '+batchCode(r.batch)+' · ':'')+stamp(r.at),actions,tag(r.state))+
     '<section class="detail-summary">'+(failureText(r)?'<div class="why-list"><h2>失败原因</h2><p>'+esc(failureText(r)).replace(/\n/g,'</p><p>')+'</p></div>':'')+'<div class="detail-columns"><div><h2>任务概览</h2>'+
-    '<dl><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':esc(r.source))+'</dd></dl></div>'+
+    '<dl><dt>任务描述</dt><dd>'+esc(taskAbout(r))+'</dd><dt>输入范围</dt><dd>'+esc(r.scope)+'</dd><dt>来源</dt><dd>'+(liveThread(r.session)?'对话「'+btn(threadTitleOf(r.session),'thread',r.session,'link')+'」':r.session?'来源对话已删除':'无来源对话')+'</dd></dl></div>'+
     '<div class="detail-progress"><div><h2>执行进度</h2><span>已结束 '+terminal+' / '+r.entries.length+' 条</span></div>'+
     '<progress aria-label="执行进度" max="'+Math.max(1,r.entries.length)+'" value="'+terminal+'" style="--failed:'+(terminal?Math.round(failed/terminal*100):0)+'%'+(r.state==='失败'?'':';--bad:#D39A3A')+'"></progress>'+
     hint(states.map(s=>s+' '+count(r,s)+' 条').join(' · '))+'</div></div>'+
@@ -9173,7 +9168,7 @@ function entryResultText(r,e){
   if(r.teachingMethod==='extend')return short(e.seq+'TACGGTAC');
   if(r.teachingMethod==='design')return short('GGGGSGGGGSGS');
   if(r.teachingMethod==='protein')return e.seq.length+' aa，含 '+new Set(e.seq).size+' 种氨基酸';
-  return e.score!=null?'得分 '+esc(e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
+  return e.score!=null?esc((r.metric||'得分')+' '+e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
 }
 function itemRows(r){
   const scored=batchScored(r),filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
@@ -9495,10 +9490,10 @@ const exampleTraceSteps={
     {n:'生成 FASTA',d:'核对输出记录和下载文件。',k:'out',det:{
       out:'DNA_continuation_100bp.fasta · 1 条 · 100 bp'}}],
   'example-batch-score':[
-    {n:'核对批量输入',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
+    {n:'核对输入文件',d:'读取三个 FASTA 文件的名称和大小，合计 518 MB。',k:'ctx',det:{
       args:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'}},
     {n:'提交评分任务',d:'为每个文件建立评分条目并加入同一任务。',k:'out',det:{
-      out:'批次条目  3\n状态  运行中'}},
+      out:'条目  3\n状态  运行中'}},
     {n:'返回执行进度',d:'关联任务详情，显示已提交文件的处理状态。',k:'out',det:{
       out:'进度可在对话里的任务卡片或「工作台」查看。'}}],
   'example-completed-fasta':[
@@ -9705,18 +9700,18 @@ function formDialog(name,html,submit,callback){
 }
 function batchWizard(thread='',text=''){
   const names=weekInputs().slice(0,5).map(e=>e.name).join('\n');
-  formDialog('新建批量任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
+  formDialog('新建任务',field('处理方式','<select name="method"><option>文件质量检查</option></select>')+
     field('输入清单（每行一个 CSV、TSV 或 TXT 文件名）','<textarea required rows="5" name="items">'+names+'</textarea>'), '预览条目',v=>{
     const all=v.items.split(/\r?\n/).map(n=>n.trim()).filter(Boolean),seen=new Set();
     const list=all.map(n=>{const valid=/\.(csv|tsv|txt)$/i.test(n)&&!seen.has(n);seen.add(n);return {name:n,valid};}),valid=list.filter(e=>e.valid);
-    const d=formDialog('确认批次',hint('有效 '+valid.length+' 项 · 无效 '+(all.length-valid.length)+' 项。仅提交有效条目。')+
-      table(['输入','校验'],list.map(e=>tr([esc(e.name),e.valid?'有效':'格式不支持或名称重复'])))+field('批次名称','<input required name="name" value="文件质量批量检查">'), '提交批次',v2=>{
+    const d=formDialog('确认任务',hint('有效 '+valid.length+' 项 · 无效 '+(all.length-valid.length)+' 项。仅提交有效条目。')+
+      table(['输入','校验'],list.map(e=>tr([esc(e.name),e.valid?'有效':'格式不支持或名称重复'])))+field('任务名称','<input required name="name" value="文件质量检查">'), '提交',v2=>{
       if(!valid.length)return;
       if(thread){acceptMessage(text);}
       const r=record({name:v2.name,source:'批量执行',batch:uid('BATCH'),session:thread,entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'});
       r.tool=v.method;
-      if(thread)push({role:'ai',text:'批次已加入队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
-      else homeThread(r,'批次已加入队列，共 '+valid.length+' 项。');
+      if(thread)push({role:'ai',text:'任务已加入队列。',cards:[{t:'reviewRun',id:uid('card'),run:r.id}]});
+      else homeThread(r,'任务已加入队列，共 '+valid.length+' 项。');
       save();if(thread)render();else showRun(r.id);
     });d.querySelector('button.primary').disabled=!valid.length;
   });
@@ -9739,7 +9734,7 @@ const noticeReads=runState.noticeReads||=Object.fromEntries(
 function noticeIsRead(r){return noticeReads[r.id]===r.state;}
 function markNoticeRead(r){noticeReads[r.id]=r.state;}
 V.runview=runDetail;V.tasklist=taskPage;V.batchdetail=batchPage;
-NAVNAME.runview='运行详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
+NAVNAME.runview='任务详情';NAV_ROUTE.runview=NAV_ROUTE.runnotices=1;
 inboxUnread=()=>noticeRuns().filter(r=>!noticeIsRead(r)).length;
 atPick=function(i){
   const item=AT.list[i];if(!item?.k.startsWith('review-tool:'))return;
@@ -9753,7 +9748,10 @@ function openOutput(r){if(r.virtualCell){showRun(r.id);return;}const d=formDialo
 function csvCell(s){let v=String(s??'');if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
 function outputBlob(r){
 
-  const data=[['文件 / 条目','输入版本','记录数（条）','检查结果'],...r.entries.filter(e=>e.status==='完成').map(e=>[e.name,e.version,e.records,'通过'])];
+  // 只列有数据的列；失败的条目一起列出来，写明原因。
+  const over=r.entries.filter(e=>['完成','失败','输入有误'].includes(e.status)),has=k=>over.some(e=>e[k]!=null&&e[k]!=='');
+  const cols=[['文件 / 条目',e=>e.name],['输入版本',e=>e.version],['状态',e=>stateName(e.status)],has('score')&&[r.metric||'得分',e=>e.score],has('records')&&['记录数（条）',e=>e.records],has('reason')&&['失败原因',e=>e.reason]].filter(Boolean);
+  const data=[cols.map(c=>c[0]),...over.map(e=>cols.map(c=>c[1](e)))];
   let body='\uFEFF'+data.map(row=>row.map(csvCell).join(',')).join('\r\n'),type='text/csv;charset=utf-8';
   if(r.format==='report'){body='# '+r.name+'\n\n'+reportBody(r)+'\n\n来源运行 '+r.id+'\n'+r.entries.map(e=>e.name+' · '+e.version).join('\n');type='text/markdown;charset=utf-8';}
   if(r.format==='chart'){body=chartBody(r);type='image/svg+xml;charset=utf-8';}
@@ -9788,7 +9786,7 @@ const actions={
     const [id,index]=key.split('/'),r=getRun(id),e=r.entries[index];
     if(e.status!=='失败')return;
     const retry=retryRun(r,[e]);
-    if(retry)showRun(retry.id);
+    if(retry){if(S.route==='chat')render();else showRun(retry.id);toast('已重试，执行完成');}
   },
   // 下载集中在一个菜单里：结果文件、整张明细表、没成功的条目。
   batchDownload:id=>{
@@ -9812,10 +9810,10 @@ const actions={
   back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
-  retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
-  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='已停止');r.state='已停止';save();render();}),
+  retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){if(S.route==='chat')render();else showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
+  stop:id=>formDialog('停止任务',hint('仅停止尚未完成的条目。已完成的结果与失败记录将保留。'),'确认停止',()=>{const r=getRun(id);r.entries.filter(e=>['等待','运行中'].includes(e.status)).forEach(e=>e.status='已停止');r.state='已停止';r.ended=Date.now();save();render();}),
   supply:id=>{const r=getRun(id);if(r.need){while(r.entries.length<2)r.entries.push({name:'matrix_'+(r.entries.length+1)+'.csv',version:'示例 v1',status:'等待',records:null});delete r.need;}else if(!r.entries.length)r.entries=weekInputs().slice(0,3);r.entries.forEach(e=>{if(e.status!=='完成')e.status='等待';});r.scope='示例文件清单 v1';r.state='排队中';save();render();},
-  start:id=>{getRun(id).state='运行中';save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';save();render();},
+  start:id=>{const r=getRun(id);r.state='运行中';r.started=Date.now();save();render();},finish:id=>{const r=getRun(id);r.entries.filter(e=>e.status==='等待').forEach(e=>e.status='完成');r.state=count(r,'失败')?'部分成功':'已完成';r.ended=Date.now();save();render();},
   moreItems:()=>{ui.limit=(ui.limit||30)+50;render();},ref:id=>referenceOutput(getRun(id)),download:id=>exportOutput(batchNow(getRun(id))),output:id=>openOutput(getRun(id)),thread:selectThread,
   refDataset:id=>{const d=dsFind(id)?.d;if(d)addRef({id,name:d.name||d.n||id,version:d.fp||d.at||'v1',catalog:d.st!=='pub'});},
   removeRef:id=>{runState.refs[sid()]=(runState.refs[sid()]||[]).filter(x=>x.id!==id);save();render();},
@@ -9829,6 +9827,8 @@ function toggleDrawer(open){
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-rw]'),row=e.target.closest('[data-rw-row]');
+  // 连点时，卡片已经换成新状态，第二下会落到换上来的按钮上，所以只认第一下。
+  if(action&&e.detail>1&&action.closest('.task-card footer')){e.preventDefault();e.stopPropagation();return;}
   if(action){e.preventDefault();e.stopPropagation();if(action.closest('.rw-dialog')&&['ref','run'].includes(action.dataset.rw))action.closest('dialog').close();actions[action.dataset.rw]?.(action.dataset.id,action);return;}
   if(row&&!e.target.closest('button,a,input')){showRun(row.dataset.rwRow);return;}
   // 窄屏上，侧栏里任何会换页的入口点完都收起抽屉，焦点交回正文，不用再点一次空白
@@ -10124,7 +10124,7 @@ function teachingBatchDialog(method='protein',initial='',thread=sid()){
   if(!available(method))return toast('对应的工具已停用，可在「工具」中重新启用。');
   const sample=method==='design'?[{name:'需求 A',seq:'设计一条 12 aa 的教学连接肽'}]:method==='protein'?teachingPeptides:teachingWindows;
   const raw=initial||sample.map(x=>'>'+x.name+'\n'+x.seq).join('\n');
-  const d=formDialog('确认批量分析',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
+  const d=formDialog('确认任务',field('操作','<select name="method">'+Object.entries(batchLabels).filter(([k])=>available(k)).map(([k,v])=>'<option value="'+k+'" '+(k===method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
     field('上传 FASTA、CSV 或 TSV','<input type="file" data-seq-file accept=".fa,.fasta,.faa,.fna,.csv,.tsv,.txt">')+
     field('输入记录','<textarea required name="records" rows="6">'+esc(raw)+'</textarea>')+
     '<div class="rw-form-row">'+field('编号列（从 1 开始）','<input name="idcol" type="number" min="1" value="1">')+field('序列列','<input name="seqcol" type="number" min="1" value="2">')+'</div><div data-preflight></div>','仅运行有效项',v=>{
@@ -10153,7 +10153,7 @@ function planBatch(text,method,records='',fromCard=false){
   if(!records&&method==='quality')records=files.join('\n');
   const given=!!records;
   if(fromCard)push({role:'me',text});else{acceptMessage(text);S.askFiles=[];}
-  push({role:'ai',text:given?'请核对本批输入，提交后可在此处查看进度。':'未收到输入清单，已填入示例。可替换为你的数据，或直接提交。',
+  push({role:'ai',text:given?'请核对输入，提交后可在此处查看进度。':'未收到输入清单，已填入示例。可替换为你的数据，或直接提交。',
     cards:[{t:'batchPlan',id:uid('plan'),method,records:records||planSample(method)}]});
   save();keepNow();render();
 }
@@ -10174,7 +10174,7 @@ const findBatchPlan=id=>{for(const m of convOf()){const i=(m.cards||[]).findInde
 CARD.batchPlan=c=>{
   const allowed=k=>k==='quality'||k===c.method||pluginEnabled(['extend','score'].includes(k)?'resist':'protein');
   const submit=btn('提交','planSubmit',c.id,'primary');
-  return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>批量任务</h3>'+
+  return '<section class="rw-run-card batch-plan" data-plan="'+esc(c.id)+'"><h3>核对输入</h3>'+
     field('处理方式','<select data-plan-method>'+Object.entries(planLabels).filter(([k])=>allowed(k)).map(([k,v])=>'<option value="'+k+'" '+(k===c.method?'selected':'')+'>'+v+'</option>').join('')+'</select>')+
     field(c.method==='quality'?'文件名，每行一个':'输入记录（FASTA、CSV 或 TSV）','<textarea data-plan-records rows="6" spellcheck="false">'+esc(c.records)+'</textarea>')+
     '<div data-plan-check aria-live="polite">'+planCheck(c)+'</div>'+
@@ -10200,7 +10200,7 @@ actions.planSubmit=id=>{
   const found=findBatchPlan(id);if(found?.c.t!=='batchPlan')return;
   const {m,i,c}=found,rows=planRows(c),valid=rows.filter(e=>!e.reason);if(!valid.length)return;
   const r=c.method==='quality'?
-    record({name:'文件质量批量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
+    record({name:'文件质量检查',source:'批量执行',batch:uid('BATCH'),session:sid(),entries:valid.map(e=>({name:e.name,version:'v1',status:'等待',records:null})),scope:'已确认的文件清单',state:'排队中'}):
     makeTeachingBatch(c.method,readSequenceRows(c.records),sid());
   r.tool=planLabels[c.method];
   m.text='已提交 '+valid.length+' 项'+(rows.length>valid.length?'，'+(rows.length-valid.length)+' 项无效未运行':'')+'。';
@@ -10215,7 +10215,7 @@ outputPreview=function(r,compact){
     table(['样本','输入快照','结果'],r.entries.map(e=>tr([esc(e.name),short(e.seq),esc(e.reason||e.status)])))+
     (r.teachingMethod==='score'?btn('切换分数排序','scoreOrder',r.id)+table(['候选','长度','参与评分','平均对数似然'],(r.scoreOrder?rows.sort((a,b)=>a.score-b.score):rows.sort((a,b)=>b.score-a.score)).map(e=>tr([esc(e.name),e.seq?.length??'—',e.seq?.length?e.seq.length-1:'—',e.score??'—'])))+hint('分数表示该教学窗口在示例模型下的平均对数似然。'):hint(r.artifact.body))+
     '<footer>'+btn('下载已完成的结果','download',r.id)+btn('下载问题清单','issues',r.id)+
-    (r.entries.some(e=>e.status==='失败')?btn('重试失败条目','sampleRetry',r.id):'')+'</footer></section>';
+    (r.entries.some(e=>e.status==='失败')?btn('重试任务','sampleRetry',r.id):'')+'</footer></section>';
 };
 actions.issues=id=>{const r=getRun(id);exportOutput({entries:[],artifact:{file:id+'-issues.txt',body:r.entries.filter(e=>e.reason).map(e=>e.name+' · '+e.reason).join('\n')}});};
 actions.scoreOrder=id=>{getRun(id).scoreOrder=!getRun(id).scoreOrder;render();};
@@ -10224,7 +10224,7 @@ actions.sampleRetry=id=>{
   r.state=r.entries.some(e=>e.reason)?'部分成功':'已完成';batchProduct(r);save();render();toast('已重试 '+redone+' 条，全部完成');
 };
 const oldRetry=actions.retry;actions.retry=id=>getRun(id)?.teachingMethod?actions.sampleRetry(id):oldRetry(id);
-const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建批次',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
+const oldCreateBatch=actions.createBatch;actions.createBatch=()=>formDialog('新建任务',field('处理方式','<select name="method"><option value="protein">蛋白质组成解读</option><option value="design">教学连接肽设计</option><option value="score">候选评分</option><option value="extend">教学窗口续写</option><option value="quality">文件质量检查</option></select>'),'选择输入',v=>v.method==='quality'?oldCreateBatch():teachingBatchDialog(v.method));
 const previousSend=agentSend;
 agentSend=function(){
   const text=(document.querySelector('#ask')?.value||S.ask||'').trim();
@@ -10379,7 +10379,7 @@ document.addEventListener('change',event=>{
 });
 collectionRows=function(rows){
   if(!rows.length)return priorRows(rows);
-  return '<div class="favorite-batch-action" hidden>'+btn('+创建批量任务','selectedWindows','','link')+'</div>'+table(['选择','名称','简介','序列','来源对话','操作'],rows.map(([id,d])=>{
+  return '<div class="favorite-batch-action" hidden>'+btn('创建任务','selectedWindows','','link')+'</div>'+table(['选择','名称','简介','序列','来源对话','操作'],rows.map(([id,d])=>{
     const file=d.versions.at(-1),sequence=file.body?.startsWith('>')?file.body.split('\n').slice(1).join(''):'';
     const conversation=SESSIONS.find(s=>s.id===(d.session||getRun(d.run)?.session));
     return tr([
@@ -10574,9 +10574,9 @@ replyBody=m=>{
   const a=r.artifact;
   if(r.teachingMethod){
     const done=count(r,'完成'),failed=count(r,'失败'),invalid=count(r,'输入有误');
-    const parts=['本批共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
+    const parts=['共 '+r.entries.length+' 条记录，已完成 '+done+' 条。'];
     if(invalid){const e=r.entries.find(e=>e.status==='输入有误');parts.push(e.name+' '+e.reason+'，已跳过。');}
-    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试失败条目。');
+    if(failed)parts.push(r.entries.filter(e=>e.status==='失败').map(e=>e.name).join('、')+' 未完成，可重试任务。');
     if(r.teachingMethod==='extend'&&done)parts.push('每条已完成的序列均新增 8 个碱基，下载的 FASTA 保留原编号。');
     return esc(parts.join(''));
   }
@@ -10591,17 +10591,6 @@ replyBody=m=>{
   return esc(m.text);
 };
 BARE.reviewRun=true;
-CARD.reviewRun=c=>{
-  const r=getRun(c.run);
-  if(!r?.artifact)return runCard(r);
-  const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
-  // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
-  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看任务','run',r.id,'link')+'</div>';
-  const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
-  return figures+'<div class="conversation-file-actions">'+
-    
-    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看任务','run',r.id,'link')+'</div>';
-};
 
 const miniBrief=`**设计目标**：设计一个全新的、热稳定性显著的微蛋白（mini-protein），用于在工业酶催化条件下（70°C、pH 6.0–8.0）可逆地结合钙离子 [Ca²⁺]，并作为支架参与一个感知细胞内钙信号的水凝胶交联网络。
 
@@ -10832,7 +10821,7 @@ function makeFastaRun(session,name='作物材料抗病效果评分与排序'){
   r.largeFasta=true;r.tool='CENO';return r;
 }
 function fastaResponse(r){
-  return {role:'ai',text:'这三个 FASTA 文件分别为 168、214 和 136 MB。我已把它们放进同一个批量评分任务，开始逐份处理。完成后，三份材料会按模拟得分从高到低排列。你可以在这里看进度，也可以从任务列表打开这个批次。',usedTools:['CENO'],cards:[{t:'reviewRun',run:r.id,id:uid('card')}]};
+  return {role:'ai',text:'这三个 FASTA 文件分别为 168、214 和 136 MB。我已提交评分任务，开始逐份处理。完成后，三份材料会按模拟得分从高到低排列。',usedTools:['CENO'],cards:[{t:'reviewRun',run:r.id,id:uid('card')}]};
 }
 if(!runState.largeFastaExample){
   const s=SESSIONS.find(s=>s.id===fastaSession);
@@ -10864,7 +10853,7 @@ function fastaProgress(r){
   if(count(r,'完成')===done)return;
   r.entries.slice(0,done).forEach((entry)=>{entry.status='完成';scoreFastaEntry(entry);});
   if(done===3){
-    r.state='已完成';
+    r.state='已完成';r.ended=r.started+135000;
     r.artifact=fastaScoreArtifact(r);
   }
   save();
@@ -10891,18 +10880,6 @@ if(!runState.completedFastaExample){
   if(group){group.members.splice(group.members.indexOf(fastaSession)+1,0,id);LS.set('chat_groups',chatGroups);}
   runState.completedFastaExample=true;save();keepNow();
 }
-function fastaTask(r,detail=false){
-  fastaProgress(r);
-  const done=count(r,'完成'),ranked=done===3;
-  const entries=ranked?[...r.entries].sort((a,b)=>b.score-a.score):r.entries;
-  return '<section class="rw-run-card fasta-task" data-fasta-task="'+esc(r.id)+'">'+'<header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
-    (ranked?'':'<progress max="3" value="'+done+'" aria-label="已完成文件"></progress>')+hint('已完成 '+done+' / 3 个文件 · 共 518 MB')+
-    table(ranked?['排名','文件','加权总分']:['文件','大小','状态'],entries.map((e,i)=>tr(ranked?[i+1,esc(e.name),'<span class="fasta-score"><meter min="0" max="100" value="'+e.score+'" aria-label="模拟得分"></meter><b>'+e.score+'</b></span>']:[esc(e.name),e.mb+' MB',e.status==='完成'?'完成':i===done?'评分中':'等待'])))+
-    fastaRubricView(entries)+
-    (detail?(r.artifact?btn('下载评分 CSV','download',r.id):''):btn('查看任务','run',r.id,'link'))+'</section>';
-}
-const previousFastaCard=CARD.reviewRun;
-CARD.reviewRun=c=>{const r=getRun(c.run);return r?.largeFasta?fastaTask(r):previousFastaCard(c);};
 setInterval(()=>{
   for(const r of runs().filter(r=>r.largeFasta&&r.started&&r.state==='运行中')){
     const before=count(r,'完成');fastaProgress(r);
@@ -11100,11 +11077,6 @@ function virtualOutput(r){
   return '<div class="cell-result" data-output-id="'+esc(r.id)+'">'+virtualSummary()+distributionCard()+
     '<details open class="cell-file"><summary>H5AD 文件概要</summary><p><a href="'+url+'" download>'+virtualFile+'</a><br><small>256 份预测表达谱 × 8 个基因 · 3 个细胞亚型 · '+(predictedTcells.bytes/1024).toFixed(1)+' KB</small></p>'+cellExplorer('predicted')+'</details></div>';
 }
-function virtualCard(r){
-  return '<div class="cell-run"><strong>药物扰动预测</strong>'+tag(r.state)+btn('查看任务','run',r.id,'link')+'</div>'+
-    (r.state==='已完成'?virtualOutput(r):hint('正在生成模拟预测表达矩阵。'));
-}
-CARD.virtualCell=c=>virtualCard(getRun(c.run));
 const previousVirtualDetails=V.runview;
 V.runview=()=>{
   const r=getRun(ui.run);
@@ -11161,14 +11133,14 @@ agentSend=function(){
   const prompt=(document.querySelector('#ask')?.value||S.ask||'').trim();
   if(!pluginEnabled('vcell')||!(runState.refs[sid()]||[]).some(ref=>ref.id===virtualRef.id)||!/(药物|扰动)/.test(prompt))return previousVirtualSend();
   ensureThread(virtualName);
-  const r=virtualRun(sid(),false);
+  const r=virtualRun(sid(),false);r.started=r.at;
   push({role:'me',text:prompt,virtualInput:true});push(virtualReply(r));
   S.ask='';runState.refs[sid()]=[];runState.drafts[sid()]='';saveDrafts();save();render();
 };
 setInterval(()=>{
   const pending=runs().filter(r=>r.virtualCell&&r.state==='运行中'&&Date.now()-r.at>=2000);
   if(!pending.length)return;
-  for(const r of pending){r.state='已完成';r.entries[0].status='完成';}
+  for(const r of pending){r.state='已完成';r.ended=Date.now();r.entries[0].status='完成';}
   save();render();
 },1000);
 
@@ -11326,8 +11298,8 @@ actions.datasetTask=()=>{
   const rows=selectedDatasets();
   if(!rows.length)return;
   const sequences=rows.every(r=>r.version?.body?.startsWith('>'));
-  formDialog('批量创建任务',field('任务名称','<input name="name" required value="文件汇总">')+
-    field('处理方式','<select name="method"><option value="inventory">汇总文件清单</option>'+(sequences?'<option value="sequence">批量序列分析</option>':'')+'</select>')+
+  formDialog('创建任务',field('任务名称','<input name="name" required value="文件汇总">')+
+    field('处理方式','<select name="method"><option value="inventory">汇总文件清单</option>'+(sequences?'<option value="sequence">序列分析</option>':'')+'</select>')+
     table(['输入','版本'],rows.map(r=>tr([esc(r.ref.name),esc(r.ref.version)]))),'创建任务',v=>{
     if(v.method==='sequence'){teachingBatchDialog(rows.every(r=>runState.collection[r.id]?.kind==='蛋白质')?'protein':'score',rows.map(r=>r.version.body).join('\n'));return;}
     const entries=rows.map(r=>({name:r.ref.name,version:r.ref.version,sourceId:r.id,status:'完成'}));
@@ -11466,7 +11438,7 @@ const toolDetailContent={
     overview:'从编号或序列解读蛋白质功能，按需求设计候选，或以已有蛋白为起点比较定向改造方案。',
   },
   resist:{
-    overview:'基因序列分析支持续写、特征提取、序列评分和变异评分。批量处理材料时，可按文件查看分项得分及汇总排名。',
+    overview:'基因序列分析支持续写、特征提取、序列评分和变异评分。处理多份材料时，可按文件查看分项得分及汇总排名。',
   },
   darkvirome:{
     overview:'从组装序列和注释表，或原始双端 reads 开始，依次完成候选发现、组装与节段配对、蛋白功能注释、分类与完整度评估，最终交付基因组、序列与蛋白注释、RdRp 位点三份结果。',
@@ -11507,7 +11479,7 @@ const detailScenarios={
       researcher('如果这节课只演示一次替换的影响，该留哪一个？'),
       agentReply('留改造 B 和父候选。两条等长，只有第 4 位不同，学生可以直接算出 S 占比从 25% 变为约 33%。这个排序依据是序列组成，构象和功能还需要独立测量。')
     ]),
-    detailScene('批量解读','含多条记录的 FASTA','逐条结果与输入问题清单',[
+    detailScene('多条解读','含多条记录的 FASTA','逐条结果与输入问题清单',[
       researcher('这份课件里有三条候选。能读的先统计组成，有问题的保留编号，我晚点回头改。','linkers.fasta · 3 条记录'),
       agentReply('LNK-A 和 LNK-B 都是 12 aa。LNK-C 的第 3 位是问号，无法判断是哪一种残基。我先把这一行列出来，避免把它当成 G 计数。'),
       researcher('可以，先给前两条的结果。'),
@@ -11657,8 +11629,8 @@ const domainExperts=[
   {key:'lit',zh:'文献工具',domain:'文献',summary:'按研究问题查找论文，比较数据和方法，标明出处。',
    overview:'面向文献调研。确认研究问题和纳入条件后，按研究对象、数据来源和方法整理论文，每条结论均可追溯至原文位置。',
    duties:['说明每篇论文入选的理由','比较方法时写明所用数据和指标','结论附原文出处'],needs:'研究问题、纳入条件，或要比较的几篇论文'},
-  {key:'resist',zh:'基因测序工具',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，批量为材料排序。',
-   overview:'面向 DNA 序列分析。可续写片段、逐位评分、比较变异前后的分数，也可批量处理多份 FASTA 并按分项得分排序。',
+  {key:'resist',zh:'基因测序工具',domain:'基因测序',summary:'续写和评分 DNA 序列，比较单碱基替换，并为多份材料排序。',
+   overview:'面向 DNA 序列分析。可续写片段、逐位评分、比较变异前后的分数，也可一次处理多份 FASTA 并按分项得分排序。',
    duties:['核对位点编号与参考碱基','说明分数的计算范围和单位','区分模型分数和表型结论'],needs:'DNA 片段或 FASTA 文件，以及要比较的位点或评分细则'}
 ];
 // 页面和工具菜单里的工具按同一个顺序排。
@@ -13394,8 +13366,9 @@ function watchNotify(r){
 function watchRefresh(){
   const typing=document.activeElement?.matches?.('input,textarea,select')&&S.route!=='chat';
   if(document.querySelector('dialog[open]')||typing)return;
-  const view=document.getElementById('view'),box=()=>view.querySelector('.page-scroll')||view,top=box().scrollTop,own=view.scrollTop;
-  render();box().scrollTop=top;view.scrollTop=own;
+  const view=document.getElementById('view'),box=()=>view.querySelector('.page-scroll')||view,top=box().scrollTop,own=view.scrollTop,picking=!!view.querySelector('.task-state-filter[open]');
+  render();if(picking){const d=view.querySelector('.task-state-filter');if(d)d.open=true;} // 正在选状态时不收起下拉
+  box().scrollTop=top;view.scrollTop=own;
 }
 function watchChanged(r){
   const watching=S.route==='runview'&&ui.run===r.id||S.route==='chat'&&S.sid===r.session;
@@ -13411,14 +13384,6 @@ function watchProgress(r){
   return '<span class="watch-step">第 '+(i+1)+' / '+n+' 步 · '+esc(r.steps[i])+'</span><span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+r.step+'"><i style="width:'+(100*r.step/n).toFixed(0)+'%"></i></span>';
 }
 const watchLive=r=>'<div class="watch-live" data-watch-live="'+esc(r.id)+'">'+watchProgress(r)+'</div>';
-CARD.watchResult=c=>{
-  const r=getRun(c.run);if(!r)return hint('该执行记录已删除。');
-  const running=r.state==='运行中',again=['失败','已停止'].includes(r.state)&&runState.plans[r.plan];
-  return '<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(r.id)+'"><header><strong>'+esc(r.artifact?.file||r.snapshot?.name||r.name)+'</strong>'+tag(r.state)+'</header>'+
-    hint(r.trigger+' · '+stamp(r.at))+(running?watchLive(r):r.watchReport?'':hint(watchLine(r)))+
-    '<footer class="rw-actions">'+(r.watchReport?btn('查看详情','run',r.id,'link')+btn(isLiteraturePlan({...r.snapshot,id:r.plan})?'下载结果':'下载执行记录','download',r.id,'link'):btn('查看详情','run',r.id,'link'))+
-    (running?btn('停止','watchStop',r.id,'link'):again?btn('重新运行','watchAgain',r.id,'link'):'')+'</footer></section>';
-};
 function seedWatch(){
   const session=SESSIONS.find(item=>item.id===watchSession);
   if(runState.removedPlans?.includes(watchId))return;
@@ -13435,7 +13400,7 @@ function seedWatch(){
   seeded.push(...previous.filter(m=>(m.text?.trim()||m.cards?.length)&&!seeded.some(item=>item.role===m.role&&item.text===m.text)));
   runState.watchSeeded=true;keepNow();save();
 }
-CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(c.run||'')+'"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id,'link')+(c.run?btn('首期周报','run',c.run,'link'):'')+'</footer></section>':hint('该定时任务已删除。');};
+CARD.watchCard=c=>{const p=getPlan(c.plan);return p?'<section class="rw-panel rw-run-card watch-chat-card" data-run-card="'+esc(c.run||'')+'"><header><strong>'+esc(p.name)+'</strong>'+tag(p.enabled?'已启用':'已暂停')+'</header>'+hint(stPlan(p)+' · 北京时间')+'<footer class="rw-actions">'+btn('查看定时任务','watchOpen',p.id)+(c.run?btn('查看结果','taskResult',c.run):'')+'</footer></section>':hint('该定时任务已删除。');};
 seedWatch();
 const watchStartup=Date.now();
 // 旧版本把定时任务的结果也记成对话的新回复，现在按执行记录算，去掉重复的那一份。
@@ -13626,7 +13591,7 @@ actions.watchThread=id=>{
 };
 // 等用户确认的卡片。以后增加新的确认类型，在这里登记一条，工作台、侧栏和摘要会自动跟上；返回空表示已经确认过。
 const waitingCards={
-  batchPlan:c=>({name:(planLabels[c.method]||'批量任务')+' · '+planRows(c).filter(e=>!e.reason).length+' 项',why:'核对输入后提交'}),
+  batchPlan:c=>({name:(planLabels[c.method]||'任务')+' · '+planRows(c).filter(e=>!e.reason).length+' 项',why:'核对输入后提交'}),
   choosePurpose:()=>({name:'选择处理方式',why:'续写或评分'}),
   teachingConfirm:c=>runs().some(r=>r.confirmation===c.id)?null:{name:teachingCases[c.key]?.name||'核对输入',why:'核对输入后开始'},
   missingProtein:()=>({name:'补充蛋白质输入',why:'填写编号或粘贴序列'}),
@@ -13640,7 +13605,7 @@ function waitingOf(id){
   for(const c of m.cards||[]){const w=waitingCards[c.t]?.(c);if(w)return w;}
   return null;
 }
-// 批量任务结束后没看过，就是有更新。第一次见到的任务，把当时的状态当作看过，升级后不会冒出一片提醒。
+// 任务结束后没看过，就是有更新。第一次见到的任务，把当时的状态当作看过，升级后不会冒出一片提醒。
 function taskUnread(r){
   const now=getRun(r.id)?.state;
   if(!(r.id in noticeReads)){noticeReads[r.id]=now;keepReads();}
@@ -13649,10 +13614,10 @@ function taskUnread(r){
 let readsKept=false;
 function keepReads(){if(readsKept)return;readsKept=true;queueMicrotask(()=>{readsKept=false;save();});}
 // 看过一段对话：新回复和它的任务一起算看过；plans 为 false 时不动定时任务的结果。
-function readThread(id,plans=true){
+function readThread(id,plans=true,note=false){
   let seen=!!historyUpdates[id];
   if(seen)setHistoryUpdate(id,false);
-  for(const r of runs())if((liveThread(r.session)?r.session:'')===id&&(r.batch&&!r.parent?taskUnread(r):plans&&watchUnread(r))){markNoticeRead(r);seen=true;}
+  for(const r of runs())if((liveThread(r.session)?r.session:'')===id&&(isTask(r)?taskUnread(r):plans&&watchUnread(r))){markNoticeRead(r);if(note)(runState.taskNews||={})[r.id]=r.state;seen=true;}
   return seen;
 }
 // 失败还没处理的计划：看一眼不算处理，重新跑成功或停用才算。摘要、圆点、排序和按钮都用这一条。
@@ -13668,7 +13633,7 @@ function planItems(){
   const rank=x=>planNeeds(x)?1:x.fresh?2:x.group==='进行中'?3:x.plan?.enabled?4:5;
   return list.sort((a,b)=>rank(a)-rank(b)||b.at-a.at||(a.plan?.next||Infinity)-(b.plan?.next||Infinity));
 }
-// 每段对话现在的情况：等确认的事、正在回答、新回复、批量任务、定时任务。
+// 每段对话现在的情况：等确认的事、正在回答、新回复、任务、定时任务。
 // 都从对话、运行记录、计划和正在回答的消息里算出来，不另存；工作台、侧栏、删除弹窗用同一份。
 function threadWork(){
   const all=new Map(),live=new Map((window.liveReplies?.()||[]).map(x=>[x.id,x]));
@@ -13772,7 +13737,7 @@ actions.thread=id=>{
 // 在对话里停到这些任务的卡片上，并标出来。
 function showInThread(mine){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-fasta-task="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
+    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-task-card="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
     const last=[...document.querySelectorAll('#view .turn-ai')].at(-1); // 对话里没有任务卡片时，落在最后一条回答上
     const card=hit?.closest('.rw-run-card,.rw-output')||(hit?.closest('.turn-ai')||last)?.querySelector('.turn-b')||hit?.closest('.turn-ai')||last;
     if(card){card.scrollIntoView({block:'center'});markSource(card);}
@@ -13783,7 +13748,7 @@ function showInThread(mine){
 actions.deskTask=id=>{
   const r=getRun(id);if(!r)return;
   if(!liveThread(r.session))return showRun(id);
-  selectThread(r.session);showInThread([id,...related('batch',r.batch).map(x=>x.id)]);
+  selectThread(r.session);showInThread([id,...(r.batch?related('batch',r.batch).map(x=>x.id):[])]);
 };
 // 点定时任务：进它的对话，停在最近一次结果；没有对话的进详情。
 actions.deskPlan=id=>{
@@ -13819,15 +13784,15 @@ function wbHit(text){
 }
 const wbName=(cls,name,action,id,title=name,go=wbGo)=>'<button type="button" class="rw-btn link '+cls+'" data-rw="'+action+'" data-id="'+attr(id)+'" title="'+attr(title)+'"><span>'+(cls==='wb-name'&&action!=='thread'?esc(name):wbHit(name))+'</span>'+go+'</button>';
 // 任务和对话同名时写处理了多少条，不把同一句话写两遍。
-const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'批量任务 · '+s.r.entries.length+' 条':s.name;
+const nameOf=(s,w)=>s.name.trim()===w.title.trim()?'处理 '+s.r.entries.length+' '+taskFacts(s.r).unit:s.name;
 // 说明回答「现在怎么样了」，只有文字：在跑写数量，跑完写产出，失败写原因，停下写停在哪。
 function taskSayText(r){
-  const total=r.entries.length,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
+  const total=r.entries.length,unit=taskFacts(r).unit,done=count(r,'完成'),bad=count(r,'失败')+count(r,'输入有误');
   if(stateGroup(r.state)==='待处理')return failureText(r).replace(/\n/g,'；')||r.need||'没有记录原因';
   if(r.state==='运行中')return done+' / '+total+(bad?'，'+bad+' 条失败':'');
-  if(r.state==='排队中')return total+' 条等待执行';
-  if(r.state==='已停止')return '已停止于 '+done+' / '+total+' 条';
-  return r.artifact?.file||(done===total?total+' 条':done+' / '+total+' 条'); // 文件名只是任务名加后缀时不重复写
+  if(r.state==='排队中')return total+' '+unit+'等待执行';
+  if(r.state==='已停止')return '已停止于 '+done+' / '+total+' '+unit;
+  return r.artifact?.file||(r.virtualCell?outputName(r):done===total?total+' '+unit:done+' / '+total+' '+unit); // 文件名只是任务名加后缀时不重复写
 }
 const deskStage=x=>saySpan((x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+x.stage);
 // 属于项目的对话用项目图标，和侧栏同一套；没有项目的用对话图标。
@@ -13914,7 +13879,7 @@ document.addEventListener('scroll',e=>{if(e.target.matches?.('#wb-tasks .wb-list
 // 更新于：任务的状态或进度最后一次变化，或手动刷新的时间。
 function deskStamp(){
   let sign=0;
-  for(const r of runs())if(r.batch||isWatchRun(r))for(const c of r.id+r.state+(r.step||0)+'/'+count(r,'完成')+'/'+count(r,'失败'))sign=(sign*31+c.charCodeAt(0))|0;
+  for(const r of runs())if(isTask(r)||r.batch||isWatchRun(r))for(const c of r.id+r.state+(r.step||0)+'/'+count(r,'完成')+'/'+count(r,'失败'))sign=(sign*31+c.charCodeAt(0))|0;
   for(const x of SESSIONS)for(const c of x.id+(CONV[x.id]?.length||0)+(waitingOf(x.id)?'?':''))sign=(sign*31+c.charCodeAt(0))|0;
   const known=runState.deskSign;
   if(known!==sign||!runState.deskAt){
@@ -13968,9 +13933,11 @@ window.threadScheduleAction=(id,action)=>{
   if(op==='schedule-now'){if(watchStart(plan,'手动运行')){render();toast('已开始执行，结果将写入此对话');}else toast('该计划正在执行');}
   else actions.watchToggle(key);
 };
+const taskResultOf=r=>{const now=batchNow(r);if(now!==r&&now.teachingMethod)batchProduct(now);return now;};
 function threadFiles(){
   const messages=convOf(),files=[];
-  for(const r of runs().filter(r=>r.session===sid()&&(r.artifact||count(r,'完成')))){
+  // 任务结束后才有结果文件；重试过的按合并后的最新结果给一份。
+  for(const r of runs().filter(r=>r.session===sid()&&!(r.batch&&r.parent)&&!['排队中','运行中','待补充'].includes(r.state)).map(taskResultOf).filter(r=>r.artifact||count(r,'完成'))){
     const index=messages.findIndex(m=>m.cards?.some(c=>c.run===r.id));
     files.push({id:r.id,name:outputName(r),r,index});
   }
@@ -14004,7 +13971,7 @@ const renderBeforeWatchRead=render;
 function readHere(){
   if(document.hidden)return;
   const r=S.route==='runview'&&getRun(ui.run);let seen=false;
-  if(S.route==='chat')seen=readThread(sid());
+  if(S.route==='chat')seen=readThread(sid(),true,true); // 状态变化另记一份，留给任务图标的角标
   else if(r&&!noticeIsRead(r)){markNoticeRead(r);seen=true;}
   if(seen){save();researchHistoryList();}
 }
@@ -17093,7 +17060,7 @@ modelErr=function(error){
  return String(error?.message||error).startsWith('NET:')?'自由提问暂未开放，暂无法回答此问题。':describeModelError(error);
 };
 
-// 示例批量任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
+// 示例任务都有发起它的对话，任务名称上的「返回来源对话」才有地方可回。
 // 对话用提问的说法起名，任务用自己的名称，放在一起时分得清。
 for(const [id,tool,project,title,ask,scope,call] of [
  ['b1','protein','蛋白质序列研究','R5 候选的热稳定性评估','请给 R5 的 240 条候选逐条做 ΔTm 打分，结果写回候选库。','R5 候选库，240 条。','ΔTm 打分'],
@@ -17109,9 +17076,9 @@ for(const [id,tool,project,title,ask,scope,call] of [
  if(!old){
   const d=new Date(r.at),z=n=>String(n).padStart(2,'0'),at=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
   SESSIONS.push({id:thread,title,at,example:true});MV_DIR[thread]=tool;
-  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交 '+r.entries.length+' 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
+  CONV[thread]=[{role:'me',at,text:ask},{role:'ai',at,text:'已提交任务，共 '+r.entries.length+' 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',usedTools:[toolOf(tool)],cards:[card('reviewRun',{run:r.id})],
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
-    {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
+    {n:'提交任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'任务编号  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「工作台」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
   if(group&&!group.members.includes(thread))group.members.push(thread);
  }
@@ -17121,11 +17088,11 @@ for(const [id,tool,project,title,ask,scope,call] of [
 if(!runState.stateExamples){
  runState.stateExamples=true;
  const put=(id,tool,project,title,ask,reply)=>{const at=nowStamp();SESSIONS.push({id,title,at,example:true});MV_DIR[id]=tool;CONV[id]=[{role:'me',at,text:ask},{role:'ai',at,usedTools:[toolOf(tool)],...reply}];const group=chatGroups.find(g=>g.name===project);if(group&&!group.members.includes(id))group.members.push(id);};
- put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对本批输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
+ put('example-task-confirm','protein','蛋白质序列研究','连接肽候选的性质计算','请逐条计算这批连接肽候选的性质。',{text:'请核对输入，提交后可在此处查看进度。',steps:[{n:'读取输入清单',d:'连接肽候选，3 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  3'}}],cards:[{t:'batchPlan',id:uid('plan'),method:'protein',records:planSample('protein')}]});
  const at=Date.now()-54e5,entries=['PRM-01','PRM-02','PRM-03','PRM-04'].map(name=>({name,version:'v1',status:'失败',reason:'打分服务响应超时',records:null}));
  const r=record({id:'RUN-promoter',name:'启动子候选评分',source:'批量执行',batch:'b6',session:'example-task-failed',state:'失败',at,scope:'启动子候选清单 v1，4 条',entries});
  Object.assign(r,{started:at,ended:at+31e3});noticeReads[r.id]='失败';
- put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交 4 条任务，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交批量任务',d:'候选评分，共 4 条。',k:'out',det:{out:'批次  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
+ put('example-task-failed','resist','基因序列分析','启动子候选序列打分','请给这 4 条启动子候选评分。',{text:'已提交任务，共 4 条，进度和结果可以在下面的任务卡片或「工作台」里查看。',steps:[{n:'读取输入清单',d:'启动子候选清单，4 条。',k:'ctx',det:{args:'来源  本地输入快照\n条数  4'}},{n:'提交任务',d:'候选评分，共 4 条。',k:'out',det:{out:'任务编号  '+batchCode('b6')+'\n条数  4\n状态  失败'}}],cards:[card('reviewRun',{run:r.id})]});
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
@@ -17156,6 +17123,121 @@ for(const id of runState.removedThreads||[])if(SESSIONS.some(s=>s.id===id))forge
 
 // 旧版批次结果用编号当文件名，换成任务名称。
 for(const r of runs())if(r.teachingMethod&&r.artifact?.file?.startsWith(r.id))r.artifact.file=r.name+r.artifact.file.slice(r.id.length);
+// 任务只有一种，不再叫「批量任务」：旧存档里的名称、步骤名和回答换成新叫法，只换一次。
+if(!runState.oneTask){
+ runState.oneTask=true;
+ const names={'同源序列批量检索':'同源序列检索','文件质量批量检查':'文件质量检查'},steps={'提交批量任务':'提交任务','核对批量输入':'核对输入文件'};
+ for(const r of runs())if(names[r.name])r.name=names[r.name];
+ for(const list of Object.values(CONV))for(const m of list||[])if(m.role==='ai'){
+  for(const x of [...(m.steps||[]),...(m.cot?.steps||[])]){
+   if(!steps[x.n]&&x.n!=='提交评分任务')continue;
+   x.n=steps[x.n]||x.n;if(x.det?.out)x.det.out=x.det.out.replace(/^批次条目  /,'条目  ').replace(/^批次  /,'任务编号  ');
+  }
+  if(m.text)m.text=m.text.replace('我已把它们放进同一个批量评分任务，','我已提交评分任务，').replace('你可以在这里看进度，也可以从任务列表打开这个批次。','').replace(/^已提交 (\d+) 条任务，进度/,'已提交任务，共 $1 条，进度').replace(/^批次已加入队列/,'任务已加入队列');
+ }
+ const about={'RUN-b1':'对 R5 候选库的 240 条序列计算 ΔTm，结果写回候选库','RUN-b2':'对 Barnase 界面的 96 个位点各做一次结构预测','RUN-b3':'为 48 条序列各检索一次同源序列','RUN-b5':'预测 320 条 K562 扰动的表达变化，并与基线比较','RUN-promoter':'对启动子候选清单中的 4 条序列评分'};
+ for(const [id,text] of Object.entries(about)){const r=getRun(id);if(r)r.about=text;}
+ for(const [id,text] of Object.entries({'RUN-b1':'R5 候选库，240 条','RUN-b2':'界面位点清单，96 个','RUN-b3':'序列清单，48 条','RUN-b5':'K562 扰动清单，320 条'})){const r=getRun(id);if(r)r.scope=text;}
+ // 示例任务的结果表要有数值：按条目序号算出固定的示意值。
+ for(const [id,metric,low,span,digits] of [['RUN-b1','预测 ΔTm（℃）',-4.2,11.6,1],['RUN-b2','pLDDT',71,24,1],['RUN-b5','与基线的相关系数',.42,.46,2]]){
+  const r=getRun(id);if(!r||r.metric)continue;
+  r.metric=metric;r.entries.forEach((e,i)=>{if(e.status==='完成')e.score??=(low+span*((Math.sin(i*12.9898+id.length)*43758.5453%1+1)%1)).toFixed(digits);});
+ }
+ // 两条已结束的示例任务标为有新状态，任务图标上能看到角标。
+ Object.assign(runState.taskNews||={},{'RUN-b2':'已完成','RUN-promoter':'失败'});
+ save();keepNow();
+}
+
+// 任务卡片：对话里和右侧任务列表用同一张。数字和状态都从运行记录里算，不另存。
+const tvAttr=text=>esc(text??'').replace(/"/g,'&quot;');
+const tvTook=ms=>ms<1000?'':ms<60000?Math.round(ms/1000)+' 秒':ms<36e5?Math.floor(ms/60000)+' 分钟'+(ms%60000>=1000?' '+Math.floor(ms%60000/1000)+' 秒':''):Math.floor(ms/36e5)+' 小时'+(Math.floor(ms%36e5/6e4)?' '+Math.floor(ms%36e5/6e4)+' 分钟':'');
+// 重试归入原任务：旧存档里重试生成的卡片，看到的也是原任务的最新结果。
+const tvRoot=r=>r?.parent&&r.batch?related('batch',r.batch).find(x=>!x.parent)||r:r;
+// 描述回答「对什么做什么」，不写状态和原因。
+function taskAbout(r){
+ const n=r.entries.length;
+ if(r.about)return r.about;
+ if(isWatchRun(r))return (r.trigger||'定时执行')+' · '+stamp(r.at);
+ if(r.virtualCell)return '根据 '+r.scope+' 预测药物 A1 处理后的基因表达变化';
+ if(r.largeFasta)return '对 '+n+' 个 FASTA 文件（共 518 MB）做抗病评分，并按加权总分排序';
+ return {extend:'续写 '+n+' 条 DNA 序列，每条新增 8 bp',score:'计算 '+n+' 条候选序列的平均对数似然，并按得分排序',design:'按 '+n+' 条需求设计连接肽',protein:'分析 '+n+' 条蛋白质序列的长度和氨基酸组成'}[r.teachingMethod]||
+  (r.tool==='文件质量检查'?'检查 '+n+' 个文件的格式和记录数':r.scope);
+}
+const taskOver=r=>!['排队中','运行中','待补充'].includes(r.state);
+function taskFacts(raw){
+ const r=batchNow(raw),watch=isWatchRun(r),total=r.entries.length,done=count(r,'完成'),failed=count(r,'失败')+count(r,'输入有误'),stopped=count(r,'已停止'),running=r.state==='运行中';
+ const took=r.started?tvTook((running?Date.now():r.ended||0)-r.started):'';
+ return {r,watch,total,done,failed,stopped,running,took,name:watch?watchName(r):r.name,about:taskAbout(r),
+  unit:r.largeFasta||r.virtualCell||r.tool==='文件质量检查'?'个文件':'条',
+  why:watch?watchWhy(r):'',result:taskOver(r)&&(watch?!!r.watchReport:hasOutput(r))};
+}
+// 圆环：已完成的比例。进行中写百分比，结束后换成对应的图形，不只靠颜色区分。
+function taskRing(f){
+ const {r}=f,len=2*Math.PI*17,now=f.watch?(r.steps?.length?Math.min(r.step||0,r.steps.length)/r.steps.length:f.running?0:1):f.total?f.done/f.total:0,ended=taskOver(r),good=r.state==='已完成';
+ const kind=good?'ok':r.state==='失败'?'error':r.state==='部分成功'||r.state==='待补充'?'warn':ended?'neutral':'run',share=good||r.state==='失败'?1:now;
+ const mark={ok:'<path d="m14.5 20.5 4 4 7.5-8.500"/>',error:'<path d="m15.500 15.5 9 9M24.500 15.5l-9 9"/>',warn:'<path d="M20 13.5v7.500M20 25.800v.1"/>',neutral:'<path d="M16 16h8v8h-8z"/>'}[kind];
+ return '<span class="task-ring" data-tone="'+kind+'" role="img" aria-label="'+(f.watch||!f.total?stateName(r.state):'已完成 '+Math.floor(now*100)+'%')+'"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="is-rail" cx="20" cy="20" r="17"/><circle class="is-done" cx="20" cy="20" r="17" stroke-dasharray="'+(len*share).toFixed(1)+' '+len.toFixed(1)+'" transform="rotate(-90 20 20)"/>'+(mark||'')+'</svg>'+(mark?'':'<b>'+(r.state==='排队中'?'0':Math.floor(now*100))+'<i>%</i></b>')+'</span>';
+}
+// 一行现状：数量，有失败的跟着写原因，跑完的写用时。
+function taskLine(f){
+ const {r}=f;
+ if(r.state==='待补充')return '<span>'+esc(r.need||'需要补充一份输入文件或示例文件清单。')+'</span>';
+ if(f.watch)return f.running?watchLive(r):'<span'+(f.why?' class="is-bad"':'')+'>'+esc(f.why||watchLine(r)||'')+'</span>';
+ const why=[...new Set(failureReasons(r).flatMap(g=>[...g.details]))].slice(0,2).join('；'),out=[];
+ if(f.done||!f.failed)out.push('<span>'+f.done+' / '+f.total+' '+f.unit+'</span>');
+ if(f.failed)out.push('<span class="is-bad">'+f.failed+' '+f.unit+'失败'+(!f.running&&why?'：'+esc(why):'')+'</span>');
+ else if(f.took)out.push('<span data-task-took="'+tvAttr(r.id)+'">'+(f.running?'已用 ':'用时 ')+f.took+'</span>');
+ return out.join('');
+}
+// 最多两个按钮，第一个是主操作：进行中停止，跑完看结果和下载，失败重试。
+function taskButtons(f){
+ const {r}=f,bad=f.watch?r.state==='失败'&&!!runState.plans[r.plan]:taskOver(r)&&count(r,'失败')>0,out=[];
+ if(r.state==='待补充')out.push(btn('补充文件','supply',r.id,'primary'));
+ if(bad)out.push(btn('重试任务',f.watch?'watchAgain':'retry',r.id,'primary'));
+ if(f.result)out.push(btn('查看结果','taskResult',r.id,out.length?'':'primary'));
+ if(f.result&&!bad)out.push(btn('下载结果','taskDownload',r.id));
+ if(f.watch?f.running:!taskOver(r)&&(count(r,'等待')||count(r,'运行中')))out.push(btn('停止任务',f.watch?'watchStop':'stop',r.id));
+ return out.join('');
+}
+// 点名称：对话里进任务详情，列表里回到对话中的位置。
+function taskCard(raw,listed){
+ const f=taskFacts(raw),{r}=f,line=taskLine(f),acts=taskButtons(f),why=f.failed&&!f.watch?failureText(r):'';
+ return '<section class="rw-run-card task-card" data-task-card="'+tvAttr(r.id)+'"'+(f.watch?' data-run-card="'+tvAttr(r.id)+'"':'')+(listed?' data-rw="taskLocate" data-id="'+tvAttr(r.id)+'"':'')+'>'+taskRing(f)+
+  '<div class="task-main"><header><button type="button" class="task-name" data-rw="'+(listed?'taskLocate':'run')+'" data-id="'+tvAttr(r.id)+'" title="'+(listed?'定位到对话：':'查看详情：')+tvAttr(f.name)+'">'+(listed?listed(f.name):esc(f.name))+'</button>'+tag(r.state)+'</header>'+
+  (f.about?'<p class="task-about" title="'+tvAttr(f.about)+'">'+esc(f.about)+'</p>':'')+(line?'<div class="task-line"'+(why?' title="'+tvAttr(why)+'"':'')+'>'+line+'</div>':'')+
+  (acts?'<footer>'+acts+'</footer>':'')+'</div></section>';
+}
+// 即时返回的单条回答不是任务，只显示图和后续操作；其余都是任务卡片。
+CARD.reviewRun=c=>{
+ const r=tvRoot(getRun(c.run));if(!r)return hint('本次运行的本地记录暂不可用。');
+ if(r.largeFasta)fastaProgress(r);
+ const a=r.artifact;if(r.batch||!a)return taskCard(r);
+ const more=a.id==='CEN-201'?btn('仅下载新增段','teachingTail',r.id,'link'):a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'';
+ return (a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'')+(more?'<div class="conversation-file-actions">'+more+'</div>':'');
+};
+CARD.virtualCell=c=>{const r=getRun(c.run);return r?taskCard(r)+(r.state==='已完成'?virtualOutput(r):''):hint('本次运行的本地记录暂不可用。');};
+CARD.watchResult=c=>{const r=getRun(c.run);return r?taskCard(r):hint('该执行记录已删除。');};
+
+// 右侧任务列表：这段对话提交过的任务，加上在这段对话里执行的定时任务（每个计划只列最近一次）。
+// 按提交时间排，状态变化不改变顺序。
+window.dockTasks=()=>{
+ const found=new Map(),put=raw=>{const r=tvRoot(raw);if(r&&!found.has(r.id))found.set(r.id,r);};
+ for(const m of convOf())for(const c of m.cards||[]){const r=getRun(c.run);if(c.t==='virtualCell'||c.t==='reviewRun'&&r&&(r.batch||!r.artifact))put(r);}
+ for(const x of window.threadTasks?.(sid())||[])put(x.r&&getRun(x.r.id));
+ return [...found.values()].sort((a,b)=>b.at-a.at).map(r=>{const f=taskFacts(r);return {key:r.id,name:f.name,state:f.r.state,words:[f.name,f.about,stateName(f.r.state),...r.entries.map(e=>e.name+' '+(e.reason||''))].join('\n'),html:mark=>taskCard(r,mark)};});
+};
+// 角标：任务有了新状态、还没在任务列表里看过的个数。打开列表或查看结果后清除。
+const taskNews=runState.taskNews||={};
+window.taskNewsOf=tasks=>{const list=tasks.filter(t=>taskNews[t.key]===t.state);return {n:list.length,bad:list.some(t=>stateGroup(t.state)==='待处理')};};
+window.taskNewsSeen=tasks=>{const hit=tasks.filter(t=>t.key in taskNews);for(const t of hit)delete taskNews[t.key];if(hit.length)save();};
+actions.taskResult=id=>{const r=tvRoot(getRun(id));if(!r)return;if(S.route!=='chat'||!window.openTaskResult?.(r.id))showRun(r.id);};
+actions.taskDownload=id=>{const r=tvRoot(getRun(id));if(r)exportOutput(taskResultOf(r));};
+// 点右侧的任务：对话停到它的卡片上，卡片垫一层色块。
+actions.taskLocate=id=>{window.dockAside?.();showInThread([id]);};
+// 已用时间每秒走一次，只换这几个字。
+setInterval(()=>{
+ for(const el of document.querySelectorAll('[data-task-took]')){const r=getRun(el.dataset.taskTook);if(r?.state==='运行中'){const t='已用 '+(tvTook(Date.now()-r.started)||'1 秒');if(el.textContent!==t)el.textContent=t;}}
+},1000);
 
 // 对话的过程：先走步骤，再出文字，最后给文件。可以停止、重新生成；没有模型时给出能直接运行的示例。
 // 回答的完整内容从一开始就在消息里，这里只控制它显示到哪一步，所以中途切走或刷新都不会丢。
@@ -18351,7 +18433,7 @@ const sheetLimit=200;
 function sheetView(rows,numbered){
  if(!rows.length)return '<p>文件为空</p>';
  const width=Math.max(...rows.map(r=>r.length)),head=rows[0],body=rows.slice(1,sheetLimit+1);
- const numeric=Array.from({length:width},(_,i)=>body.length&&body.every(r=>r[i]==null||r[i]===''||r[i]==='—'||/^[+\-−]?[\d,.]+%?$/.test(String(r[i]))));
+ const numeric=Array.from({length:width},(_,i)=>body.some(r=>r[i]!=null&&r[i]!=='')&&body.every(r=>r[i]==null||r[i]===''||r[i]==='—'||/^[+\-−]?[\d,.]+%?$/.test(String(r[i]))));
  const cell=(tag,v,i)=>'<'+tag+(numeric[i]?' class="is-num"':'')+'>'+esc(String(v??''))+'</'+tag+'>';
  return '<p class="sheet-note">'+(rows.length-1)+' 行 × '+width+' 列'+(rows.length-1>sheetLimit?'，显示前 '+sheetLimit+' 行':'')+'</p><div class="sheet-box"><table class="sheet"><thead><tr>'+(numbered?'<th class="sheet-no">1</th>':'')+
   Array.from({length:width},(_,i)=>cell('th',head[i],i)).join('')+'</tr></thead><tbody>'+
@@ -18681,13 +18763,13 @@ const FILL={
     code:'make_pdf("逐位解读报告.pdf", figures)\ntable.to_csv("逐位解读_840bp.csv", index=False)\nprint(pages, table.shape)'},
   '读取序列文件':{code:'rec = next(SeqIO.parse("gene_fragment_840bp.fasta", "fasta"))\nprint(len(rec.seq), round(gc_percent(rec.seq), 2))',out:'840 50.48'},
 
-  /* ---- 批量任务 ---- */
-  '核对批量输入':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
+  /* ---- 任务 ---- */
+  '核对输入文件':{code:'for f in files:\n    print(f.name, f"{f.stat().st_size / 1024 ** 2:.0f} MB")\nprint("合计", f"{total / 1024 ** 2:.0f} MB")',
     out:'作物材料_A.fasta  168 MB\n作物材料_B.fasta  214 MB\n作物材料_C.fasta  136 MB\n合计  518 MB'},
   '提交评分任务':{code:'batch = submit([f.name for f in files], tool="基因测序工具")\nprint(batch.id, len(batch.entries), batch.state)'},
-  '返回执行进度':{args:'批次  3 个条目\n入口  对话里的任务卡片、工作台',
+  '返回执行进度':{args:'条目  3 个\n入口  对话里的任务卡片、工作台',
     code:'print("进度可在对话里的任务卡片或「工作台」查看。")'},
-  '读取任务产物':{args:'批次  3 个条目\n产物  每个条目的评分记录',
+  '读取任务产物':{args:'条目  3 个\n产物  每个条目的评分记录',
     code:'for e in batch.entries:\n    print(e.name, e.status)'},
   '生成结果排名':{args:'来源  3 个条目的评分记录\n排序  总分降序',
     code:'rank = scores.sort_values("total", ascending=False).reset_index(drop=True)\nprint(rank.to_string(index=False))\nprint("第一名领先第二名", rank.total[0] - rank.total[1], "分")'},
@@ -18696,7 +18778,7 @@ const FILL={
 const lineOf=(text,key)=>(String(text||'').split('\n').find(l=>l.startsWith(key))||'').split(/ {2,}/)[1]||'';
 const BY_ARGS={
   '读取输入清单':x=>{const n=lineOf(x.det?.args,'条数');return {code:'items = read_snapshot("本地输入快照")\nprint(len(items), len(set(items)))',out:n?n+' '+n:''};},
-  '提交批量任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
+  '提交任务':x=>({code:'batch = submit(items, tool="'+(lineOf(x.det?.args,'工具')||lineOf(x.det?.args,'专家').replace(/专家$/,'工具')||'工具')+'")\nprint(batch.id, len(batch.entries), batch.state)'}),
   '读取已引用的数据':()=>({}),
 };
 // 模型调用工具前的思考。示例只补有判断的步骤，纯读写的步骤没有这一段。
@@ -18726,7 +18808,7 @@ const THINK={
   '整理设计要求':'要求里有长度、温度、pH、钙结合位点和禁用残基五项约束。其中长度和禁用残基可以直接核对，其余需要实验验证。',
   '读取候选结果':'长度 72 在 65–85 之间，也不含 Met，可以直接核对的两项都符合。',
   '读取输入片段':'续写只能接在合法的碱基序列后面，先确认长度是 100 bp，并且只含 A、C、G、T。',
-  '核对批量输入':'三个文件合计 518 MB，不适合在对话里等待完成，改为提交批量任务，由任务页显示进度。',
+  '核对输入文件':'三个文件合计 518 MB，不适合在对话里等待完成，改为提交任务，在任务卡片中显示进度。',
   '汇总评分':'三份材料的评分维度和权重相同，总分可以直接比较。各维度的分值一并保留，便于看出差距来自哪一项。',
   '读取输入序列':'先确认输入是 300 bp 的合法序列。新增部分要与输入分开标注，方便区分原始序列和模型生成的序列。',
   '翻译氨基酸':'起始密码子在第 51 位，不能从第 1 位开始翻译，否则阅读框会错位。',
@@ -19350,9 +19432,9 @@ if(vm)(window.artifactSources??=[]).push(messages=>messages.flatMap((m,index)=>m
 
 /* Shared, non-modal output workspace for research conversations. */
 const threadDock={
-  session:null, files:[], cards:[], active:'', picked:false, width:Number(LS.get('thread_dock_width',0))||0,
-  // 三个互不牵连的开关：list 列出哪一份清单（steps、files 或空），view 预览开没开，full 预览是否占满内容区。
-  // tab 是预览里放的是步骤还是文件，可以和清单不同；front 是放不下两栏时排在前面的那一栏；last 用来「展开分栏」时恢复。
+  session:null, files:[], cards:[], tasks:[], active:'', picked:false, width:Number(LS.get('thread_dock_width',0))||0,
+  // 三个互不牵连的开关：list 列出哪一份清单（steps、tasks、files 或空），view 预览开没开，full 预览是否占满内容区。
+  // tab 是预览里放的是步骤还是文件，可以和清单不同（任务没有自己的预览，结果按文件看）；front 是放不下两栏时排在前面的那一栏；last 用来「展开分栏」时恢复。
   list:'', view:false, full:false, tab:'files', front:'view', last:null,
   step:'', stepPicked:false, query:'', failed:false,
   get open(){return !!this.list||this.view;}
@@ -19374,8 +19456,8 @@ function dockShown(){
   return {list:!!d.list&&!(both&&d.front==='view'),view:d.view&&!(both&&d.front==='list')};
 }
 function sizeThreadDock(width){
-  const {min,max,defaultWidth}=dockBounds(),shown=dockShown(),low=shown.list&&shown.view?dockPairWidth:min;
-  const w=shown.view?Math.round(Math.max(low,Math.min(max,width||defaultWidth))):Math.min(dockListWidth,max);
+  const {min,max,defaultWidth}=dockBounds(),shown=dockShown(),alone=threadDock.list==='tasks'?360:dockListWidth,low=shown.list&&shown.view?dockPairWidth:min;
+  const w=shown.view?Math.round(Math.max(low,Math.min(max,width||defaultWidth))):Math.min(alone,max);
   const dock=document.getElementById('threadDock');
   dock.style.setProperty('--dock-size',w+'px');
   const grip=dock.querySelector('[role=separator]');grip.hidden=!shown.view;
@@ -19390,16 +19472,24 @@ const dockGlyphs={
   panelOn:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15M7 9.5l2.5 2.5L7 14.5"/>',
   find:'<path d="M3.7 10.7A7 7 0 1 1 17.7 10.7A7 7 0 1 1 3.7 10.7zM20.3 20.3L15.7 15.7"/>',clear:'<path d="m7 7 10 10M17 7 7 17"/>',
   steps:'<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><path d="M6 8.2v7.6M12 6h8M12 18h8"/>',
+  tasks:'<path d="M10 6.5h10M10 12h10M10 17.500h10M3.5 6.5l1.3 1.3L7.3 5M3.5 12l1.3 1.3 2.5-2.8M3.500 17.5l1.3 1.3 2.5-2.8"/>',
   files:'<path d="M7.7 3.5L13.3 3.5L19 9.2L19 17.5A3 3 0 0 1 16 20.5L7.7 20.5A3 3 0 0 1 4.7 17.5L4.7 6.5A3 3 0 0 1 7.7 3.5zM13.3 3.5L13.3 6.7A2.5 2.5 0 0 0 15.8 9.2L19 9.2L15.8 9.2A2.5 2.5 0 0 1 13.3 6.7L13.3 3.5"/>',
   prev:'<path d="m15 6-6 6 6 6"/>',next:'<path d="m9 6 6 6-6 6"/>',
   up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="M6 9L12 15M12 15L18 9"/>'
 };
-// 右上角的三个按钮：两份清单各一个，再点一次关闭；最右边收起或展开整个分栏。对话标题行和分栏顶上用同一组，位置不变。
-const dockTools=()=>[['steps','执行过程'],['files','产出文件']].map(([k,name])=>'<button type="button" class="dock-tool" data-tab="'+k+'" aria-pressed="false">'+dockGlyph(dockGlyphs[k])+'</button>').join('')+
+// 三类内容：执行过程、任务、产出文件。清单、预览、搜索和按钮都按这张表走。
+const dockKinds={
+  steps:{name:'执行过程',unit:' 步',what:'步骤',find:'搜索步骤、脚本或输出'},
+  tasks:{name:'任务列表',unit:' 个',what:'任务',find:'搜索任务名称或条目'},
+  files:{name:'产出文件',unit:' 个',what:'文件',find:'搜索文件名或内容'}
+};
+const dockTotal=kind=>kind==='steps'?stepGroups().flatMap(g=>g.steps).length:kind==='tasks'?threadDock.tasks.length:threadDock.cards.length;
+// 右上角的四个按钮：三份清单各一个，再点一次关闭；最右边收起或展开整个分栏。对话标题行和分栏顶上用同一组，位置不变。
+const dockTools=()=>Object.keys(dockKinds).map(k=>'<button type="button" class="dock-tool" data-tab="'+k+'" aria-pressed="false">'+dockGlyph(dockGlyphs[k])+'</button>').join('')+
   '<button type="button" class="dock-ic dock-fold" data-thread-ui="files" aria-expanded="false">'+dockGlyph(dockGlyphs.panel)+'</button>';
 function createThreadDock(){
   const el=document.createElement('aside');
-  el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','执行过程和产出文件');
+  el.id='threadDock';el.hidden=true;el.setAttribute('aria-label','执行过程、任务和产出文件');
   const pane=(name,label)=>'<div class="dock-body" data-pane="'+name+'"><section class="dock-page" aria-label="'+label+'预览" tabindex="0"></section></div>';
   const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
@@ -19407,7 +19497,7 @@ function createThreadDock(){
     '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label><button type="button" class="dock-ic dock-all" data-artifact-all aria-label="全部下载" title="全部下载" hidden>'+artifactDown+'</button></div>'+
     '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button>'+
     '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div>'+
-    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div>'+pane('steps','执行过程')+pane('files','产出文件')+'</div>';
+    list('steps','执行过程','')+list('tasks','任务','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div>'+pane('steps','执行过程')+pane('files','产出文件')+'</div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -19472,7 +19562,7 @@ function openThreadWorkspace(key){
     else if(d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
     return showInDock('files',key);
   }
-  if(!d.open){if(d.last)Object.assign(d,d.last);else return toggleKind(d.cards.length||!stepGroups().length?'files':'steps');}
+  if(!d.open){if(d.last)Object.assign(d,d.last);else return toggleKind(d.cards.length?'files':d.tasks.length?'tasks':stepGroups().length?'steps':'files');}
   paintThreadDock();
 }
 // 右上角的两个按钮各管一类内容：这一类的清单或详情开着，按钮就是选中态；再点一次，这一类全部关掉。
@@ -19488,9 +19578,9 @@ function toggleKind(kind){
   if(kindShown(kind))closeKind(kind);
   else{
     if(d.list!==kind)Object.assign(d,{list:kind,query:'',failed:false});
-    // 清单和详情一起打开；还没有内容时只有清单。
-    d.view=!!(kind==='steps'?stepGroups().length:d.cards.length);
-    d.tab=kind;d.front='list';
+    // 清单和详情一起打开；还没有内容时只有清单。任务只有清单，结果从卡片上打开。
+    d.view=kind!=='tasks'&&!!dockTotal(kind);d.full=d.full&&d.view;
+    if(kind!=='tasks')d.tab=kind;d.front='list';
   }
   paintThreadDock();
 }
@@ -19498,8 +19588,8 @@ function toggleKind(kind){
 function clearList(){Object.assign(threadDock,{list:'',query:'',failed:false});}
 // 关掉预览，焦点回到打开它的地方。
 function shutView(){
-  const d=threadDock,from=d.tab==='steps'?'.cot-r[data-step="'+CSS.escape(d.step)+'"]':'.art-open[data-turn="'+d.cards.find(c=>c.key===d.active)?.turn+'"]';
-  const row=d.tab==='steps'?'[data-step="'+CSS.escape(d.step)+'"]':'[data-row="'+CSS.escape(d.active)+'"]';
+  const d=threadDock,task=d.tab==='files'&&taskOfFile(d.cards.find(c=>c.key===d.active)||{}),from=d.tab==='steps'?'.cot-r[data-step="'+CSS.escape(d.step)+'"]':'.art-open[data-turn="'+d.cards.find(c=>c.key===d.active)?.turn+'"]'+(task?',[data-task-card="'+CSS.escape(task)+'"] [data-rw=taskResult]':'');
+  const row=d.list==='tasks'?'[data-rw=taskResult][data-id="'+CSS.escape(task||'')+'"]':d.tab==='steps'?'[data-step="'+CSS.escape(d.step)+'"]':'[data-row="'+CSS.escape(d.active)+'"]';
   holdPlace(from,()=>{d.view=false;d.full=false;if(!d.open)d.last=null;paintThreadDock();});
   const seen=e=>e&&e.checkVisibility({visibilityProperty:true})&&e;
   (seen(document.querySelector('#threadDock .dock-side '+row))||seen(view.querySelector(from))||dockButton('.dock-fold'))?.focus({preventScroll:true});
@@ -19524,6 +19614,7 @@ function fullDock(on){threadDock.full=on;paintThreadDock();document.querySelecto
 function dockItems(kind){
   const d=threadDock;
   if(kind==='files'){const all=d.cards.slice().sort((a,b)=>b.turn-a.turn);return d.list===kind&&d.query?matchFiles(all):all;}
+  if(kind==='tasks'){const q=d.list===kind?foldText(d.query):'';return d.tasks.filter(t=>!q||foldText(t.words).includes(q));}
   const all=stepGroups().flatMap(g=>g.steps),q=d.list===kind?foldText(d.query):'';
   return all.filter(s=>(d.list!==kind||!d.failed||s.x.st==='err')&&(!q||foldText(stepWords(s)).includes(q)));
 }
@@ -19542,7 +19633,7 @@ function dockViewTools(){
 }
 function paintViewTools(){
   const d=threadDock,box=document.querySelector('#threadDock .dock-body:not([hidden]) .dock-view');if(!box)return;
-  const big=box.querySelector('.dock-full'),label=d.full?'退出放大':'放大预览',what=d.tab==='steps'?'步骤':'文件';
+  const big=box.querySelector('.dock-full'),label=d.full?'退出放大':'放大预览',what=dockKinds[d.tab].what;
   if(big.title!==label){big.title=label;big.setAttribute('aria-label',label);big.innerHTML=dockGlyph(d.full?dockGlyphs.unfull:dockGlyphs.full);}
   const rows=dockItems(d.tab),i=dockAt(d.tab,rows),turn=box.querySelector('.dock-turn');
   // 清单就在旁边时直接点清单，不重复放翻页。
@@ -19552,8 +19643,9 @@ function paintViewTools(){
 }
 // 列表上方的一行：左边是数量，右边是对整份列表的操作。两个页签高度一致，搜索时不增减行。
 function paintDockSum(el){
-  const d=threadDock,files=d.list==='files',all=files?d.cards.length:stepGroups().flatMap(g=>g.steps).length,unit=files?' 个文件':' 步',some=!!foldText(d.query)||d.failed;
-  el.querySelector('.dock-find').hidden=!all;
+  const d=threadDock,files=d.list==='files',all=dockTotal(d.list),unit=dockKinds[d.list].unit+(d.list==='steps'?'':dockKinds[d.list].what),some=!!foldText(d.query)||d.failed;
+  const brief=d.list==='tasks'&&all<6&&!some; // 任务不多时一眼看完，不放搜索和计数
+  el.querySelector('.dock-find').hidden=!all||brief;el.querySelector('.dock-sum').hidden=brief;
   el.querySelector('.dock-count').textContent=some?'找到 '+dockItems(d.list).length+unit:'共 '+all+unit;
   el.querySelector('.dock-all').hidden=!files||all<2||some;
   // 数量平时写在顶部名称旁边；搜索或有失败步骤时才多出这一行。
@@ -19624,33 +19716,71 @@ function pickRow(list,rows,match,head){
 }
 function paintThreadDock(){
   const d=threadDock,el=document.getElementById('threadDock')||(d.open?createThreadDock():null);
-  const all={steps:stepGroups().flatMap(g=>g.steps).length,files:d.cards.length};
+  const all=Object.fromEntries(Object.keys(dockKinds).map(k=>[k,dockTotal(k)]));
   if(d.view&&!all[d.tab]){d.view=false;d.full=false;}
   const visible=d.open&&S.route==='chat',shown=dockShown(),full=visible&&d.full&&shown.view;
   document.body.classList.toggle('thread-split',visible);document.body.classList.toggle('thread-full',full);
   document.querySelectorAll('.dock-tool').forEach(b=>{
-    const k=b.dataset.tab,on=visible&&kindShown(k),name=k==='steps'?'执行过程':'产出文件';
-    b.setAttribute('aria-pressed',String(on));b.title=(on?'关闭':'')+name+(all[k]&&!on?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
+    const k=b.dataset.tab,on=visible&&kindShown(k),{name,unit}=dockKinds[k];
+    b.setAttribute('aria-pressed',String(on));b.title=(on?'收起':'')+name+(all[k]&&!on?'（'+all[k]+unit+'）':'');b.setAttribute('aria-label',b.title);
   });
   document.querySelectorAll('.dock-fold').forEach(b=>{
     const label=visible?'收起分栏':'展开分栏';if(b.title===label)return;
     b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-expanded',String(visible));b.innerHTML=dockGlyph(visible?dockGlyphs.panelOn:dockGlyphs.panel);
   });
-  if(!el)return;
+  if(!el)return paintNews();
   el.hidden=!visible;
   if(visible){
     sizeThreadDock(d.width);
-    el.classList.toggle('no-list',!shown.list);el.classList.toggle('no-view',!shown.view);
-    {const kind=shown.list?d.list:d.tab,n=all[kind];el.querySelector('.dock-bar strong').innerHTML=(full?'<b>'+esc(SESSIONS.find(s=>s.id===S.sid)?.title||'')+'</b>':'')+'<span>'+(kind==='steps'?'执行过程':'产出文件')+(n?'<i>'+n+(kind==='steps'?' 步':' 个')+'</i>':'')+'</span>';}
+    el.dataset.list=shown.list?d.list:'';el.classList.toggle('no-list',!shown.list);el.classList.toggle('no-view',!shown.view);
+    {const kind=shown.list?d.list:d.tab,n=all[kind];el.querySelector('.dock-bar strong').innerHTML=(full?'<b>'+esc(SESSIONS.find(s=>s.id===S.sid)?.title||'')+'</b>':'')+'<span>'+dockKinds[kind].name+(n?'<i>'+n+dockKinds[kind].unit+'</i>':'')+'</span>';}
     el.querySelectorAll('.dock-body').forEach(b=>{b.hidden=!shown.view||b.dataset.pane!==d.tab;});
     el.querySelectorAll('.dock-list').forEach(b=>{b.hidden=b.dataset.list!==d.list;});
     const input=el.querySelector('.dock-find input');if(input.value!==d.query)input.value=d.query;
-    input.placeholder=d.list==='steps'?'搜索步骤、脚本或输出':'搜索文件名或内容';input.setAttribute('aria-label',input.placeholder);
+    input.placeholder=dockKinds[d.list||d.tab].find;input.setAttribute('aria-label',input.placeholder);
     el.querySelector('.dock-clear').hidden=!d.query;
   }
-  paintFiles(el,visible);paintSteps();
+  paintFiles(el,visible);paintTasks(el,visible);paintSteps();
   if(visible){if(shown.list)paintDockSum(el);paintViewTools();}
 }
+// 任务列表：和对话里同一张卡片。内容没变就不重画，进度更新时滚动位置和焦点不动。
+function paintTasks(el,visible){
+  const d=threadDock,shown=dockShown(),card=visible&&shown.view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active);
+  if(visible&&shown.list&&d.list==='tasks'){
+    window.taskNewsSeen?.(d.tasks);
+    const list=el.querySelector('[data-list=tasks]'),rows=dockItems('tasks');
+    const html=rows.length?'<ul>'+rows.map(t=>'<li>'+t.html(name=>markText(name,d.query))+'</li>').join('')+'</ul>':'<div class="dock-empty"><p>'+(d.query?'未找到「'+esc(d.query.trim())+'」':'当前对话暂无任务')+'</p></div>';
+    if(list._html!==html){
+      const at=list.contains(document.activeElement)&&document.activeElement.dataset,top=list.scrollTop;
+      list._html=html;list.innerHTML=html;list.scrollTop=top;
+      if(at)[...list.querySelectorAll('button')].find(b=>b.dataset.id===at.id&&b.dataset.rw===at.rw)?.focus({preventScroll:true});
+    }
+  }
+  paintNews();
+  document.querySelectorAll('[data-rw=taskResult]').forEach(b=>b.setAttribute('aria-pressed',String(!!card&&taskOfFile(card)===b.dataset.id)));
+}
+function paintNews(){
+  const news=window.taskNewsOf?.(threadDock.tasks)||{n:0};
+  document.querySelectorAll('.dock-tool[data-tab=tasks]').forEach(b=>{
+    if(news.n)b.dataset.news=news.n>9?'9+':news.n;else delete b.dataset.news;
+    b.classList.toggle('is-bad',!!news.bad);
+    if(news.n){b.title='任务列表（'+news.n+' 个有新状态）';b.setAttribute('aria-label',b.title);}
+  });
+}
+// 文件出自哪个任务。
+const taskOfFile=c=>c.file?.r?.id||c.node?.dataset?.outputId||'';
+// 「查看结果」：右侧预览这个任务的结果。任务列表开着就留着，否则列出产出文件；正在看时再点一次关闭。
+window.openTaskResult=id=>{
+  const d=threadDock,card=d.cards.find(c=>c.node&&taskOfFile(c)===id)||d.cards.find(c=>taskOfFile(c)===id);if(!card)return false;
+  window.taskNewsSeen?.(d.tasks.filter(t=>t.key===id));
+  holdPlace('[data-task-card="'+CSS.escape(id)+'"]',()=>{
+    if(dockShown().view&&d.tab==='files'&&d.active===card.key){closeKind('files');return paintThreadDock();}
+    if(d.list==='tasks')showInDock('files',card.key);else openThreadWorkspace(card.key);
+  });
+  return true;
+};
+// 分栏占满窗口时先收起，露出对话。
+window.dockAside=()=>{if(threadDock.open&&dockNarrow())closeDock();};
 // 搜索词对应的文件。正文要读文件，先按名称列出来，读完再补上。
 const fileHits={query:'',lines:new Map(),done:true};
 function matchFiles(rows){
@@ -19771,10 +19901,10 @@ function collectThreadCards(root,files){
       if(!card.dataset.kind && card.parentElement.closest('figure,table,svg,[data-kind]'))continue;
       const kind=card.dataset.kind||'inlineFigure';
       const matched=kind==='inlineFigure'||card.matches('[data-kind^=dv],[data-kind=sbTrack],[data-kind=sbStats],[data-kind=sbConfusion]')||!!dockKindLabels[kind]||card.querySelector('figure,svg[role=img],svg[role=group],canvas,table,hemoglobin-views,.bv-bars,.cell-scatter');
-      if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&stillRunning(card)))continue;
+      if(!matched||kind==='cot'||(kind==='virtualCell'&&!card.querySelector('.cell-result'))||(kind==='reviewRun'&&!card.querySelector('hemoglobin-views,.rw-output')))continue;
       let node=card;
       if(kind==='virtualCell')node=card.querySelector('.cell-result');
-      if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output')||card;
+      if(kind==='reviewRun')node=card.querySelector('hemoglobin-views,.rw-output');
       const label=dockKindLabels[kind]||node.querySelector('.kard-h strong,h2,h3,caption,figcaption')?.textContent.trim()||node.getAttribute('aria-label')||node.getAttribute('alt')||node.querySelector('svg[aria-label]')?.getAttribute('aria-label')||(kind==='reviewRun'?'任务结果':'结果图表');
       const add=(element,title,type=kind)=>charts.push({kind:type,node:element,label:title});
       const hemoglobin=node.matches('hemoglobin-views')?node:node.querySelector('hemoglobin-views');
@@ -19812,7 +19942,9 @@ function collectThreadCards(root,files){
     if(!slot){cards.forEach(c=>c.turn??=ti);return;}
     for(const file of own)cards.push({key:'file:'+file.id,name:file.name,file});
     const mine=cards.filter(c=>c.turn===undefined);mine.forEach(c=>{c.turn=ti;c.at=replies[ti]?.at||opened;});
-    if(mine.length)slot.innerHTML=artifactEntry(mine);else slot.remove();
+    // 只有任务结果这一个文件时，卡片上的「查看结果」就是入口，不再重复列一行。
+    const sole=mine.length===1&&taskOfFile(mine[0]);
+    if(mine.length&&!(sole&&turn.querySelector('[data-task-card="'+CSS.escape(sole)+'"]')))slot.innerHTML=artifactEntry(mine);else slot.remove();
   });
   return {cards};
 }
@@ -19821,6 +19953,7 @@ function syncThreadDock(){
   if(S.route!=='chat'){d.session=null;clearList();d.view=false;d.full=false;d.last=null;paintThreadDock();return;}
   const session=S.sid||'new';
   if(d.session!==session){Object.assign(d,{session,list:'',view:false,full:false,front:'view',last:null,active:'',picked:false,tab:'files',step:'',stepPicked:false,query:'',failed:false});}
+  d.tasks=window.dockTasks?.()||[];
   d.files=window.threadWorkspaceFiles?window.threadWorkspaceFiles():convDocs().map(doc=>({id:doc.key,name:doc.name,d:doc}));
   const trigger=view.querySelector('.outbar-b');
   if(trigger){trigger.disabled=false;trigger.onclick=()=>openThreadWorkspace();trigger.title='打开分栏';}
@@ -20204,4 +20337,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=9e636048"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=1388ff8d"></body></html>
