@@ -1902,20 +1902,16 @@ html body :is(#view#view,#threadDock,dialog) .rw-status::before{content:none !im
 #view#view .td-off{margin:0 0 20px !important;padding:12px 16px !important;border-radius:var(--v3-radius-field) !important;background:var(--v3-bg-subtle) !important;color:var(--v3-text-secondary) !important;font:400 14px/22px var(--sans) !important;}
 
 #view#view#view .chart-grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:16px !important;margin:0 !important;padding:0 !important;list-style:none !important;}
-#view#view .chart-card{display:flex !important;flex-direction:column !important;gap:8px !important;min-width:0 !important;padding:8px 8px 14px !important;border-radius:var(--v3-radius-panel) !important;background:var(--v3-glass) !important;backdrop-filter:var(--v3-glass-blur) !important;-webkit-backdrop-filter:var(--v3-glass-blur) !important;box-shadow:var(--v3-shadow-glass) !important;cursor:pointer !important;transition:background-color .16s ease-out !important;}
+#view#view .chart-card{display:flex !important;flex-direction:column !important;gap:8px !important;min-width:0 !important;padding:16px 20px 14px !important;border-radius:var(--v3-radius-panel) !important;background:var(--v3-glass) !important;backdrop-filter:var(--v3-glass-blur) !important;-webkit-backdrop-filter:var(--v3-glass-blur) !important;box-shadow:var(--v3-shadow-glass) !important;cursor:pointer !important;transition:background-color .16s ease-out !important;}
 #view#view .chart-card:hover{background:var(--v3-glass-hover) !important;}
-#view#view .chart-card>:not(.chart-thumb){margin-inline:12px !important;}
-#view#view .chart-thumb{height:188px !important;padding:10px !important;box-sizing:border-box !important;border-radius:calc(var(--v3-radius-panel) - 6px) !important;background:#FFFFFF !important;overflow:hidden !important;}
-#view#view .chart-thumb svg{display:block !important;width:100% !important;height:100% !important;}
-#view#view .chart-thumb svg :is(text:not([font-size="100"]),.plot-key){display:none !important;}
-#view#view .chart-card header{display:flex !important;align-items:center !important;gap:8px !important;margin-top:6px !important;}
+#view#view .chart-card header{display:flex !important;align-items:center !important;gap:8px !important;}
 #view#view .chart-card header strong{color:var(--v3-text-primary) !important;font:600 15px/24px var(--sans) !important;}
 #view#view .chart-card header small{flex:1 1 auto !important;min-width:0 !important;overflow:hidden !important;color:var(--v3-text-tertiary) !important;font:400 13px/20px var(--sans) !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
 #view#view .chart-card p{margin-block:0 !important;color:var(--v3-text-secondary) !important;font:400 14px/22px var(--sans) !important;}
 #view#view .chart-card .chart-needs{color:var(--v3-text-tertiary) !important;font:400 13px/20px var(--sans) !important;}
 #view#view .chart-card .chart-needs span{margin-right:8px !important;color:var(--v3-text-secondary) !important;font-weight:500 !important;}
 #view#view#view .chart-card footer{display:flex !important;align-items:center !important;justify-content:flex-end !important;gap:12px !important;margin-top:auto !important;padding-top:10px !important;}
-#view#view .chart-card.is-off :is(.chart-thumb,header :is(strong,small),p){opacity:.5 !important;}
+#view#view .chart-card.is-off :is(header :is(strong,small),p){opacity:.5 !important;}
 @media(max-width:1080px){#view#view#view .chart-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
 @media(max-width:620px){#view#view#view .chart-grid{grid-template-columns:minmax(0,1fr) !important;}}
 
@@ -2377,5 +2373,25 @@ html body #menu.is-down:not(#a#a) .menu-i{display:block !important;min-height:32
 #view#view#view .detail-actions .skill-switch.skill-switch[aria-checked=true]::after{transform:translateX(18px) !important;}
 #view#view .rw-page [data-sample-rows]+.card-actions{display:flex !important;flex-wrap:wrap !important;gap:8px !important;margin-top:12px !important;}
 #view#view#view .rw-page [data-sample-rows] .rw-table :is(th,td):nth-child(4){text-align:left !important;}
+
+html body #app #threadDock#threadDock:not([hidden]):not(#a){border-left:1px solid var(--v3-border-default) !important;background:var(--v3-bg-surface) !important;}
+#threadDock#threadDock#threadDock .dock-main{border-left:0 !important;}
+#threadDock#threadDock .dock-bar strong{display:flex !important;align-items:baseline !important;gap:10px !important;padding-left:6px !important;font:600 15px/24px var(--sans) !important;}
+#threadDock#threadDock .dock-bar strong b{overflow:hidden !important;font:inherit !important;text-overflow:ellipsis !important;}
+#threadDock#threadDock .dock-bar strong b+span{color:var(--v3-text-secondary) !important;font-weight:400 !important;}
+#threadDock#threadDock .dock-bar strong i{margin-left:8px !important;color:var(--v3-text-tertiary) !important;font:400 13px/20px var(--sans) !important;font-variant-numeric:tabular-nums !important;}
+#threadDock#threadDock#threadDock .dock-find{flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:4px !important;height:56px !important;padding:0 12px 0 14px !important;}
+#threadDock#threadDock .dock-find label{flex:1 !important;}
+html body #app #threadDock#threadDock .dock-find .dock-all:not([hidden]):not(#a){display:grid !important;flex:none !important;place-items:center !important;width:32px !important;height:32px !important;margin:0 -4px 0 0 !important;padding:0 !important;}
+#threadDock#threadDock .dock-find .dock-all svg{width:18px !important;height:18px !important;}
+#threadDock#threadDock .dock-sum{flex:none !important;height:38px !important;padding:0 12px 0 17px !important;border-bottom:1px solid var(--v3-border-subtle) !important;}
+#threadDock#threadDock .dock-sum[hidden]{display:none !important;}
+#threadDock#threadDock#threadDock:not(.art-stage) :is(.dock-file-head,.step-head){align-items:center !important;height:56px !important;min-height:0 !important;padding-block:0 !important;}
+#threadDock#threadDock .step-head>div:first-child{display:flex !important;align-items:baseline !important;gap:10px !important;}
+#threadDock#threadDock .step-head h2{flex:0 1 auto !important;min-width:0 !important;overflow:hidden !important;font:600 15px/24px var(--sans) !important;text-overflow:ellipsis !important;white-space:nowrap !important;}
+#threadDock#threadDock .step-head p{flex:none !important;flex-wrap:nowrap !important;gap:10px !important;margin:0 !important;}
+@media(max-width:679px){
+html body #app #threadDock#threadDock:not([hidden]):not(#a){border-left:0 !important;}
+}
 
 }
