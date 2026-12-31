@@ -5373,7 +5373,7 @@ function sessMenu(btn,id){
   /* 第二版：「继续对话」去掉——点对话本身就是继续。改绑项目不再关掉菜单再开一个，
      而是在菜单右边展开课题列表，选完即生效。 */
   const taskRows=window.threadScheduleMenu?.(id,row)||'';
-  menu(btn,'<div role="group" aria-labelledby="sess-conversation-label"><div class="menu-l" id="sess-conversation-label">对话</div>'
+  menu(btn,'<div role="group" aria-label="对话">'+(taskRows?'<div class="menu-l">对话</div>':'')
     +(row('group','移至项目'))
     +row('pin',x.pin?'取消置顶':'置顶')
     +row('rename','重命名')
@@ -7987,7 +7987,7 @@ function keepLoad(){
       ['kb','tools'].forEach(f=>{if(!Array.isArray(x[f]))x[f]=[]});
       DB.projects.push(keepWake(x,0))});
     if(Array.isArray(k.sessions)){
-      const ok=k.sessions.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string');
+      const seen=new Set(),ok=k.sessions.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&!seen.has(x.id)&&seen.add(x.id));
       SESSIONS.length=0;ok.forEach(x=>SESSIONS.push(x))}
     if(k.conv&&typeof k.conv==='object')Object.keys(k.conv).forEach(id=>{
       const L=k.conv[id];if(!Array.isArray(L))return;
@@ -9060,10 +9060,10 @@ function runSummary(r){
 }
 function runCard(r){
   if(!r)return hint('本次运行的本地记录暂不可用。');
-  if(r.artifact)return outputPreview(r)+btn('查看运行','run',r.id);
-  return '<section class="rw-run-card"><small>运行记录</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
+  if(r.artifact)return outputPreview(r)+btn('查看任务','run',r.id);
+  return '<section class="rw-run-card"><small>'+(executionType(r)||'任务')+'</small><header><strong>'+esc(r.name)+'</strong>'+tag(r.state)+'</header>'+
     hint(r.state==='待补充'?(r.need||'仍需补充一份输入文件或示例文件清单。'):runSummary(r))+
-    btn('查看运行','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
+    btn('查看任务','run',r.id)+(count(r,'完成')?'<details><summary>预览汇总表</summary>'+outputPreview(r,true)+'</details>':'')+'</section>';
 }
 CARD.reviewRun=c=>runCard(getRun(c.run));
 function executionType(r){return r.plan?'定时任务':r.batch?'批量任务':'';}
@@ -9210,23 +9210,40 @@ function batchRunDetail(r){
     '<details><summary>运行信息</summary><dl><dt>运行编号</dt><dd>'+esc(r.id)+'</dd><dt>提交时间</dt><dd>'+stamp(r.at)+'</dd>'+
     (r.started?'<dt>开始时间</dt><dd>'+stamp(r.started)+'</dd>':'')+
     (r.parent?'<dt>重试来源</dt><dd>'+btn(r.parent,'run',r.parent,'link')+'</dd>':'')+'</dl></details></section>'+
-    '<div class="rw-section-head"><h2>逐条执行明细</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select></div>'+
-    '<div data-sample-rows>'+itemRows(r)+'</div><div class="rw-section-head"><h2 id="task-output">结果与下载</h2>'+
-    btn('下载执行明细 CSV','entryCsv',r.id)+(failed?btn('下载失败清单','failedCsv',r.id):'')+'</div>'+
-    (r.largeFasta?fastaTask(r,true):done?outputPreview(r):hint('条目完成后可在此处查看结果。'))+
+    '<div class="rw-section-head batch-head"><h2 id="task-output">执行明细与结果</h2><input type="search" data-sample-find aria-label="搜索名称或编号" placeholder="搜索名称或编号" value="'+esc(ui.sampleQuery||'')+'"><select data-rw-filter="items" aria-label="条目状态">'+options(['全部',...new Set([...states,ui.items])].filter((x,i,a)=>x&&a.indexOf(x)===i),ui.items)+'</select>'+
+    (done&&!r.teachingMethod&&!r.largeFasta?btn('引用到对话','ref',r.id):'')+btn('下载','batchDownload',r.id)+'</div>'+
+    '<div data-sample-rows>'+itemRows(r)+'</div>'+batchExtra(r,done)+
     ('<h2>执行记录</h2>'+runTable(history)));
 }
+// 一张表里同时看输入、状态和结果；有得分的按得分排，点表头换方向。
+const batchScored=r=>r.batch&&(r.teachingMethod==='score'||r.largeFasta)&&r.entries.some(e=>e.score!=null);
+function entryResultText(r,e){
+  if(e.reason)return esc(e.reason);
+  if(e.status!=='完成')return '—';
+  if(batchScored(r))return '<b>'+esc(e.score??'—')+'</b>';
+  if(r.teachingMethod==='extend')return short(e.seq+'TACGGTAC');
+  if(r.teachingMethod==='design')return short('GGGGSGGGGSGS');
+  if(r.teachingMethod==='protein')return e.seq.length+' aa，含 '+new Set(e.seq).size+' 种氨基酸';
+  return e.score!=null?'得分 '+esc(e.score):e.records!=null?'记录数 '+esc(e.records):'已完成处理';
+}
 function itemRows(r){
-  const filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
-  const limit=ui.limit||30;
-  const child=runs().some(x=>x.parent===r.id);
+  const scored=batchScored(r),filtered=r.entries.filter(e=>(ui.items==='全部'||e.status===ui.items)&&(!ui.sampleQuery||e.name.toLowerCase().includes(ui.sampleQuery.toLowerCase())));
+  if(scored)filtered.sort((a,b)=>(a.score==null)-(b.score==null)||(r.scoreOrder?a.score-b.score:b.score-a.score));
+  const limit=ui.limit||30,seq=r.batch&&r.teachingMethod;
   const rows=filtered.slice(0,limit).map(e=>{
     const key=r.id+'/'+r.entries.indexOf(e);
-    const summary=e.reason||(e.status==='完成'?(e.score!=null?'得分 '+e.score:e.records!=null?'记录数 '+e.records:'已完成处理'):'—');
     const action=e.status==='完成'?btn('查看结果','entryResult',key,'link'):e.status==='失败'?btn('重试此项','entryRetry',key,'link'):'—';
-    return tr([esc(e.name),esc(e.version),tag(e.status),esc(summary),action]);
+    return tr([esc(e.name),seq?short(e.seq):esc(e.version),tag(e.status),entryResultText(r,e),action]);
   });
-  return (rows.length?table(['文件 / 条目','输入版本','状态','结果摘要 / 原因','操作'],rows):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
+  const result=scored?'<button type="button" class="batch-sort" data-rw="scoreOrder" data-id="'+esc(r.id)+'" title="'+(r.scoreOrder?'改为从高到低':'改为从低到高')+'">'+(r.largeFasta?'加权总分':'平均对数似然')+'<svg width="14" height="14" data-dy-glyph="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(r.scoreOrder?'M12 19V5m-5 5 5-5 5 5':'M12 5v14m-5-5 5 5 5-5')+'"/></svg></button>':'结果摘要 / 原因';
+  return (rows.length?table(['文件 / 条目',seq?'输入内容':'输入版本','状态',result,'操作'],rows):hint('没有匹配的条目。'))+(filtered.length>limit?btn('显示更多条目','moreItems'):'');
+}
+// 表格放不下的结果接在表格下面：评分细则、报告和统计图、候选的后续分析。
+function batchExtra(r,done){
+  if(r.largeFasta){const view=fastaRubricView([...r.entries].sort((a,b)=>b.score-a.score));return view?'<section class="rw-output">'+view+'</section>':'';}
+  if(r.teachingMethod==='score'&&done)return '<div class="card-actions">'+btn('比较两次评分','compareSample',r.id)+btn('复核变异','variantSample',r.id)+'</div>';
+  if(!r.teachingMethod&&done&&(r.artifact||r.format==='report'||r.format==='chart'))return outputPreview(r);
+  return '';
 }
 
 const sceneTools=[
@@ -9699,7 +9716,7 @@ function teachingConfirm(key,parent=''){
 }
 CARD.teachingConfirm=c=>{
   const item=teachingCases[c.key],run=runs().find(r=>r.confirmation===c.id);
-  return '<section class="rw-run-card"><small>输入快照</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看运行','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
+  return '<section class="rw-run-card"><small>输入快照</small><h3>'+esc(item.name)+'</h3>'+hint(item.scope)+(c.parent?hint('来源运行 '+c.parent):'')+(run?btn('查看任务','run',run.id):btn('开始分析','teachingStart',c.id,'primary'))+'</section>';
 };
 agentSend=function(){
   const text=(document.getElementById('ask')?.value||S.ask||'').trim();if(!text)return;
@@ -9797,8 +9814,9 @@ function exportOutput(r){if(r.virtualCell){const a=document.createElement("a");a
 function downloadDatasetBlob(blob,name){
   const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+const entryBad=e=>e.status==='失败'||e.status==='输入有误';
 function exportEntryList(id,failedOnly){
-  const r=getRun(id),entries=failedOnly?r.entries.filter(e=>e.status==='失败'):r.entries;
+  const r=getRun(id),entries=failedOnly?r.entries.filter(entryBad):r.entries;
   const rows=[['输入名称或编号','版本','状态','记录数','得分','原因'],...entries.map(e=>[e.name,e.version,e.status,e.records,e.score,e.reason])];
   const body=rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
   exportOutput({entries:[],artifact:{file:id+(failedOnly?'-失败清单':'-执行明细')+'.csv',body:'\uFEFF'+body}});
@@ -9812,7 +9830,7 @@ const actions={
     if(r.teachingMethod)batchProduct(single);
     const content=r.largeFasta&&e.rubricScores
       ?[e.name+' · 基因序列分析模拟评分',...fastaRubric.map((d,i)=>d.label+'（'+d.weight+'%） '+e.rubricScores[i]),'加权总分 '+e.score].join('\n')
-      :single.teachingMethod?single.artifact.body:body;
+      :single.teachingMethod?single.artifact.body.replace(/^## .*\n/,''):body;
     formDialog(e.name,'<pre style="white-space:pre-wrap">'+esc(content)+'</pre>','下载此项结果',()=>exportOutput({entries:[],artifact:{file:id+'-'+(Number(index)+1)+'.txt',body:content}}));
   },
   entryRetry:key=>{
@@ -9820,6 +9838,12 @@ const actions={
     if(e.status!=='失败')return;
     const retry=retryRun(r,[e]);
     if(retry)showRun(retry.id);
+  },
+  // 下载集中在一个菜单里：结果文件、整张明细表、没成功的条目。
+  batchDownload:id=>{
+    const r=batchNow(getRun(id)),bad=r.entries.filter(entryBad).length,done=count(r,'完成'),head=document.querySelector('[data-rw=batchDownload]');
+    const row=(k,n)=>'<button type="button" class="menu-i" data-pick="'+k+'"><span class="nm">'+n+'</span></button>';
+    menu(head,(done&&(r.artifact||!r.teachingMethod&&!r.largeFasta)?row('download','已完成的结果'):'')+row('entryCsv','执行明细 CSV')+(bad?row('failedCsv','失败清单 CSV'):''),k=>actions[k](id));
   },
   entryCsv:id=>exportEntryList(id,false),failedCsv:id=>exportEntryList(id,true),
   teachingStart:id=>{
@@ -10638,11 +10662,11 @@ CARD.reviewRun=c=>{
   if(!r?.artifact)return runCard(r);
   const a=r.artifact, visual=r.teachingMethod||a.id==='CEN-201'||a.file.endsWith('.csv');
   // 表格原文在右侧打开，对话里只留文字结论和文件卡片。
-  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看运行','run',r.id,'link')+'</div>';
+  if(visual)return (a.file.endsWith('.csv')?'':outputPreview(r))+'<div class="conversation-file-actions">'+btn('查看任务','run',r.id,'link')+'</div>';
   const figures=a.file===teachingCases.pastedProtein.file?'<hemoglobin-views></hemoglobin-views>':'';
   return figures+'<div class="conversation-file-actions">'+
     
-    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看运行','run',r.id,'link')+'</div>';
+    (a.file==='LNK-01.fasta'?btn('解读此候选','teachingInterpret',r.id,'link'):'')+btn('查看任务','run',r.id,'link')+'</div>';
 };
 
 const miniBrief=`**设计目标**：设计一个全新的、热稳定性显著的微蛋白（mini-protein），用于在工业酶催化条件下（70°C、pH 6.0–8.0）可逆地结合钙离子 [Ca²⁺]，并作为支架参与一个感知细胞内钙信号的水凝胶交联网络。
@@ -13717,7 +13741,7 @@ const waitingCards={
 // 只认最后一条回答：用户接着往下问了，前面的确认就不再等。
 function waitingOf(id){
   const m=(CONV[id]||[]).at(-1);
-  if(!m||m.role!=='ai'||m._live||m.stopped||m.later)return null;
+  if(!m||m.role!=='ai'||m._live||m.stopped)return null;
   if(m.needFile)return {name:'补充文件',why:'添加文件后继续'};
   for(const c of m.cards||[]){const w=waitingCards[c.t]?.(c);if(w)return w;}
   return null;
@@ -13834,6 +13858,29 @@ const projectOf=id=>chatGroups.find(g=>g.members.includes(id))?.name||'';
 actions.deskMore=id=>deskKeep(()=>{desk.more[id]=desk.more[id]?0:deskFirst;},()=>document.querySelector('#wb-tasks [data-rw=deskMore][data-id="'+CSS.escape(id)+'"]'));
 actions.deskNext=id=>{const n=desk.more[id];deskKeep(()=>{desk.more[id]=n+deskStep;},()=>document.querySelectorAll('#wb-tasks .wb-sub[data-of="'+CSS.escape(id)+'"]')[n]?.querySelector('.wb-subname'));};
 actions.deskRest=()=>{const n=desk.limit;deskKeep(()=>{desk.limit=n+deskMax;},()=>document.querySelectorAll('#wb-tasks .wb-conv')[n]?.querySelector('button'));};
+// 从任务页打开来源对话：停在提交这个任务的那张卡片上，卡片底下垫一层浅蓝色块，两秒后淡去；侧边栏同时露出当前对话。
+const taskPages=['tasklist','batchdetail','runview','watchdetail'];
+function markSource(card){
+  document.querySelectorAll('.from-task').forEach(e=>e.classList.remove('from-task','is-fading'));
+  if(!card)return;
+  card.classList.add('from-task');
+  setTimeout(()=>card.classList.add('is-fading'),2000);
+  setTimeout(()=>card.classList.remove('from-task','is-fading'),3200);
+}
+actions.thread=id=>{
+  const from=S.route,row=document.activeElement?.closest?.('#view :is(tr,article)');
+  const ids=row?[...row.querySelectorAll('[data-rw][data-id]')].map(b=>b.dataset.id):from==='watchdetail'?[ui.watchId]:[ui.run];
+  const mine=taskPages.includes(from)?ids.flatMap(x=>{const r=getRun(x);return r?.batch?[x,...related('batch',r.batch).map(y=>y.id)]:[x,...related('batch',x).map(y=>y.id)];}).filter(Boolean):[];
+  selectThread(id);
+  if(!mine.length||S.route!=='chat')return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const hit=mine.map(x=>[...document.querySelectorAll('#view .turn-ai [data-rw][data-id="'+CSS.escape(x)+'"],#view .turn-ai [data-fasta-task="'+CSS.escape(x)+'"]')].at(-1)).find(Boolean);
+    const last=[...document.querySelectorAll('#view .turn-ai')].at(-1); // 对话里没有任务卡片时，落在最后一条回答上
+    const card=hit?.closest('.rw-run-card,.rw-output')||(hit?.closest('.turn-ai')||last)?.querySelector('.turn-b')||hit?.closest('.turn-ai')||last;
+    if(card){card.scrollIntoView({block:'center'});markSource(card);}
+    document.querySelector('#side .history-item.is-current')?.scrollIntoView({block:'nearest'});
+  }));
+};
 // 去确认：回到对话，停在等待确认的那张卡片。
 actions.deskConfirm=id=>{
   selectThread(id);
@@ -13843,7 +13890,6 @@ actions.deskConfirm=id=>{
     card?.querySelector('button.primary,textarea,button')?.focus({preventScroll:true});
   }));
 };
-actions.deskLater=id=>{const m=CONV[id]?.at(-1);if(!m)return;m.later=true;save();keepNow();researchHistoryList();deskKeep(()=>{},'#wb-tasks .wb-tabs [aria-pressed=true]');toast('已移出待确认，仍可在对话中提交');};
 const attr=text=>esc(text).replace(/"/g,'&quot;');
 const saySpan=text=>'<span title="'+attr(text)+'">'+esc(text)+'</span>';
 const wbGo='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L20 12M13 5L20 12M20 12L13 19"/></svg>';
@@ -13910,7 +13956,7 @@ function wbConv(w,first){
   return '<li class="wb-conv'+(first?' is-first':'')+'" data-of="'+attr(w.id)+'"'+(w.id?' data-rw="thread" data-id="'+attr(w.id)+'"':'')+'><span class="wb-tile">'+(w.id?convIcon(w.id):rhIcon('layers'))+'</span>'+
     '<div class="wb-text"><div class="wb-line">'+(w.id?wbName('wb-name',w.title,'thread',w.id,w.title,''):'<b class="wb-name"><span>'+esc(w.title)+'</span></b>')+(mark?'<em class="wb-new">'+mark+'</em>':'')+
     (subs.length>1?'<button type="button" class="wb-fold" data-rw="deskMore" data-id="'+attr(w.id)+'" aria-expanded="'+!!open+'" aria-label="'+(open?'收起':'展开')+' '+subs.length+' 个任务">'+deskFold+'</button>':'')+(w.id?'<i class="wb-go" aria-hidden="true">'+wbGo+'</i>':'')+'</div>'+
-    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+(waitOn?'<button type="button" class="rw-btn link wb-later" data-rw="deskLater" data-id="'+attr(w.id)+'" aria-label="'+attr('暂不处理：'+w.wait.name)+'">暂不处理</button>':'')+'</div></div>'+
+    '<div class="wb-say">'+say.join('<i aria-hidden="true"> · </i>')+'</div></div>'+
     '<span class="wb-state">'+(state?tag(state):'')+'</span><span class="wb-do">'+wbDetail(go[0],go[1],w.title)+'</span></li>'+
     shown.map((s,i)=>{const say=taskSayText(s.r),same=say===prev;prev=say;return wbSub(s,w,i===shown.length-1&&left<=0,same);}).join('')+
     (open&&left>0?'<li class="wb-rest" data-of="'+attr(w.id)+'"><button type="button" class="rw-btn link wb-more" data-rw="deskNext" data-id="'+attr(w.id)+'"><span>另有 '+left+' 个任务</span><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>':'');
@@ -14594,6 +14640,9 @@ function projectMenu(anchor){
   }
   document.getElementById('ask')?.focus();
  });
+ // 菜单和页签同宽，左右两边都对齐；图标仍和页签里的图标在一列。
+ const box=document.getElementById('menu'),strip=anchor.closest('.desk-strip');
+ if(box&&strip){const s=strip.getBoundingClientRect();box.style.left=s.left+'px';box.style.setProperty('width',s.width+'px','important');box.style.setProperty('--lead',anchor.getBoundingClientRect().left-s.left+'px');}
  // 项目多时列表自己滚动，打开就能看到已选的那个。
  const list=document.querySelector('#menu .desk-options'),on=list?.querySelector('[aria-checked=true]');
  if(on&&list.contains(document.activeElement))on.focus({preventScroll:true}); // 用键盘打开时，从已选的项目开始
@@ -14751,6 +14800,16 @@ window.deskProjects={
 const baseMenu=menu;
 menu=function(anchor){
  baseMenu(...arguments);
+ // 侧栏「更多」的菜单开在按钮左下方，右边和按钮对齐；下面放不下时往上收，并让出按钮。
+ if(anchor.matches?.('#side :is([data-history-more],[data-group-menu]),[data-rw=batchDownload]')){
+  const m=document.getElementById('menu');
+  if(m){
+   m.classList.add(anchor.closest('#side')?'is-more':'is-down');
+   const a=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,fit=a.bottom+4+h<=innerHeight-8;
+   m.dataset.side='bottom';m.style.right='auto';m.style.transformOrigin='100% 0';
+   m.style.left=Math.max(8,(fit?a.right:a.left-4)-w)+'px';m.style.top=(fit?a.bottom+4:Math.max(8,innerHeight-8-h))+'px';
+  }
+ }
  // 下拉框的菜单至少和控件一样宽；比控件宽时，靠右的控件改为右边对齐，不伸出所在的卡片。
  if(anchor.matches?.('.ctl-dd.as-input,.tc-bar *')){
   const m=document.getElementById('menu'),a=anchor.getBoundingClientRect();
@@ -15776,7 +15835,7 @@ function heading(){
  const group=currentGroup();if(!group)return '';
  return '<span class="v2-context" title="'+esc(group.root?.path||group.name)+'">'+folderIcon+'<span>'+esc(group.name)+'</span>'+handoff+'</span>';
 }
-const aiNote='<p class="ai-note">内容由 AI 生成，可能存在偏差，请注意核实</p>';
+const aiNote='<p class="ai-note">内容由AI生成</p>';
 const priorComposer=composer;
 composer=function(){
  const markup=priorComposer(...arguments);if(S.route!=='chat')return markup;
@@ -16429,7 +16488,7 @@ if(!LS.get('seq_examples_added',false)){
   CONV[e.id]=e.turns.flatMap(t=>[{role:'me',at,text:t.ask,...(t.file?{seqFile:t.file}:{})},{role:'ai',at,text:t.text,usedTools:['CENO'],cards:[{t:t.card,id:uid('card')}]}]);
   let group=chatGroups.find(g=>g.name===e.group);
   if(!group){group={id:uid('group'),name:e.group,members:[],folded:true};chatGroups.push(group);}
-  group.members.unshift(e.id);
+  if(!group.members.includes(e.id))group.members.unshift(e.id);
  }
  LS.set('chat_groups',chatGroups);LS.set('seq_examples_added',true);save();keepNow();
 }
@@ -17109,12 +17168,14 @@ for(const [id,tool,project,title,ask,scope,call] of [
    steps:[{n:'读取输入清单',d:scope,k:'ctx',det:{args:'来源  本地输入快照\n条数  '+r.entries.length}},
     {n:'提交批量任务',d:call+'，共 '+r.entries.length+' 条。',k:'out',det:{out:'批次  '+batchCode(r.batch)+'\n条数  '+r.entries.length+'\n状态  '+stateName(r.state)+'\n进度和结果在「任务管理」里查看。'}}]}];
   const group=chatGroups.find(g=>g.name===project);
-  if(group)group.members.push(thread);
+  if(group&&!group.members.includes(thread))group.members.push(thread);
  }
  r.session=thread;
 }
 // 旧版的三段病毒示例已换成新案例；没有追问过的去掉，追问过的留着。
 for(const id of ['example-nexominer-mine','example-nexominer-struct','example-nexominer-recon'])if(SESSIONS.some(s=>s.id===id)&&(CONV[id]||[]).length<=2)forgetThread(id);
+// 旧版本补建示例对话时会把同一个编号重复记进项目，侧栏因此出现几行相同的对话。
+for(const g of chatGroups)g.members=[...new Set(g.members)];
 save();keepChatGroups();
 // 旧版本存下来的示例对话没有每一步的记录，换成新的；用户自己的对话不动。
 const freshSteps={'example-seekbrain-turn':()=>sbTurnMessages()[1],'example-seekbrain-psg':()=>sbPsgMessages()[1],'example-linker':miniReply};
@@ -17519,7 +17580,7 @@ document.addEventListener('keydown',event=>{
  if(threadDock.full)return fullDock(false); // 放大时先回到分栏
  // 先关预览，再关清单。
  if(dockShown().view)return shutView();
- toggleList(threadDock.list);dockButton('.dock-fold')?.focus({preventScroll:true});
+ closeKind(threadDock.list);paintThreadDock();dockButton('.dock-fold')?.focus({preventScroll:true});
 });
 let watched=null;const sized=new ResizeObserver(drawJump);
 window.afterChatRender=()=>{for(const m of inFlight)if(onScreen(m))paintReply(m);drawJump();const el=chatBox();if(el&&el!==watched){watched=el;sized.disconnect();sized.observe(el);sized.observe(el.firstElementChild);}};
@@ -18203,7 +18264,7 @@ document.addEventListener('click',async event=>{
 // 产出文件里的表格可以直接带回输入框画图。
 window.chartFromFile=card=>{
  if(!/^(csv|tsv)$/.test(artifactExt(card.name))||card.file?.d?.chart||!chartTools.some(t=>pluginEnabled(t.key)))return null;
- const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-any')+'<span>绘制图表</span>';button.title='将此表格添加到输入框';
+ const button=document.createElement('button');button.type='button';button.className='dock-plot';button.innerHTML=toolIcon('chart-any')+'<span>绘制图表</span>';button.title='绘制图表';
  button.onclick=async()=>{
   const thread=sid(),refs=runState.refs[thread]||=[];
   if(!refs.some(r=>r.source==='output:'+card.name)){
@@ -18907,8 +18968,10 @@ function paintStepPage(page,step,q){
 // 打开面板并选中一步。conversation 里折叠着的过程一并展开，那一行不在视野里才滚动。
 function openSteps(key){
  const d=threadDock;
- // 正在预览这一步时再点一次，关掉预览。
- if(key&&dockShown().view&&d.tab==='steps'&&d.step===key)return shutView();
+ // 正在看这一步时再点一次，清单和详情一起关掉。
+ if(key&&dockShown().view&&d.tab==='steps'&&d.step===key){closeKind('steps');return paintThreadDock();}
+ // 从对话里点一步：清单和详情一起打开。
+ if(d.list!=='steps')Object.assign(d,{list:'steps',query:'',failed:false});
  // 正在搜索时点了没命中的一步：以用户点的为准，清空搜索。
  if(key&&d.list==='steps'&&(d.query||d.failed)&&!dockItems('steps').some(s=>s.key===key)){d.query='';d.failed=false;}
  if(key)return showInDock('steps',key);
@@ -19002,7 +19065,7 @@ async function toPng(blob){
 function dockCopy(label,get,shown){
  const copy=document.createElement('button');copy.type='button';copy.className='dock-copy';copy.title=label;copy.setAttribute('aria-label',label);
  copy.innerHTML='<svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.9 8.5L17.1 8.5A3.4 3.4 0 0 1 20.5 11.9L20.5 17.1A3.4 3.4 0 0 1 17.1 20.5L11.9 20.5A3.4 3.4 0 0 1 8.5 17.1L8.5 11.9A3.4 3.4 0 0 1 11.9 8.5zM5 15.6A3.2 3.2 0 0 1 3.5 12.9L3.5 7.1A3.6 3.6 0 0 1 7.1 3.5L12.9 3.5A3.2 3.2 0 0 1 15.6 5A3.2 3.2 0 0 0 12.9 3.5L7.1 3.5A3.6 3.6 0 0 0 3.5 7.1L3.5 12.9A3.2 3.2 0 0 0 5 15.6"/></svg><span aria-live="polite">复制</span>';
- const say=copy.lastElementChild;let timer;
+ const say=copy.lastElementChild,icon=copy.firstElementChild,drawn=icon.innerHTML;let timer;
  copy.onclick=async()=>{
   if(copy.disabled)return;
   clearTimeout(timer);copy.disabled=true;const slow=setTimeout(()=>{say.textContent='正在复制';},180);
@@ -19013,7 +19076,7 @@ function dockCopy(label,get,shown){
     if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
     else await navigator.clipboard.writeText(text);
    }
-   clearTimeout(slow);say.textContent='已复制';copy.classList.add('is-done');timer=setTimeout(()=>{say.textContent='复制';copy.classList.remove('is-done');},1600);
+   clearTimeout(slow);say.textContent='已复制';copy.classList.add('is-done');icon.innerHTML='<path d="m5 12.5 4.5 4.5L19 7.5"/>';timer=setTimeout(()=>{say.textContent='复制';copy.classList.remove('is-done');icon.innerHTML=drawn;},1600);
   }catch{
    clearTimeout(slow);say.textContent='复制';
    if(get.png)toast('图片复制失败，可改用下载');
@@ -19349,11 +19412,11 @@ function createThreadDock(){
   const pane=(name,label)=>'<div class="dock-body" data-pane="'+name+'"><section class="dock-page" aria-label="'+label+'预览" tabindex="0"></section></div>';
   const list=(name,label,html)=>'<section class="dock-list" data-list="'+name+'" aria-label="'+label+'列表">'+html+'</section>';
   el.innerHTML='<div class="dock-grip" role="separator" aria-orientation="vertical" aria-label="调整分栏宽度" tabindex="0"></div>'+
-    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+pane('steps','执行过程')+pane('files','产出文件')+
+    '<header class="dock-bar"><strong></strong>'+dockTools()+'</header><div class="dock-main">'+
     '<div class="dock-side"><div class="dock-find"><label>'+dockGlyph(dockGlyphs.find,16)+'<input type="search" autocomplete="off" spellcheck="false" aria-label="搜索"><button type="button" class="dock-ic dock-clear" aria-label="清空搜索" title="清空搜索" hidden>'+dockGlyph(dockGlyphs.clear,16)+'</button></label>'+
     '<div class="dock-sum"><span class="dock-count" aria-live="polite"></span><button type="button" class="dock-failed" aria-pressed="false" hidden>只看失败<span class="num"></span></button><button type="button" class="dock-all" data-artifact-all hidden>'+artifactDown+'<span>全部下载</span></button>'+
     '<div class="dock-nav" role="group" aria-label="在当前内容里跳转" hidden><span aria-live="polite"></span><button type="button" class="dock-ic" data-hit="-1" aria-label="上一处" title="上一处（Shift+Enter）">'+dockGlyph(dockGlyphs.up,16)+'</button><button type="button" class="dock-ic" data-hit="1" aria-label="下一处" title="下一处（Enter）">'+dockGlyph(dockGlyphs.down,16)+'</button></div></div></div>'+
-    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div></div>';
+    list('steps','执行过程','')+list('files','产出文件','<ul></ul><div class="dock-empty"></div>')+'</div>'+pane('steps','执行过程')+pane('files','产出文件')+'</div>';
   document.getElementById('app').append(el);
   const grip=el.firstElementChild;
   grip.title='拖动调整宽度，双击恢复默认分栏';
@@ -19409,22 +19472,35 @@ function showInDock(kind,key){
   if(kind==='steps'){d.step=key;d.stepPicked=true;}else{d.active=key;d.picked=true;}
   paintThreadDock();
 }
-// 给了文件就预览它；没给就恢复上次收起前的样子，第一次打开时列出清单。
+// 给了文件就列出清单并预览它；没给就恢复上次收起前的样子，第一次打开时清单和详情都开。
 function openThreadWorkspace(key){
   const d=threadDock;
   if(d.cards.some(c=>c.key===key)){
     // 正在搜索时点了没命中的文件：以点的为准，清空搜索。
-    if(d.list==='files'&&d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
+    if(d.list!=='files')Object.assign(d,{list:'files',query:'',failed:false});
+    else if(d.query&&!dockItems('files').some(c=>c.key===key))d.query='';
     return showInDock('files',key);
   }
-  if(!d.open)Object.assign(d,d.last||{list:d.cards.length||!stepGroups().length?'files':'steps',view:false});
+  if(!d.open){if(d.last)Object.assign(d,d.last);else return toggleKind(d.cards.length||!stepGroups().length?'files':'steps');}
   paintThreadDock();
 }
-// 两份清单的按钮：没开就打开，开着的是另一份就切换，再点一次关闭。
-function toggleList(kind){
-  const d=threadDock,on=dockShown().list&&d.list===kind;
-  if(on)clearList();else{if(d.list!==kind)d.failed=false;d.list=kind;d.front='list';}
+// 右上角的两个按钮各管一类内容：这一类的清单或详情开着，按钮就是选中态；再点一次，这一类全部关掉。
+const kindShown=kind=>{const d=threadDock,shown=dockShown();return shown.list&&d.list===kind||shown.view&&d.tab===kind;};
+function closeKind(kind){
+  const d=threadDock;
+  if(d.list===kind)clearList();
+  if(d.view&&d.tab===kind){d.view=false;d.full=false;}
   if(!d.open)d.last=null;
+}
+function toggleKind(kind){
+  const d=threadDock;
+  if(kindShown(kind))closeKind(kind);
+  else{
+    if(d.list!==kind)Object.assign(d,{list:kind,query:'',failed:false});
+    // 清单和详情一起打开；还没有内容时只有清单。
+    d.view=!!(kind==='steps'?stepGroups().length:d.cards.length);
+    d.tab=kind;d.front='list';
+  }
   paintThreadDock();
 }
 // 清单关掉后，搜索和筛选一并清空，不留看不见的条件。
@@ -19448,7 +19524,7 @@ const dockButton=selector=>[...document.querySelectorAll('.thread-controls '+sel
 document.addEventListener('click',e=>{
   const b=e.target.closest('.dock-tool,.dock-fold');if(!b)return;
   const pick=b.matches('.dock-fold')?'.dock-fold':'.dock-tool[data-tab='+b.dataset.tab+']';
-  if(b.dataset.tab)toggleList(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
+  if(b.dataset.tab)toggleKind(b.dataset.tab);else if(threadDock.open)closeDock();else openThreadWorkspace();
   dockButton(pick)?.focus({preventScroll:true});
 });
 // 放大：对话让开，预览占满内容区。清单不受影响，仍由右上角的按钮开关。
@@ -19507,7 +19583,7 @@ function toggleArtifact(key){
   const d=threadDock,card=d.cards.find(c=>c.key===key);
   if(!card)return;
   holdPlace('.reply-files [data-artifact="'+CSS.escape(key)+'"]',()=>{
-    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){d.view=false;d.full=false;paintThreadDock();}
+    if(dockShown().view&&d.tab==='files'&&d.cards.find(c=>c.key===d.active)?.turn===card.turn){closeKind('files');paintThreadDock();}
     else openThreadWorkspace(key);
   });
 }
@@ -19560,8 +19636,8 @@ function paintThreadDock(){
   const visible=d.open&&S.route==='chat',shown=dockShown(),full=visible&&d.full&&shown.view;
   document.body.classList.toggle('thread-split',visible);document.body.classList.toggle('thread-full',full);
   document.querySelectorAll('.dock-tool').forEach(b=>{
-    const k=b.dataset.tab,on=visible&&shown.list&&d.list===k,name=k==='steps'?'执行过程':'产出文件';
-    b.setAttribute('aria-pressed',String(on));b.title=name+(all[k]?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
+    const k=b.dataset.tab,on=visible&&kindShown(k),name=k==='steps'?'执行过程':'产出文件';
+    b.setAttribute('aria-pressed',String(on));b.title=(on?'关闭':'')+name+(all[k]&&!on?'（'+all[k]+(k==='steps'?' 步）':' 个）'):'');b.setAttribute('aria-label',b.title);
   });
   document.querySelectorAll('.dock-fold').forEach(b=>{
     const label=visible?'收起分栏':'展开分栏';if(b.title===label)return;
@@ -20135,4 +20211,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=bd6f0e87"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=8986533c"></body></html>
