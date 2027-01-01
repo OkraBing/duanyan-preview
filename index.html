@@ -8138,6 +8138,8 @@ function setHistoryUpdate(id,unread){
 }
 function researchHistoryList(){
   const host=document.querySelector('.history-list');if(!host)return;
+  const nav=document.querySelector('#side [data-navid=tasklist]'),navDot=window.planNavMark?.()||'';
+  if(nav&&(nav.querySelector('.history-update-dot')?.outerHTML||'')!==navDot){nav.querySelector('.history-update-dot')?.remove();nav.insertAdjacentHTML('beforeend',navDot);}
   const scroll=host.scrollTop;
   const sessions=SESSIONS.filter(x=>!x.arch);
   const today=nowStamp().slice(0,10), yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
@@ -8163,10 +8165,9 @@ function researchHistoryList(){
   host.scrollTop=scroll;
   bindHistoryRows(host);
 }
-// 四种状态：待确认、执行失败、已更新、正在执行。侧栏的对话和项目行共用。
+// 四种状态：待确认、执行失败、已更新、正在执行，用纯色圆点的颜色区分，悬停看原因。侧栏的对话和项目行共用。
 function historyMark(dot,kind,why,cls=''){
-  const icon=kind?'<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/>'+(kind==='wait'?'<path d="M8 4.900v3.6M8 10.900v.1"/>':'<path d="m5.900 5.900 4.200 4.200m0-4.200-4.200 4.200"/>')+'</svg>':'';
-  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'">'+icon+'</span>';
+  return '<span class="history-update-dot'+cls+'" data-mark="'+dot+'"'+(kind?' data-kind="'+kind+'"':'')+' role="img" aria-label="'+esc(why).replace(/"/g,'&quot;')+'" title="'+esc(why).replace(/"/g,'&quot;')+'"></span>';
 }
 function bindHistoryRows(host){
   host.querySelectorAll('[data-history-open]').forEach(b=>b.onclick=()=>{
@@ -8428,8 +8429,8 @@ function paintChatGroups(){
     const list=g.members.filter(id=>rows.has(id)&&marks[id]?.dot).map(id=>marks[id].dot);
     const dot=list.includes('need')?'need':list.includes('new')?'new':list[0]||'';
     if(!dot)return '';
-    const kind=dot==='need'?g.members.some(id=>marks[id]?.kind==='wait')?'wait':'fail':'',n=list.filter(x=>x===dot).length;
-    const why=n+' 段对话'+({wait:'待处理',fail:'任务执行失败'}[kind]||{new:'有更新',live:'正在执行'}[dot]);
+    const kind=dot==='need'?g.members.some(id=>marks[id]?.kind==='fail')?'fail':'wait':'',n=list.filter(x=>x===dot).length;
+    const why=n+' 段对话'+{need:'待处理',new:'有更新',live:'正在执行'}[dot]+(kind==='fail'?'，含执行失败':'');
     return historyMark(dot,kind,why,' project-dot');
   };
   for(const g of sorted){
@@ -9109,10 +9110,47 @@ function batchPage(){
   return page(detailHeader(btn(runBackLabel(),'back','','back'),r.name,'任务编号 '+batchCode(r.batch),btn('查看条目与结果','run',r.id,'primary'),tag(r.state))+hint(runSummary(r))+'<h2>执行记录</h2>'+runTable(records));
 }
 // 没有来处可回时，定时任务的结果回到定时任务，其余回工作台。
-const backRoute=()=>ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
+const backRoute=()=>S.route==='watchdetail'?'tasklist':ui.origin&&V[ui.origin]?ui.origin:getRun(ui.run)?.plan?'tasklist':'researchdesk';
+// 来处：从页面里点进别的页面或对话时记一笔，返回时回到那一页、那一条和当时的滚动位置。
+// 从侧栏切换不算「点进去」，来处清空；同一段对话里发消息、翻上一次下一次也不算。
+const trail=()=>ui.trail||=[];
+const placeNow=()=>({route:S.route,sid:S.sid,run:ui.run,watch:ui.watchId,batch:ui.batch});
+const placeKey=p=>[p.route,p.route==='chat'?p.sid:p.route==='watchdetail'?p.watch:p.route==='batchdetail'?p.batch:''].join('|');
+const placeNames={tasklist:'定时任务',chat:'对话',data:'资料库',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情',runview:'任务详情',shelf:'工具',expertdetail:'工具详情',tooldetail:'插件详情',skilldetail:'技能详情',connectordetail:'连接器详情',settings:'系统设置',set:'系统设置'};
+let placeWas=null,placeBack=false,placeSide=false;
+window.addEventListener('click',e=>{placeSide=!!e.target.closest?.('#side,#menu,#gs-dlg,#historySearchDialog');},true);
+const placeRender=render;
+render=function(){
+  const now=placeNow(),was=placeWas;
+  if(was&&placeKey(was)!==placeKey(now)){
+    if(placeBack);
+    else if(placeSide)ui.trail=[];
+    else if(was.route!==now.route&&V[was.route]&&!(was.route==='chat'&&!CONV[was.sid]?.length)){
+      // 又走回上一处，就当作返回，不越叠越长。
+      if(trail().length&&placeKey(trail().at(-1))===placeKey(now))trail().pop();
+      else{trail().push({...was,top:view.scrollTop});if(trail().length>12)trail().shift();}
+    }
+  }
+  placeWas=now;
+  return placeRender.apply(this,arguments);
+};
+window.placeBackTo=()=>{const p=trail().at(-1);return p?{route:p.route,name:placeNames[p.route]||NAVNAME[p.route]||'上一页'}:null;};
+// 按来处返回；没有来处时回 false，由各页自己的上一级接手。
+function placeReturn(){
+  const p=trail().pop();if(!p)return false;
+  placeBack=true;
+  Object.assign(ui,{run:p.run,watchId:p.watch,batch:p.batch});remember();
+  if(p.route==='data')DBT.tab='mine';
+  if(p.route==='chat'){if(liveThread(p.sid)||CONV[p.sid]?.length)selectThread(p.sid);else go('researchdesk');}else go(p.route);
+  placeWas=placeNow();placeBack=false;
+  if(p.top)window.datasetFill?.();
+  view.scrollTop=p.top||0;requestAnimationFrame(()=>{view.scrollTop=p.top||0;});
+  return true;
+}
+window.backLabel=()=>runBackLabel();
 function runBackLabel(){
-  const names={tasklist:'定时任务',chat:'对话',data:'我的文件',researchdesk:'工作台',watchdetail:'定时任务详情',batchdetail:'任务详情'};
-  return '← 返回'+(names[backRoute()]||NAVNAME[backRoute()]||'工作台');
+  const to=placeBackTo()?.route||backRoute();
+  return '← 返回'+(placeNames[to]||NAVNAME[to]||'工作台');
 }
 function runDetail(){
   const r=getRun(ui.run);if(!r)return page(btn(runBackLabel(),'back')+hint('该运行在当前浏览器中不可用。'));
@@ -9591,7 +9629,8 @@ const baseOutBar=outBar;
 outBar=function(inline){
   if(inline||S.route!=='chat')return baseOutBar(inline);
   const name=SESSIONS.find(x=>x.id===sid())?.title||'研究对话';
-  return '<header class="rw-chat-title"><strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
+  const from=window.placeBackTo?.();
+  return '<header class="rw-chat-title">'+(from&&from.route!=='chat'?'<button type="button" class="chat-back" data-rw="back" aria-label="返回'+from.name+'"><svg data-dy-glyph="" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg><span>返回'+from.name+'</span></button>':'')+'<strong>'+esc(name)+'</strong>'+(window.threadPlanned?.(sid())?'<em class="conv-tag">定时</em>':'')+'<div class="thread-controls">'+dockTools()+'</div></header>';
 
 };
 const previousSnap=keepSnap;
@@ -9807,7 +9846,7 @@ const actions={
   teachingInterpret:id=>{acceptMessage('解读此候选：LNK-01 · v1');teachingConfirm('interpretation',id);},
   readNotices:()=>{noticeRuns().forEach(markNoticeRead);save();render();},
   list:showList,run:showRun,batch:id=>{const records=related('batch',id),r=records.find(x=>!x.parent)||records[0];if(r)showRun(r.id);},
-  back:()=>{const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
+  back:()=>{if(placeReturn())return;const route=ui.origin;if(route==='data')DBT.tab='mine';const to=backRoute();if(to==='tasklist')showList();else go(to);},
   createBatch:()=>batchWizard(),
   newThread:()=>{newChat();go('chat');document.getElementById('ask')?.focus();},
   retry:id=>{const child=retryRun(batchNow(getRun(id)));if(child){if(S.route==='chat')render();else showRun(child.id);toast('已重试 '+child.entries.length+' 条，全部完成');}else toast('没有需要重试的失败条目');},
@@ -10912,6 +10951,7 @@ function databaseReferenceRows(){
     if(!r.artifact&&!count(r,'完成'))continue;
     const id=outputId(r),chat=r.source==='对话分析'||(!!r.session&&!r.batch&&!r.plan&&!r.parent);
     if(hidden.results?.includes(id)||hidden.chat?.includes(id))continue;
+    if(/^RUN-EXAMPLE-/.test(r.id)&&!SESSIONS.some(s=>s.id===r.session))continue; // 示例对话已经撤下的，文件也不留
     const session=r.session||(chat?SESSIONS.find(s=>CONV[s.id]?.some(m=>m.cards?.some(c=>c.run===r.id)))?.id:null);
     rows.push({category:chat?'对话产出':'任务结果',session,detail:r.name+' · '+stateName(r.state),
       ref:{id,name:outputName(r),version:'v1',body:r.artifact?.body,run:r.id}});
@@ -11018,10 +11058,10 @@ function cellExplorer(key){
     '<div class="cell-controls">'+cellSelect('每页行数','size',[8,16,32,64,256],s.size)+'<button data-cell-step="-1" '+(s.page===0?'disabled':'')+'>上一页</button><span>第 '+(s.page+1)+' / '+pageMax+' 页 · 共 '+ids.length+' 条</span><button data-cell-step="1" '+(s.page+1>=pageMax?'disabled':'')+'>下一页</button></div>'+
     '<details><summary>细胞注释 obs</summary>'+table(['细胞','分组','细胞类型','供体','样本','批次','总计数'],obs)+'</details><details><summary>基因注释 var</summary>'+table(['基因符号','特征类型'],d.genes.map(g=>tr([g,'Gene Expression'])))+'</details></div>';
 }
-function tcellPreview(){return page(btn('‹ 返回我的文件','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
+function tcellPreview(){return page(btn(window.placeBackTo?.()?backLabel():'← 返回资料库','tcellBack','','link')+title('T_cells_control.h5ad','256 个细胞 × 8 个基因 · 3 个细胞亚型 · 合成对照样本')+'<a download href="'+(location.pathname.includes('/mvp/')?'../':'')+'assets/cases/T_cells_control.h5ad">下载 H5AD</a>'+cellExplorer('control'));}
 V.tcellpreview=tcellPreview;NAV_PARENT.tcellpreview='data';NAVNAME.tcellpreview='H5AD 预览';NAV_ROUTE.tcellpreview=1;
 actions.tcellOpen=()=>go('tcellpreview');
-actions.tcellBack=()=>{DBT.tab='mine';DBT.section='all';go('data');};
+actions.tcellBack=()=>{if(placeReturn())return;DBT.tab='mine';DBT.section='all';go('data');};
 function updateCellExplorer(el){
   const view=el.closest('[data-cell-view]'),key=view.dataset.cellView,s=cellState(key);
   if(el.dataset.cellStep)s.page+=Number(el.dataset.cellStep);
@@ -11159,12 +11199,12 @@ function datasetRows(key){
     if(filter!=='all'&&filter!==kind&&filter!==group)continue;
     const r=ref.run?getRun(ref.run):null;
     const title=SESSIONS.find(s=>s.id===session)?.title;
-    const source=datasetSource(session)||'-';
+    const source=datasetSource(session)||(kind==='upload'?'本地上传':'对话已删除');
     const task=kind==='results'&&r?btn(r.name||'未命名任务','run',r.id,'link'):'-';
     const extra=kind!=='results'&&/\.(fa|faa|fna|fasta)$/i.test(ref.name)?btn('定位序列','openSequenceFile',kind+':'+ref.id,'link'):'';
     rows.push({id:ref.id,ref,doc,r,name:ref.name,source,session,kind,
       tools:btn('引用到对话','datasetRef',ref.id,'link')+btn('下载','datasetDownload',ref.id,'link')+extra,
-      cells:[esc(ref.name),esc(datasetTabs[group]),esc(skinExt(ref.name)),skin1l(source),skin1l(task)],
+      cells:[skin1l(esc(ref.name)),esc(datasetTabs[group]),esc(skinExt(ref.name)),skin1l(source),skin1l(task)],
       search:[ref.id,ref.name,detail,r?.name,title,category].join(' ').toLowerCase()});
   }
   return rows;
@@ -11183,6 +11223,17 @@ function skinExt(name){
   if(/\.(fastq|fq)\.gz$/i.test(n))return 'FASTQ.GZ';
   return n.includes('.')?n.split('.').pop().toUpperCase():'—';
 }
+const DATASET_FIRST=24;
+let datasetRest=[];
+function datasetAppend(n){
+  const body=document.querySelector('[data-dataset-body] tbody');
+  if(!body){datasetRest=[];return false;}
+  body.insertAdjacentHTML('beforeend',datasetRest.splice(0,n).join(''));
+  return !!datasetRest.length;
+}
+function datasetMore(){if(datasetRest.length&&datasetAppend(16))setTimeout(datasetMore,16);}
+// 全选、返回原位置之前，把还没补上的一次补齐。
+window.datasetFill=()=>{if(datasetRest.length)datasetAppend(Infinity);};
 function datasetTable(){
     const view=datasetViews.all,rows=datasetRows('all');
     const q=view.query.trim().toLowerCase();
@@ -11201,11 +11252,14 @@ function datasetTable(){
       .map(([l,a])=>'<button class="rw-btn" data-rw="'+a+'" '+(pickedOff(a,view.ids.size)?'disabled':'')+'>'+l+'</button>').join('')+
       '<button type="button" class="rw-btn bulk-close" data-rw="datasetClear" aria-label="取消选择" data-tooltip="取消选择"><svg data-dy-glyph="" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
     const none=q?'<div class="is-empty-result">'+hint('未找到匹配的文件。')+btn('清空搜索','clearFileSearch','','link')+'</div>':'<div class="is-empty-result">'+hint(fileKind==='upload'?'暂无文件。添加后保存于此，可在对话中引用。':'暂无文件。对话和任务生成的文件将显示于此。')+(fileKind==='upload'?btn('添加文件','pickUpload','','primary'):'')+'</div>';
-    return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],
-      visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
+    const lines=visible.map(r=>tr(['<input type="checkbox" data-dataset-id="'+esc(r.id)+'" aria-label="选择 '+esc(r.ref.name)+'" '+
         (r.unavailable?'disabled':view.ids.has(r.id)?'checked':'')+'>',...r.cells,
         '<span class="favorite-actions">'+r.tools+
-        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']))):none)+bulk;
+        btn('删除','removeMyFile',r.kind+':'+r.id,'link is-danger')+'</span>']));
+    // 先出看得见的一屏，其余的在画完之后分批补上：文件再多，点开也是马上出来。
+    datasetRest=lines.splice(DATASET_FIRST);
+    if(datasetRest.length)requestAnimationFrame(()=>setTimeout(datasetMore,0));
+    return (visible.length?table([box,'名称','类别','格式','来源对话','来源任务','操作'],lines):none)+bulk;
 }
 function selectFileKind(k){
   fileKind=k;
@@ -11247,6 +11301,7 @@ function pickedText(total,hidden){const room=pickedRoom();return refPickText(tot
 const pickedOff=(action,total)=>!total||action==='datasetRefs'&&total>pickedRoom();
 const datasetBoxes=()=>[...document.querySelectorAll('[data-dataset-id]:not(:disabled)')];
 function paintDatasetSelection(){
+  datasetFill();
   const ids=datasetViews[DBT.section].ids,boxes=datasetBoxes(),all=document.querySelector('[data-dataset-all]'),bulk=document.querySelector('[data-dataset-body] .rw-bulk');
   for(const box of boxes){box.checked=ids.has(box.dataset.datasetId);box.closest('tr').setAttribute('aria-selected',String(box.checked));}
   const picked=boxes.filter(box=>box.checked).length;
@@ -11269,6 +11324,7 @@ actions.datasetClear=()=>{
 document.addEventListener('change',e=>{
   if(!e.target.matches('[data-dataset-id],[data-dataset-all]'))return;
   if(e.target.hasAttribute('data-dataset-all')){
+    datasetFill();
     const ids=datasetViews[DBT.section].ids;
     for(const box of datasetBoxes())ids[e.target.checked?'add':'delete'](box.dataset.datasetId);
     paintDatasetSelection();
@@ -11718,7 +11774,7 @@ function sequenceWindow(seq,start,end,focus){
   return esc(seq.slice(start-1,focus-1))+'<mark>'+esc(seq[focus-1])+'</mark>'+esc(seq.slice(focus,end));
 }
 function fastaFileView(){
-  const back=btn('‹ 返回我的文件','tcellBack','','link');
+  const back=btn(window.placeBackTo?.()?backLabel():'← 返回资料库','tcellBack','','link');
   if(!sequenceFile)return page(back+hint('请从我的文件选择一条 FASTA 记录。'));
   const f=sequenceFile,record=f.records[f.index],seq=record.seq;
   const dna=/\.fna$/i.test(f.name)||(!/\.faa$/i.test(f.name)&&/^[ACGTRYSWKMBDHVN.-]+$/.test(seq));
@@ -12180,7 +12236,7 @@ const BV_VIEW={signal:d=>bvTree(d)+bvSignal(d),psg:d=>bvHypnogram(d)+bvSignal(d)
   votu:bvVotu,msl:bvMsl,struct:bvStruct,qpcr:bvQpcr};
 
 function bvFileView(){
-  const back=btn('‹ 返回我的文件','tcellBack','','link');
+  const back=btn(window.placeBackTo?.()?backLabel():'← 返回资料库','tcellBack','','link');
   if(!bvFile)return page(back+hint('请先选择一份数据。'));
   const d=bvFile;
   return page(back+title(d.name,d.fmt+' · '+d.scale,
@@ -12802,7 +12858,7 @@ if(typeof startGuide==='function'){
 }
 
 DBT.tab='mine';
-V.data=()=>page(title('资料库')+'<h2 class="my-files-title">我的文件</h2>'+datasetWorkspace());
+V.data=()=>page(title('资料库')+datasetWorkspace());
 
 /* ── 7 删除对话的弹窗：不要两个标题 ──────────────────────────
    原来标题是「删除对话」，正文第一行又放了一个 <strong> 写对话名，
@@ -13238,7 +13294,7 @@ const isOldWatch=r=>!r.snapshot&&!r.watchReport;
 const isWatchRun=r=>!!r&&!!r.plan&&r.source==='定时执行'&&!r.batch&&(!isOldWatch(r)||!!r.artifact||count(r,'完成')+count(r,'失败')>0);
 const watchRuns=p=>runs().filter(r=>r.plan===p.id&&isWatchRun(r)).sort((a,b)=>b.at-a.at);
 const watchActive=p=>watchRuns(p).find(r=>r.state==='运行中');
-// 有新内容的结果和失败的执行要提醒；没有新内容、跳过和停止的只留记录。
+// 跑完和失败都要提醒，看过后消失；跳过和用户自己停止的只留记录。
 const watchUnread=r=>isWatchRun(r)&&!!r.snapshot&&(r.state==='已完成'&&r.fresh||r.state==='失败')&&!noticeIsRead(r);
 const planExpired=p=>!!p.until&&watchDate(Date.now())>p.until;
 // 截止日之后不再有下一次：越过有效期就没有时间可给
@@ -13314,7 +13370,7 @@ function watchAdvance(r){
 }
 function watchFinish(r,p,ended=Date.now()){
   const {report,example,known,window}=watchReportOf(r,p);
-  Object.assign(r,{state:'已完成',ended,step:r.steps.length,watchReport:report,fresh:example&&!known,
+  Object.assign(r,{state:'已完成',ended,step:r.steps.length,watchReport:report,fresh:true,
     summary:example?(known?'无新增内容，历史周报已收录 1 条':'补充发现 1 条'):'已记录执行，暂不生成分析结果'});
   if(example)r.paperId='34450029';
   r.entries=[{name:example?'周报预览':'执行记录',status:'完成',version:'v1'}];
@@ -13427,15 +13483,15 @@ for(const message of CONV[watchSession]||[]){
 const chatStage=x=>'<span class="watch-step">'+(x.total?'第 '+x.step+' / '+x.total+' 步 · ':'')+esc(x.stage)+'</span>'+
   '<span class="run-bar" role="progressbar" aria-label="执行进度" aria-valuemin="0" aria-valuemax="'+(x.total||1)+'" aria-valuenow="'+(x.total?x.step:1)+'"><i style="width:'+(x.total?Math.round(100*x.step/x.total):100)+'%"></i></span>';
 function planCard(p){
-  const latest=watchRuns(p)[0];
-  const unread=watchRuns(p).filter(watchUnread).length;
+  const own=watchRuns(p),latest=own[0],live=watchActive(p),item=planItems().find(x=>x.plan===p);
   const toggle='<button type="button" class="task-switch" role="switch" aria-label="'+esc(p.name)+'启停" aria-checked="'+p.enabled+'" data-rw="watchToggle" data-id="'+esc(p.id)+'"></button>';
   return '<article class="task-card rd-plan"><header class="rd-card-head">'+rhIcon('clock')+
-    btn(p.name,'watchOpen',p.id,'rd-title')+(unread?'<span class="rd-unread">'+unread+' 条未读</span>':'')+toggle+'</header><p class="rd-scope">'+esc(planText(p))+'</p>'+
+    btn(p.name,'watchOpen',p.id,'rd-title')+(item?planDot(item):'')+toggle+'</header><p class="rd-scope">'+esc(planText(p))+'</p>'+
     '<dl class="rd-times"><div><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd></div>'+
     '<div><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd></div>'+(p.until?'<div><dt>截止日期</dt><dd>'+esc(p.until)+'</dd></div>':'')+'</dl>'+
-    '<footer class="rd-card-foot">'+(latest?btn('最近 '+stamp(latest.at),'run',latest.id,'link'):'<span>尚未执行</span>')+
-    (watchRuns(p).length>1?btn('全部记录 '+watchRuns(p).length,'watchOpen',p.id,'link'):'')+
+    '<footer class="rd-card-foot">'+(latest?'<span class="rd-when">'+(live?'本次开始':'上次执行')+' '+stamp(latest.at)+'</span>'+tag(latest.state)+
+      (live?'<span class="rd-say" data-watch-say="'+esc(latest.id)+'">'+planStage(latest)+'</span>':'<span class="rd-say">'+esc(stateGroup(latest.state)==='待处理'?watchWhy(latest):watchLine(latest))+'</span>')+
+      btn(live?'查看进度':'查看结果','run',latest.id,'link'):'<span class="rd-when">尚未执行</span>')+
     (liveThread(p.session)?btn('查看对话','thread',p.session,'link task-source'):'')+'</footer></article>';
 }
 function planCards(items,empty='暂无定时任务。'){
@@ -13459,7 +13515,7 @@ actions.chatReadAll=()=>{
 };
 const watchWhy=r=>r.state==='已跳过'?watchLine(r):stateGroup(r.state)==='待处理'?(r.reason?failureKind(r.reason)+'：'+r.reason:failureText(r)):r.state==='已停止'?r.reason||'':'';
 const watchName=r=>r.snapshot?.name||r.name;
-const unreadDot=r=>watchUnread(r)?'<span class="desk-chat-dot" role="img" aria-label="未读"></span>':'';
+const unreadDot=r=>watchUnread(r)?historyMark(r.state==='失败'?'need':'new',r.state==='失败'?'fail':'',r.state==='失败'?'执行失败，未查看':'有新结果，未查看'):'';
 actions.watchMore=()=>{ui.recordLimit=(ui.recordLimit||50)+50;remember();watchRefresh();};
 // 新建和编辑用同一个弹窗：任务名称、任务描述必填，执行时间三项排成一行。
 // 「每天」和「每周几」合在一个下拉框里，选哪种都是三格，不会忽多忽少。
@@ -13545,14 +13601,14 @@ V.watchdetail=()=>{
   const resume=planExpired(p)?btn('修改截止日期','watchEdit',p.id):btn(p.enabled?'暂停计划':'恢复计划','watchToggle',p.id);
   const actions=btn('删除','watchRemove',p.id,'is-danger')+btn('编辑','watchEdit',p.id)+resume+
     (live?btn('停止本次','watchStop',live.id,'primary'):btn('立即运行','watchNow',p.id,'primary'));
-  return page(detailHeader(btn('← 返回定时任务','watchList','','back'),p.name,'定时任务',actions,tag(planState(p)))+
+  return page(detailHeader(btn(runBackLabel(),'back','','back'),p.name,'定时任务',actions,tag(planState(p)))+
     (live?'<section class="detail-summary watch-running"><h2>正在执行</h2>'+watchLive(live)+hint(live.trigger+' · 开始于 '+stamp(live.at))+'</section>':'')+
     '<section class="detail-summary detail-columns"><div><h2>任务描述</h2>'+planSay(planText(p))+
     (liveThread(p.session)?btn('来源对话','thread',p.session,'link'):'')+'</div>'+
     '<div><h2>执行计划</h2><dl><dt>执行周期</dt><dd>'+esc(stPlan(p))+' · 北京时间</dd><dt>下次执行</dt><dd>'+esc(watchClock(p))+'</dd>'+
     (p.until?'<dt>截止日期</dt><dd>'+esc(p.until)+'</dd>':'')+'<dt>模型</dt><dd>'+esc(planModelName(p))+'</dd>'+(p.tool?'<dt>工具</dt><dd>'+esc(p.toolName||p.tool)+'</dd>':'')+(p.refs?.length?'<dt>引用文件</dt><dd>'+esc(p.refs.map(x=>x.name).join('、'))+'</dd>':'')+(window.taskGroupName?.(p.session)?'<dt>所属项目</dt><dd>'+esc(taskGroupName(p.session))+'</dd>':'')+'</dl></div></section>'+
     '<section><header class="rd-heading"><h2>'+rhIcon('clock')+'执行记录 <small>'+records.length+'</small></h2>'+
-    (unread?'<span class="rd-unread">'+unread+' 条未读</span>'+btn('全部标为已读','watchReadAll',p.id,'link'):'')+'</header>'+
+    (unread?'<span class="rd-unread">'+historyMark('new','',unread+' 条未读')+unread+' 条未读</span>'+btn('全部标为已读','watchReadAll',p.id,'link'):'')+'</header>'+
     (records.length?'<div class="rd-records">'+records.slice(0,limit).map(r=>'<article'+(watchUnread(r)?' class="is-unread"':'')+'><div><strong>'+
       unreadDot(r)+btn(r.artifact?.file||(r.state==='已跳过'?'未执行':'执行记录')+' · '+stamp(r.at),'run',r.id,'rd-title')+'</strong>'+
       '<small>'+esc(r.trigger||'定时触发')+' · '+stamp(r.at)+(r.state==='运行中'?'':' · 用时 '+watchTook(r))+'</small>'+
@@ -13651,23 +13707,35 @@ function threadWork(){
 }
 const subRank=s=>s.group==='待处理'?1:s.fresh?2:s.group==='进行中'?3:4;
 // 圆点的说明：等确认排在最前，其余按新回复、任务、定时任务写。
+const busyWhy=(w,plans)=>{const run=[...w.subs,...(plans?w.plans:[])].filter(s=>s.group==='进行中');return run.length===1?'正在执行：'+run[0].name:run.length?run.length+' 个任务正在执行':w.live?'正在回答':'';};
 function markWhy(w,plans=true){
   const done=w.subs.filter(s=>s.fresh&&s.group!=='待处理'),late=plans?w.plans.filter(p=>p.fresh):[];
   const bad=w.subs.filter(s=>s.group==='待处理');
-  return [w.wait&&(w.wait.state||'待确认')+'：'+w.wait.name,!w.wait&&bad.length&&'任务执行失败：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果')].filter(Boolean).join('，');
+  return [w.wait&&(w.wait.state||'待确认')+'：'+w.wait.name,!w.wait&&bad.length&&'任务'+stateName(bad[0].r.state)+'：'+bad[0].name,w.reply&&'有新回复',done.length===1?'任务'+stateName(done[0].r.state):done.length&&done.length+' 个任务有更新',late.length&&'定时任务'+(late.some(p=>p.group==='待处理')?'执行失败':'有新结果'),busyWhy(w,plans)].filter(Boolean).join('，');
 }
 // 侧栏、项目行和工作台共用的一列圆点。三种，按要紧程度取第一个：
-//   need 琥珀实心 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
-//   new  青实心   有更新（新回复、任务跑完），看过就消失
-//   live 青空心   正在执行，跑完自己会变成 new
+//   need 黄（失败为红） 要你动手（等你确认、有失败要处理），处理完才消失，看一眼不消失
+//   new  绿   有更新（新回复、任务跑完），看过就消失
+//   live 蓝   正在回答、排队或执行，跑完自己会变成 new
 const markDot=w=>{
-  const has=new Set([...w.subs,...w.plans].map(s=>s.group));
-  return w.wait||has.has('待处理')?'need':w.fresh||w.plans.some(p=>p.fresh)?'new':w.live?'live':'';
+  const bad=w.subs.some(s=>s.group==='待处理')||w.plans.some(planNeeds),busy=[...w.subs,...w.plans].some(s=>s.group==='进行中');
+  return w.wait||bad?'need':w.fresh||w.plans.some(p=>p.fresh)?'new':w.live||busy?'live':'';
 };
 const dotWhy={need:'待处理',new:'有更新',live:'正在执行'};
+// 颜色和状态标签一致：只有整个任务失败才是红色；待确认、待补充和部分失败都是黄色。
+const markFail=w=>(w.subs.some(s=>s.r.state==='失败')||w.plans.some(p=>planNeeds(p)&&p.r.state==='失败'));
+// 一个定时任务的圆点，只看最近一次执行。侧栏的「定时任务」、定时任务页和工作台都用它。
+const planMark=p=>{const dot=planNeeds(p)?'need':p.fresh?'new':p.group==='进行中'?'live':'';return {dot,kind:dot==='need'?(p.r.state==='失败'?'fail':'wait'):'',why:{need:'执行失败，待处理',new:'有新结果，未查看',live:'正在执行'}[dot]||''};};
+const planDot=p=>{const m=planMark(p);return m.dot?historyMark(m.dot,m.kind,m.why):'';};
+window.planNavMark=()=>{
+  const all=planItems().map(p=>({...planMark(p),p})).filter(m=>m.dot),rank=m=>m.kind==='fail'?0:{need:1,new:2,live:3}[m.dot],top=all.sort((a,b)=>rank(a)-rank(b))[0];
+  if(!top)return '';
+  const n=k=>all.filter(m=>m.dot===k).length,say=[n('need')&&n('need')+' 个执行失败',n('new')&&n('new')+' 个有新结果',n('live')&&n('live')+' 个正在执行'].filter(Boolean).join('，');
+  return historyMark(top.dot,top.kind,say);
+};
 window.threadMarks=()=>Object.fromEntries(threadWork().filter(w=>w.id).map(w=>{
   const dot=markDot(w);
-  return [w.id,{dot,kind:dot!=='need'?'':w.wait?'wait':'fail',why:markWhy(w)||dotWhy[dot]||''}];
+  return [w.id,{dot,kind:dot!=='need'?'':markFail(w)?'fail':'wait',why:markWhy(w)||dotWhy[dot]||''}];
 }).filter(([,m])=>m.dot));
 window.threadTasks=id=>{const w=threadWork().find(w=>w.id===id);return w?[...w.subs,...w.plans]:[];};
 const atMs=at=>{const t=Date.parse(String(at||'').replace(' ','T'));return Number.isFinite(t)?t:0;};
@@ -13840,10 +13908,10 @@ function wbPlan(p){
   const next=p.plan?.enabled&&p.plan.next?'\n下次执行 '+stamp(p.plan.next)+'，'+stPlan(p.plan):'';
   const say=!r?saySpan('尚未执行'):r.state==='运行中'?'<span class="wb-live" data-watch-say="'+attr(r.id)+'">'+planStage(r)+'</span>':
     saySpan(stateGroup(r.state)==='待处理'?watchWhy(r)||'没有记录失败原因':(p.plan?'':'计划已删除，')+(watchLine(r)||stateName(r.state)));
-  const when=!r?(p.plan.next?planNextText(p.plan)+' 首次执行':'无下次执行'):r.state==='运行中'?shortTime(r.at)+' 开始执行':'上次执行 '+shortTime(p.at);
+  const when=!r?(p.plan.next?planNextText(p.plan)+' 首次执行':'无下次执行'):r.state==='运行中'?shortTime(r.at)+' 开始执行':'上次执行 '+stamp(p.at);
   return '<li class="wb-plan'+(p.fresh?' is-fresh':'')+'" data-plan="'+attr(p.plan?.id||r.plan)+'" data-rw="'+main[0]+'" data-id="'+attr(main[1])+'"><span class="wb-tile">'+rhIcon('clock')+'</span>'+
-    '<div class="wb-text"><div class="wb-line">'+wbName('wb-name',p.name,main[0],main[1],p.name+next)+'<span class="wb-state">'+(r?tag(r.state):'<span class="rw-status" data-tone="neutral">未执行</span>')+'</span></div>'+
-    '<div class="wb-say">'+(p.fresh&&!planNeeds(p)?'<em class="wb-new">新结果</em>':'')+say+'</div><time class="wb-when">'+esc(when)+'</time></div></li>';
+    '<div class="wb-text"><div class="wb-line">'+wbName('wb-name',p.name,main[0],main[1],p.name+next)+planDot(p)+'<span class="wb-state">'+(r?tag(r.state):'<span class="rw-status" data-tone="neutral">未执行</span>')+'</span></div>'+
+    '<div class="wb-say">'+say+'</div><time class="wb-when">'+esc(when)+'</time></div></li>';
 }
 const planShow=6;
 function deskPlanCard(){
@@ -14179,19 +14247,23 @@ function cellField(first='page'){
   float calm=f.w,swell=.5+.5*sin(c.x*.0052+c.y*.0041+T*.22)*sin(c.y*.0068-c.x*.0023-T*.15);
   vec2 away=c-M.xy;
   // 鼠标附近只比底纹大一点、深一点；到了标题和控件旁边就让开。
+  // 内容页没有形体，右上角留一片慢慢走过的波：点略大、略深，越往左下越平。
+  vec2 w=vec2(c.x/R.x,c.y/R.y);float far=(1.-H)*calm*smoothstep(.30,1.05,w.x)*(1.-smoothstep(.02,.62,w.y));
+  float tide=far*pow(.5+.5*sin(c.x*.0105-c.y*.0165+T*.34+1.7*sin(c.y*.0085+c.x*.003+T*.17)),2.2);
   float near=M.z*calm*exp(-dot(away,away)/12000.);
   float tone=pow(f.x,mix(2.1,1.,I))*calm*mix(.66,1.,I)*H;
   // 开场：形体跟着涟漪走到哪里亮到哪里。
   if(J>0.)tone*=smoothstep(-20.,150.,Z.z-length(c-Z.xy));
   // 底纹永远在：没有形体的地方是一层很小的点，跟着一阵慢慢的起伏变大变小。
   float r=max(P*.505*sqrt(tone),mix(.62,mix(.78,.9,I),swell)+near*.45);
+  r+=tide*2.1;
   // 一圈涟漪从一点往外走，经过的底纹点变大一点、深一点。
   float ring=Z.w*calm*exp(-pow((length(c-Z.xy)-Z.z)/46.,2.));r+=ring*(1.35-min(r,1.35)*.5);
   float lit=smoothstep(.62,.96,light)*step(.02,f.z);
   vec3 col=mix(A,B,max(lit,(1.-I)*.75));
   float body=smoothstep(.015,.08,tone),k=smoothstep(r+.55/D,r-.55/D,length(s-c));
-  col=mix(mix(E,col,body),B,max(near*.4,ring*.75*(1.-body)));
-  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5)*(1.-body);
+  col=mix(mix(E,col,body),B,max(max(near*.4,tide*.55*(1.-body)),ring*.75*(1.-body)));
+  k*=mix(mix(.36,mix(.44,.52,I),swell)*mix(1.,calm,.5),mix(.62,1.,I),body)+(near*.06+ring*.5+tide*.10)*(1.-body);
   k=min(k,1.);gl_FragColor=vec4(col*k,k);}`;
  function program(fragment){
   const p=gl.createProgram();
@@ -14224,7 +14296,8 @@ function cellField(first='page'){
  let step=0,from=CELL_FORMS[CELL_SCENES[name].cycle[0]],to=from,part=1,held=0;
  if(CELL_SCENES[name].start){step=1;to=CELL_FORMS[CELL_SCENES[name].cycle[1]];part=CELL_SCENES[name].start;}
  // 登录页盖在上面时，底下这块不用动。
- const covered=()=>{const l=document.getElementById('desktop-login');return !!l?.open&&!l.contains(canvas);};
+ // 弹窗打开时背景是虚化的，点阵再动也看不见，还要每帧重算虚化，先停住，关掉再接着走。
+ const covered=()=>[...document.querySelectorAll('dialog[open]')].some(d=>!d.contains(canvas)&&d.matches(':modal'));
  const plain=()=>CELL_SCENES[name].form===0;
  const live=()=>!plain()&&!still.matches;
  const params=scene=>{const s=CELL_SCENES[scene],a=canvas.clientWidth/(canvas.clientHeight||1);return [a-s.at[0]*Math.min(1,a/1.5),s.at[1],s.size*Math.min(1,a/1.35),s.tilt,s.ink,s.reach,s.form??1];};
@@ -16050,21 +16123,13 @@ function syncToggle(){
  const b=side.querySelector('.side-toggle'),txt=S.collapsed?'显示侧边栏':'隐藏侧边栏';
  b.title=txt;b.ariaLabel=txt;b.setAttribute('aria-expanded',String(!S.collapsed));b.dataset.st=String(S.collapsed);
 }
-// 界面动效：只在换页、收起侧栏、换一批问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
+// 换页直接到位，不做位移：点下去就看到新页面。界面动效只在收起侧栏、换一批问题时各动一下（展开项目的过渡在 v3.css）；系统要求减弱动态效果时全部跳过。
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)');
 const glide='cubic-bezier(.22,.8,.24,1)';
 const appear=(nodes,from,duration=260,step=0)=>{
  if(calmMotion.matches)return;
  [...nodes].forEach((node,i)=>node.animate([from,{}],{duration,delay:i*step,easing:glide,fill:'backwards'}));
 };
-let shownRoute=document.body.dataset.route;
-new MutationObserver(()=>{
- const route=document.body.dataset.route;
- if(route===shownRoute)return;
- shownRoute=route;
- // 只移动、不改透明度：整页变透明会让卡片的磨砂效果闪一下。
- appear(document.querySelectorAll('#view>.page'),{transform:'translateY(10px)'},340);
-}).observe(document.body,{attributes:true,attributeFilter:['data-route']});
 side.addEventListener('click',event=>{
  if(event.target.closest('.side-toggle')){
   appear(side.querySelectorAll('.nav-tx,.brand-home>:not(.brand-mark),#mvSidebarHistory,.acct-b>:not(:first-child)'),{opacity:0},300);
@@ -20156,6 +20221,18 @@ function confirmRemoval(message,onConfirm){
     cells.forEach(enhanceCell);
     const rows=cells.map(c=>layouts.get(c)).filter(Boolean);
     if(!rows.length)return;
+    // 我的文件的操作固定为「引用到对话、下载、更多」，不用逐行量宽度，也不动已经排好的行。
+    if(table.closest('[data-dataset-body]')&&innerWidth>600){
+      table.style.setProperty('--row-action-width','188px');
+      for(const r of rows){
+        if(r.fixed)continue;
+        r.fixed=true;
+        for(const item of r.items)if(item.parentElement===r.menu)r.host.insertBefore(item,r.more);
+        r.more.hidden=r.items.length<3;r.menu.append(...r.items.slice(2));
+      }
+      return;
+    }
+    for(const r of rows)r.fixed=false;
     if(openMenu&&table.contains(openMenu.menu))closeMenu();
     let desired=68;
     for(const r of rows){
@@ -20194,8 +20271,9 @@ function confirmRemoval(message,onConfirm){
   let frame=0;
   function schedule(table){
     pending.add(table);
-    if(!frame)frame=requestAnimationFrame(()=>{frame=0;for(const t of pending)if(t.isConnected)layout(t);pending.clear()});
+    if(!frame)frame=requestAnimationFrame(flush);
   }
+  function flush(){cancelAnimationFrame(frame);frame=0;const all=[...pending];pending.clear();for(const t of all)if(t.isConnected)layout(t);}
   const resize=new ResizeObserver(entries=>{
     for(const entry of entries){
       const w=entry.contentRect.width,el=entry.target;
@@ -20218,6 +20296,7 @@ function confirmRemoval(message,onConfirm){
   }
   new MutationObserver(changes=>{
     for(const {addedNodes} of changes)for(const node of addedNodes)if(node.isConnected)inspect(node);
+    if(pending.size)flush(); // 画出来之前就排好，行高不会先高后矮地跳一下
     if(openMenu&&!openMenu.more.isConnected)closeMenu();
   }).observe(document.body,{childList:true,subtree:true});
   inspect(document.body);
@@ -20347,4 +20426,4 @@ window.restoreNewDraft?.(true);
 bindScroll();
 render();
 </script>
-<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=fcede408"></body></html>
+<link rel="stylesheet" href="workspace.css?v=9daac8bb"><link rel="stylesheet" href="home.css?v=4e4cd652"><link rel="stylesheet" href="v3.css?v=fed64c8f"></body></html>
