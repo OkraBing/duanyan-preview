@@ -2427,4 +2427,13 @@ html body :is(#view#view#view#view,#threadDock#threadDock#threadDock,dialog:not(
 #side#side#side .group-name>.project-label{margin-left:2px !important;}
 #view#view#view#view .rw-filters .watch-create{height:36px !important;min-height:36px !important;}
 
+html body :is(#side#side#side,#view#view#view#view) .history-update-dot{width:6px !important;height:6px !important;flex:0 0 6px !important;}
+#side#side#side :is(.history-item,.group-row,.nav){position:relative !important;}
+#side#side#side :is(.history-open,.group-name){position:static !important;}
+#side#side#side:not([data-collapsed="1"]) .history-update-dot{position:absolute !important;top:calc(50% - 3px) !important;right:17px !important;margin:0 !important;}
+#side#side#side:not([data-collapsed="1"]) :is(.history-item,.group-row) .history-update-dot{right:6px !important;}
+#side#side#side .history-item:has(.history-update-dot) .thread-time{visibility:hidden !important;}
+#side#side#side :is(.history-item,.group-row):is(:hover,:focus-within) .history-update-dot{visibility:hidden !important;}
+html body #app #side#side#side #chatGroups#chatGroups .group-row>:is([data-group-chat],[data-group-menu]){top:calc(50% - 19px) !important;}
+
 }
